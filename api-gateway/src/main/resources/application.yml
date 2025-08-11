@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    active: native
+  config:
+    import: "configserver:http://localhost:8888"
+  cloud:
+    gateway:
+      routes:
+        - id: example-route
+          uri: http://httpbin.org:80
+          predicates:
+            - Path=/get
+          filters:
+            - AddRequestHeader=X-Request-Foo, Bar
