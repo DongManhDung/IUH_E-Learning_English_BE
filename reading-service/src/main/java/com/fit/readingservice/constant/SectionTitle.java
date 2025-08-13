@@ -1,0 +1,18 @@
+package com.fit.readingservice.constant;
+
+public enum SectionTitle {
+    ERROR_RECOGNITION("Part 5: Error Recognition"),
+    TEXT_COMPLETION("Part 6: Text Completion"),
+    READING_COMPREHENSION("Part 7: Reading Comprehension");
+
+    private final String value;
+
+    SectionTitle(String value) {
+        this.value = value;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+}
