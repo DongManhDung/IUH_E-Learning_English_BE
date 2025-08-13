@@ -23,8 +23,6 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-config-server
     implementation("org.springframework.cloud:spring-cloud-config-server:4.3.0")
-    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-actuator
-    implementation("org.springframework.boot:spring-boot-starter-actuator:3.5.4")
 }
 
 tasks.withType<Test> {

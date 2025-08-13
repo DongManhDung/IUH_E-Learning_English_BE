@@ -11,9 +11,16 @@ spring:
   cloud:
     gateway:
       routes:
+#       Example test gateway
         - id: example-route
           uri: http://httpbin.org:80
           predicates:
             - Path=/get
           filters:
             - AddRequestHeader=X-Request-Foo, Bar
+#        Reading Service
+        - id: reading-service
+          uri: http://localhost:8002
+          predicates:
+            - Path=/reading-service/**
+          filters: []
