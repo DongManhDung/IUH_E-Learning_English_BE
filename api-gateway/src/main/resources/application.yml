@@ -30,3 +30,9 @@ spring:
           predicates:
             - Path=/reading-service/**
           filters: []
+#       Listening Service
+        - id: listening-service
+          uri: http://localhost:8003
+          predicates:
+            - Path=/listening-service/**
+          filters: []
