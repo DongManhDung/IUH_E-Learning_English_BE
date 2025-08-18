@@ -46,4 +46,14 @@ public class QuestionController {
         String hint = questionService.getHintForQuestion(questionId);
         return Map.of("questionId", questionId.toString(), "hint", hint);
     }
+
+    //Gợi ý các từ vựng quan trọng của 1 questionId nào đó
+    @GetMapping("/important-words-by-questionId")
+    public Map<String, Object> getImportantWords(@RequestParam("questionId") Long questionId){
+        List<String> words = questionService.getImportantWords(questionId);
+        return Map.of(
+                "questionId", questionId,
+                "importantWords", words
+        );
+    }
 }

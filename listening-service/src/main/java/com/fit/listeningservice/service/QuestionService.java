@@ -23,7 +23,7 @@ public class QuestionService {
 
     private final TestRepository testRepository;
 
-    //  Lấy danh sách ngẫu nhiên câu hỏi theo part và số lượng người dùng chọn
+    //Lấy danh sách ngẫu nhiên câu hỏi theo part và số lượng người dùng chọn
     public Object getRandomQuestions(String part, int limit){
         Random rand = new Random();
 
@@ -100,7 +100,7 @@ public class QuestionService {
     }
 
 
-    //  Lấy danh sách ngẫu nhiên câu hỏi theo level, part và số lượng người dùng chọn
+    //Lấy danh sách ngẫu nhiên câu hỏi theo level, part và số lượng người dùng chọn
     public List<PartDTO> getRandomQuestionsByLevel(QuestionLevel questionLevel, int limit){
         String[] parts = {"part-1-photos", "part-2-question-response", "part-3-conversations", "part-4-short-talks"};
 
@@ -180,8 +180,8 @@ public class QuestionService {
         return result;
     }
 
-//    Tạo gợi ý đáp án cho câu hỏi đang làm thông minh, dựa vào câu hỏi, đáp án và script
-public String getHintForQuestion(Long questionId){
+    //Tạo gợi ý đáp án cho câu hỏi đang làm thông minh, dựa vào câu hỏi, đáp án và script
+    public String getHintForQuestion(Long questionId){
     Question q = questionRepository.findById(questionId)
             .orElseThrow(() -> new RuntimeException("Question not found with id " + questionId));
 
@@ -219,4 +219,38 @@ public String getHintForQuestion(Long questionId){
 
     return hint.trim();
 }
+
+    //Gợi ý các từ vựng quan trọng của 1 questionId nào đó
+    public List<String> getImportantWords(Long questionId){
+        Question q = questionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found with id " + questionId));
+
+        if(q.getTranscript() == null || q.getTranscript().isEmpty()) return Collections.emptyList();
+
+        String transcript = q.getTranscript().toLowerCase();
+
+        //Tách các từ, loại bỏ ký tự đặc biệt
+        String[] words = transcript.split("\\W+");
+
+        //Loại bỏ stop words cơ bản
+        List<String> stopWords = Arrays.asList(
+                "the","a","an","of","in","on","at","to","for","is","are","was","were","will","has","have","had",
+                "and","or","but","she","he","it","they","we","you","i"
+        );
+
+        //Đếm tần suất xuất hiện của các từ còn lại
+        Map<String, Integer> freqMap = new HashMap<>();
+        for(String w : words){
+            if(!stopWords.contains(w) && w.length() > 1){
+                freqMap.put(w, freqMap.getOrDefault(w, 0) + 1);
+            }
+        }
+
+        //Sắp xếp theo tần suất giảm dần và lấy top 3 từ
+        return freqMap.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder()))
+                .limit(3)
+                .map(Map.Entry::getKey)
+                .toList();
+    }
 }
