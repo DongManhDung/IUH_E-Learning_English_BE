@@ -3,21 +3,14 @@ package com.fit.readingservice.controller;
 import com.fit.readingservice.constant.QuestionLevel;
 import com.fit.readingservice.constant.SectionTitle;
 import com.fit.readingservice.dto.ItemDTO;
-import com.fit.readingservice.dto.QuestionDTO;
-import com.fit.readingservice.entity.Item;
-import com.fit.readingservice.entity.Questions;
 import com.fit.readingservice.service.ItemService;
-import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.sql.Array;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/reading_service/api/items")
