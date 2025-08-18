@@ -37,5 +37,5 @@ public class Item {
 
     @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private List<Questions> questions;
+    private List<Question> questions;
 }
