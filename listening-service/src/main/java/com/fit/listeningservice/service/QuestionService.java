@@ -4,9 +4,11 @@ import com.fit.listeningservice.constant.QuestionLevel;
 import com.fit.listeningservice.dto.ConversationDTO;
 import com.fit.listeningservice.dto.PartDTO;
 import com.fit.listeningservice.dto.QuestionDTO;
+import com.fit.listeningservice.dto.quizDTO.request.QuestionUpdateRequest;
 import com.fit.listeningservice.entity.Conversation;
 import com.fit.listeningservice.entity.Question;
 import com.fit.listeningservice.entity.Test;
+import com.fit.listeningservice.repository.ConversationRepository;
 import com.fit.listeningservice.repository.QuestionRepository;
 import com.fit.listeningservice.repository.TestRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +22,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QuestionService {
     private final QuestionRepository questionRepository;
-
+    private final ConversationRepository conversationRepository;
     private final TestRepository testRepository;
 
     //Lấy danh sách ngẫu nhiên câu hỏi theo part và số lượng người dùng chọn
@@ -253,4 +255,71 @@ public class QuestionService {
                 .map(Map.Entry::getKey)
                 .toList();
     }
+
+    // Chỉnh sửa 1 question
+    public QuestionDTO updateQuestion(Long id, QuestionUpdateRequest request) {
+        Question q = questionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+        if (request.getQuestionText() != null) q.setQuestionText(request.getQuestionText());
+        if (request.getAudioUrl() != null) q.setAudioUrl(request.getAudioUrl());
+        if (request.getImageUrl() != null) q.setImageUrl(request.getImageUrl());
+        if (request.getQuestionLevel() != null) {
+            q.setQuestionLevel(request.getQuestionLevel());
+        }
+        if (request.getChoices() != null && !request.getChoices().isEmpty()) q.setChoices(request.getChoices());
+        if (request.getCorrectAnswer() != null) q.setCorrectAnswer(request.getCorrectAnswer());
+        if (request.getExplanation() != null) q.setExplanation(request.getExplanation());
+        if (request.getTranscript() != null) q.setTranscript(request.getTranscript());
+        if (request.getTranslation() != null) q.setTranslation(request.getTranslation());
+
+        if (request.getConversationId() != null) {
+            Conversation conv = conversationRepository.findById(request.getConversationId())
+                    .orElseThrow(() -> new RuntimeException("Conversation not found"));
+            q.setConversation(conv);
+        }
+
+        questionRepository.save(q);
+
+        return toQuestionDTO(q);
+    }
+
+    private QuestionDTO toQuestionDTO(Question q) {
+        QuestionDTO dto = new QuestionDTO();
+        dto.setId(q.getId());
+        dto.setQuestionText(q.getQuestionText());
+        dto.setAudioUrl(q.getAudioUrl());
+        dto.setImageUrl(q.getImageUrl());
+        dto.setQuestionLevel(q.getQuestionLevel());
+        dto.setChoices(q.getChoices());
+        dto.setCorrectAnswer(q.getCorrectAnswer());
+        dto.setExplanation(q.getExplanation());
+        dto.setTranscript(q.getTranscript());
+        dto.setTranslation(q.getTranslation());
+        return dto;
+    }
+
+    // Tìm kiếm question by id
+    public QuestionDTO getQuestionById(Long id) {
+        Question q = questionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Question not found with id " + id));
+
+        return toQuestionDTO(q);
+    }
+
+    // Xóa 1 question
+    public void deleteQuestion(Long id) {
+        if (!questionRepository.existsById(id)) {
+            throw new RuntimeException("Question not found with id " + id);
+        }
+        questionRepository.deleteById(id);
+    }
+
+    // All questions
+    public List<QuestionDTO> getAllQuestions() {
+        return questionRepository.findAll().stream()
+                .map(this::toQuestionDTO)
+                .collect(Collectors.toList());
+    }
+
 }
