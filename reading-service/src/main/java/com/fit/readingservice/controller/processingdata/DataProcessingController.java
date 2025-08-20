@@ -1,5 +1,6 @@
 package com.fit.readingservice.controller.processingdata;
 
+import com.fit.readingservice.entity.ReadingContainer;
 import com.fit.readingservice.service.dataProcessing.DataProcessingService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/reading_service/api/template")
 @RequiredArgsConstructor
-public class DownloadExcelTemplateController {
+public class DataProcessingController {
 
     private final DataProcessingService dataProcessingService;
 
@@ -100,4 +101,10 @@ public class DownloadExcelTemplateController {
         dataProcessingService.uploadReadingExcel(file);
         return "Upload Excel thành công!";
     }
+//  Upload tay (Thủ công)
+    @PostMapping(value = "/upload-manual", consumes = "application/json")
+    public ReadingContainer uploadManual(@RequestBody ReadingContainer container) throws Exception {
+        return dataProcessingService.saveManualReading(container);
+    }
+
 }

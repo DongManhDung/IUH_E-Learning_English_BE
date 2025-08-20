@@ -1,5 +1,6 @@
 package com.fit.readingservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fit.readingservice.constant.QuestionLevel;
 import com.fit.readingservice.constant.QuestionType;
@@ -52,6 +53,6 @@ public class Question {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id")
-    @JsonManagedReference
+    @JsonBackReference
     private Item item;
 }

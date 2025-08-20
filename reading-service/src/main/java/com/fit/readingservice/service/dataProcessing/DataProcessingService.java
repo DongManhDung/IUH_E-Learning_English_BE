@@ -24,6 +24,7 @@ public class DataProcessingService {
 
     private final ReadingContainerRepository readingContainerRepository;
 
+//  Upload excel
     public void uploadReadingExcel(MultipartFile file) throws Exception {
         ReadingContainer container = new ReadingContainer();
         List<Section> sections = new ArrayList<>();
@@ -127,4 +128,53 @@ public class DataProcessingService {
         if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
         return "";
     }
+
+//  Upload thủ công
+    public ReadingContainer saveManualReading(ReadingContainer container) throws Exception {
+
+    if (container.getSections() == null || container.getSections().isEmpty()) {
+        throw new Exception("Sections cannot be empty");
+    }
+
+    Set<String> validSectionTitles = new HashSet<>();
+    for (SectionTitle st : SectionTitle.values()) validSectionTitles.add(st.name());
+
+    for (Section section : container.getSections()) {
+        if (!validSectionTitles.contains(section.getSectionTitle().name())) {
+            throw new Exception("Invalid sectionTitle: " + section.getSectionTitle());
+        }
+
+        List<Item> items = section.getItems();
+        if (items == null || items.isEmpty()) {
+            throw new Exception("Section " + section.getSectionTitle() + " must have at least one Item");
+        }
+
+        for (Item item : items) {
+            List<Question> questions = item.getQuestions();
+            if (questions == null || questions.isEmpty()) {
+                throw new Exception("Item must have at least one Question");
+            }
+
+            for (Question q : questions) {
+                // Validate enum
+                try {
+                    QuestionLevel.valueOf(q.getLevel().name());
+                    QuestionType.valueOf(q.getType().name());
+                } catch (IllegalArgumentException e) {
+                    throw new Exception("Invalid QuestionLevel or QuestionType in question: " + q.getQuestionText());
+                }
+
+                // Validate correctAnswer trong options
+                if (!q.getOptions().contains(q.getCorrectAnswer())) {
+                    throw new Exception("correctAnswer '" + q.getCorrectAnswer() +
+                            "' not in options for question: " + q.getQuestionText());
+                }
+            }
+        }
+    }
+
+    return readingContainerRepository.save(container);
+}
+
+
 }
