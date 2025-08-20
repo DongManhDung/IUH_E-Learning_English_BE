@@ -176,5 +176,55 @@ public class DataProcessingService {
     return readingContainerRepository.save(container);
 }
 
+//  Sửa dữ liệu
+public ReadingContainer updateReadingContainer(Long containerId, ReadingContainer updatedContainer) throws Exception {
+    ReadingContainer existingContainer = readingContainerRepository.findById(containerId)
+            .orElseThrow(() -> new Exception("ReadingContainer not found with id: " + containerId));
 
+    // Loop qua sections
+    for (Section updatedSection : updatedContainer.getSections()) {
+        Section existingSection = existingContainer.getSections().stream()
+                .filter(s -> s.getId().equals(updatedSection.getId()))
+                .findFirst()
+                .orElseThrow(() -> new Exception("Section not found: " + updatedSection.getId()));
+
+        existingSection.setSectionTitle(updatedSection.getSectionTitle());
+        existingSection.setType(updatedSection.getType());
+
+        // Loop qua items (passages)
+        for (Item updatedItem : updatedSection.getItems()) {
+            Item existingItem = existingSection.getItems().stream()
+                    .filter(i -> i.getId().equals(updatedItem.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new Exception("Item not found: " + updatedItem.getId()));
+
+            existingItem.setPassageNumber(updatedItem.getPassageNumber());
+            existingItem.setPassageTitle(updatedItem.getPassageTitle());
+            existingItem.setPassageText(updatedItem.getPassageText());
+
+            // Loop qua questions
+            for (Question updatedQuestion : updatedItem.getQuestions()) {
+                Question existingQuestion = existingItem.getQuestions().stream()
+                        .filter(q -> q.getId().equals(updatedQuestion.getId()))
+                        .findFirst()
+                        .orElseThrow(() -> new Exception("Question not found: " + updatedQuestion.getId()));
+
+                existingQuestion.setQuestionText(updatedQuestion.getQuestionText());
+                existingQuestion.setOptions(updatedQuestion.getOptions());
+                existingQuestion.setCorrectAnswer(updatedQuestion.getCorrectAnswer());
+                existingQuestion.setExplanation(updatedQuestion.getExplanation());
+                existingQuestion.setLevel(updatedQuestion.getLevel());
+                existingQuestion.setType(updatedQuestion.getType());
+                existingQuestion.setSectionTitle(updatedQuestion.getSectionTitle());
+
+                // Validate correctAnswer
+                if (!updatedQuestion.getOptions().contains(updatedQuestion.getCorrectAnswer())) {
+                    throw new Exception("correctAnswer not in options for question: " + updatedQuestion.getId());
+                }
+            }
+        }
+    }
+
+    return readingContainerRepository.save(existingContainer);
+}
 }

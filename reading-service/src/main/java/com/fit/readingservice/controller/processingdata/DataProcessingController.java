@@ -106,5 +106,10 @@ public class DataProcessingController {
     public ReadingContainer uploadManual(@RequestBody ReadingContainer container) throws Exception {
         return dataProcessingService.saveManualReading(container);
     }
-
+//  Sửa dữ liệu
+    @PutMapping(value = "/reading-container/{id}", consumes = "application/json")
+    public ReadingContainer updateContainer(@PathVariable("id") Long containerId,
+                                            @RequestBody ReadingContainer updatedContainer) throws Exception {
+        return dataProcessingService.updateReadingContainer(containerId, updatedContainer);
+    }
 }
