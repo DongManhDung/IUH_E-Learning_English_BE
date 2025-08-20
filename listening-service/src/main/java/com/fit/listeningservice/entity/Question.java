@@ -1,5 +1,6 @@
 package com.fit.listeningservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fit.listeningservice.constant.QuestionLevel;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -51,5 +52,6 @@ public class Question {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "conversation_id")
+    @JsonBackReference
     private Conversation conversation;
 }
