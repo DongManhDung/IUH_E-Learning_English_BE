@@ -31,7 +31,7 @@ public class Item {
     private String passageText;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "section_id", nullable = false)
+    @JoinColumn(name = "section_id")
     @JsonManagedReference
     private Section section;
 

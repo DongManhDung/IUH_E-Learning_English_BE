@@ -1,0 +1,130 @@
+package com.fit.readingservice.service.dataProcessing;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fit.readingservice.constant.QuestionLevel;
+import com.fit.readingservice.constant.QuestionType;
+import com.fit.readingservice.constant.SectionTitle;
+import com.fit.readingservice.entity.Item;
+import com.fit.readingservice.entity.Question;
+import com.fit.readingservice.entity.ReadingContainer;
+import com.fit.readingservice.entity.Section;
+import com.fit.readingservice.repository.ReadingContainerRepository;
+import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStream;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class DataProcessingService {
+
+    private final ReadingContainerRepository readingContainerRepository;
+
+    public void uploadReadingExcel(MultipartFile file) throws Exception {
+        ReadingContainer container = new ReadingContainer();
+        List<Section> sections = new ArrayList<>();
+        container.setSections(sections);
+
+        Map<SectionTitle, Section> sectionMap = new HashMap<>();
+
+        try (InputStream is = file.getInputStream(); Workbook workbook = WorkbookFactory.create(is)) {
+            Sheet sheet = workbook.getSheetAt(0);
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                String passageNumber = getCellString(row.getCell(0));
+                String passageTitle = getCellString(row.getCell(1));
+                String passageText = getCellString(row.getCell(2));
+                String sectionTitleStr = getCellString(row.getCell(3));
+                String questionTypeStr = getCellString(row.getCell(4));
+                String questionLevelStr = getCellString(row.getCell(5));
+                String questionText = getCellString(row.getCell(6));
+                String optionsStr = getCellString(row.getCell(7));
+                String correctAnswer = getCellString(row.getCell(8));
+                String explanation = getCellString(row.getCell(9));
+
+                SectionTitle sectionTitle = SectionTitle.valueOf(sectionTitleStr);
+                QuestionType questionType = QuestionType.valueOf(questionTypeStr);
+                QuestionLevel questionLevel = QuestionLevel.valueOf(questionLevelStr);
+
+                // Lấy hoặc tạo Section
+                Section section = sectionMap.get(sectionTitle);
+                if (section == null) {
+                    section = new Section();
+                    section.setSectionTitle(sectionTitle);
+                    section.setType(sectionTitle == SectionTitle.ERROR_RECOGNITION ?
+                            com.fit.readingservice.constant.SectionType.ERROR_RECOGNITION :
+                            sectionTitle == SectionTitle.TEXT_COMPLETION ?
+                                    com.fit.readingservice.constant.SectionType.TEXT_COMPLETION :
+                                    com.fit.readingservice.constant.SectionType.READING_COMPREHENSION
+                    );
+                    section.setReadingContainer(container);
+                    section.setItems(new ArrayList<>());
+                    sectionMap.put(sectionTitle, section);
+                    sections.add(section);
+                }
+
+                // Lấy hoặc tạo Item
+                List<Item> items = section.getItems();
+                Item item = null;
+
+                if (sectionTitle == SectionTitle.READING_COMPREHENSION) {
+                    for (Item it : items) {
+                        if (Objects.equals(it.getPassageNumber(), passageNumber)) {
+                            item = it;
+                            break;
+                        }
+                    }
+                    if (item == null) {
+                        item = new Item();
+                        item.setPassageNumber(passageNumber);
+                        item.setPassageTitle(passageTitle);
+                        item.setPassageText(passageText);
+                        item.setSection(section);
+                        item.setQuestions(new ArrayList<>());
+                        items.add(item);
+                    }
+                } else {
+                    if (items.isEmpty()) {
+                        item = new Item();
+                        item.setSection(section);
+                        item.setQuestions(new ArrayList<>());
+                        items.add(item);
+                    } else {
+                        item = items.get(0);
+                    }
+                }
+
+                // Tạo Question
+                Question question = new Question();
+                question.setQuestionNumber(passageNumber != null && !passageNumber.isEmpty() ? passageNumber : String.valueOf(i));
+                question.setSectionTitle(sectionTitleStr);
+                question.setType(questionType);
+                question.setLevel(questionLevel);
+                question.setQuestionText(questionText);
+                question.setOptions(Arrays.asList(optionsStr.split(";")));
+                question.setCorrectAnswer(correctAnswer);
+                question.setExplanation(explanation);
+                question.setItem(item);
+
+                item.getQuestions().add(question);
+            }
+
+            readingContainerRepository.save(container);
+        }
+    }
+
+    private String getCellString(Cell cell) {
+        if (cell == null) return "";
+        if (cell.getCellType() == CellType.STRING) return cell.getStringCellValue().trim();
+        if (cell.getCellType() == CellType.NUMERIC) return String.valueOf((long) cell.getNumericCellValue());
+        if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+        return "";
+    }
+}

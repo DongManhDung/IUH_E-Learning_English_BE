@@ -24,15 +24,15 @@ public class Section {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "section_title", nullable = false)
+    @Column(name = "section_title")
     private SectionTitle sectionTitle;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private SectionType type;
 
     @ManyToOne
-    @JoinColumn(name = "reading_container_id", nullable = false)
+    @JoinColumn(name = "reading_container_id")
     @JsonManagedReference
     private ReadingContainer readingContainer;
 

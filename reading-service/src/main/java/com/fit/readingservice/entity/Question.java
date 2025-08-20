@@ -23,35 +23,35 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "question_number", nullable = false)
+    @Column(name = "question_number")
     private String questionNumber;
 
-    @Column(name = "section_title", nullable = false)
+    @Column(name = "section_title")
     private String sectionTitle;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private QuestionType type;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "level", nullable = false)
+    @Column(name = "level")
     private QuestionLevel level;
 
-    @Column(name = "question_text", nullable = false)
+    @Column(name = "question_text")
     private String questionText;
 
     @ElementCollection
-    @Column(name = "options", nullable = false)
+    @Column(name = "options")
     private List<String> options;
 
-    @Column(name = "correct_answer", nullable = false)
+    @Column(name = "correct_answer")
     private String correctAnswer;
 
-    @Column(name = "explanation", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "explanation", columnDefinition = "TEXT")
     private String explanation;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "item_id", nullable = false)
+    @JoinColumn(name = "item_id")
     @JsonManagedReference
     private Item item;
 }
