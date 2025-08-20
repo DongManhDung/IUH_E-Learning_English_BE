@@ -8,6 +8,8 @@ import com.fit.listeningservice.repository.TestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class TestService {
@@ -27,5 +29,23 @@ public class TestService {
         }
 
         return testRepository.save(test);
+    }
+
+    // Lấy tất cả test
+    public List<Test> getAllTestss() {
+        return testRepository.findAll();
+    }
+
+    // Lấy test theo id
+    public Test getTestById(Long id) {
+        return testRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Test not found"));
+    }
+
+    // Xóa test theo id
+    public void deleteTestById(Long id) {
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Test not found"));
+        testRepository.delete(test);
     }
 }
