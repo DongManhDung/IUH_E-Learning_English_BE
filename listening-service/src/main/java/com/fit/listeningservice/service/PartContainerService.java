@@ -39,6 +39,7 @@ public class PartContainerService {
                                     convDTO.setQuestions(
                                             conv.getQuestions().stream().map(q -> {
                                                 QuestionDTO qDTO = new QuestionDTO();
+                                                q.setId(q.getId());
                                                 qDTO.setQuestionText(q.getQuestionText());
                                                 qDTO.setAudioUrl(q.getAudioUrl());
                                                 qDTO.setImageUrl(q.getImageUrl());
