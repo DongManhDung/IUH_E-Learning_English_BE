@@ -8,7 +8,10 @@ import com.fit.readingservice.entity.Item;
 import com.fit.readingservice.entity.Question;
 import com.fit.readingservice.entity.ReadingContainer;
 import com.fit.readingservice.entity.Section;
+import com.fit.readingservice.repository.ItemRepository;
+import com.fit.readingservice.repository.QuestionRepository;
 import com.fit.readingservice.repository.ReadingContainerRepository;
+import com.fit.readingservice.repository.SectionRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
@@ -21,8 +24,10 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class DataProcessingService {
-
     private final ReadingContainerRepository readingContainerRepository;
+    private final SectionRepository sectionRepository;
+    private final ItemRepository itemRepository;
+    private final QuestionRepository questionRepository;
 
 //  Upload excel
     public void uploadReadingExcel(MultipartFile file) throws Exception {
@@ -227,4 +232,33 @@ public ReadingContainer updateReadingContainer(Long containerId, ReadingContaine
 
     return readingContainerRepository.save(existingContainer);
 }
+
+//  Các hàm Xoá dữ liệu
+    @Transactional
+    public void deleteQuestion(Long questionId) throws Exception {
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new Exception("Question not found: " + questionId));
+        questionRepository.delete(question);
+    }
+
+        @Transactional
+        public void deleteItem(Long itemId) throws Exception {
+            Item item = itemRepository.findById(itemId)
+                    .orElseThrow(() -> new Exception("Item not found: " + itemId));
+            itemRepository.delete(item);
+        }
+
+        @Transactional
+        public void deleteSection(Long sectionId) throws Exception {
+            Section section = sectionRepository.findById(sectionId)
+                    .orElseThrow(() -> new Exception("Section not found: " + sectionId));
+            sectionRepository.delete(section);
+        }
+
+        @Transactional
+        public void deleteContainer(Long containerId) throws Exception {
+            ReadingContainer container = readingContainerRepository.findById(containerId)
+                    .orElseThrow(() -> new Exception("ReadingContainer not found: " + containerId));
+            readingContainerRepository.delete(container);
+        }
 }

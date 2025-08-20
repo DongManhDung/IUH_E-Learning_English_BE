@@ -112,4 +112,28 @@ public class DataProcessingController {
                                             @RequestBody ReadingContainer updatedContainer) throws Exception {
         return dataProcessingService.updateReadingContainer(containerId, updatedContainer);
     }
+//  Các thao tác xóa dữ liệu
+    @DeleteMapping("/question/{id}")
+    public String deleteQuestion(@PathVariable("id") Long questionId) throws Exception {
+        dataProcessingService.deleteQuestion(questionId);
+        return "Question deleted successfully!";
+    }
+
+    @DeleteMapping("/item/{id}")
+    public String deleteItem(@PathVariable("id") Long itemId) throws Exception {
+        dataProcessingService.deleteItem(itemId);
+        return "Item (passage) deleted successfully!";
+    }
+
+    @DeleteMapping("/section/{id}")
+    public String deleteSection(@PathVariable("id") Long sectionId) throws Exception {
+        dataProcessingService.deleteSection(sectionId);
+        return "Section deleted successfully!";
+    }
+
+    @DeleteMapping("/container/{id}")
+    public String deleteContainer(@PathVariable("id") Long containerId) throws Exception {
+        dataProcessingService.deleteContainer(containerId);
+        return "ReadingContainer deleted successfully!";
+    }
 }
