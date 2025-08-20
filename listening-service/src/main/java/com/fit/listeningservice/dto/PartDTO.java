@@ -10,6 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PartDTO {
+    // FlattenDTO: Từ part -> Question luôn
     private String partName;
     private List<QuestionDTO> questions;
 }

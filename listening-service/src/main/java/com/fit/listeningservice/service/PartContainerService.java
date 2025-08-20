@@ -1,0 +1,63 @@
+package com.fit.listeningservice.service;
+
+import com.fit.listeningservice.dto.ConversationDTO;
+import com.fit.listeningservice.dto.PartDTO;
+import com.fit.listeningservice.dto.QuestionDTO;
+import com.fit.listeningservice.dto.TestDTO;
+import com.fit.listeningservice.dto.quizDTO.PartContainerDTO;
+import com.fit.listeningservice.entity.PartContainer;
+import com.fit.listeningservice.repository.PartContainerRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class PartContainerService {
+
+    private final PartContainerRepository partContainerRepository;
+
+    // Lấy hết nội dung mỗi part
+    public List<PartContainerDTO> getAllPartsDetail() {
+        List<PartContainer> parts = partContainerRepository.findAll();
+
+        return parts.stream().map(part -> {
+            PartContainerDTO partDTO = new PartContainerDTO();
+            partDTO.setPart(part.getPart());
+            partDTO.setTests(
+                    part.getTests().stream().map(test -> {
+                        TestDTO testDTO = new TestDTO();
+                        testDTO.setTestTitle(test.getTestTitle());
+                        testDTO.setConversations(
+                                test.getConversations().stream().map(conv -> {
+                                    ConversationDTO convDTO = new ConversationDTO();
+                                    convDTO.setConversationName(conv.getConversationName());
+                                    convDTO.setAudioUrl(conv.getAudioUrl());
+                                    convDTO.setQuestions(
+                                            conv.getQuestions().stream().map(q -> {
+                                                QuestionDTO qDTO = new QuestionDTO();
+                                                qDTO.setQuestionText(q.getQuestionText());
+                                                qDTO.setAudioUrl(q.getAudioUrl());
+                                                qDTO.setImageUrl(q.getImageUrl());
+                                                qDTO.setQuestionLevel(q.getQuestionLevel());
+                                                qDTO.setChoices(q.getChoices());
+                                                qDTO.setCorrectAnswer(q.getCorrectAnswer());
+                                                qDTO.setExplanation(q.getExplanation());
+                                                qDTO.setTranscript(q.getTranscript());
+                                                qDTO.setTranslation(q.getTranslation());
+                                                return qDTO;
+                                            }).collect(Collectors.toList())
+                                    );
+                                    return convDTO;
+                                }).collect(Collectors.toList())
+                        );
+                        return testDTO;
+                    }).collect(Collectors.toList())
+            );
+            return partDTO;
+        }).collect(Collectors.toList());
+    }
+}
