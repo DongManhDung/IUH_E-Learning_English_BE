@@ -315,4 +315,11 @@ public class QuestionService {
         questionRepository.deleteById(id);
     }
 
+    // All questions
+    public List<QuestionDTO> getAllQuestions() {
+        return questionRepository.findAll().stream()
+                .map(this::toQuestionDTO)
+                .collect(Collectors.toList());
+    }
+
 }

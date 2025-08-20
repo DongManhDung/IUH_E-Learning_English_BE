@@ -74,4 +74,10 @@ public class QuestionController {
         questionService.deleteQuestion(id);
     }
 
+    // Lấy tất cả question
+    @GetMapping("/all")
+    public List<QuestionDTO> getAllQuestions() {
+        return questionService.getAllQuestions();
+    }
+
 }
