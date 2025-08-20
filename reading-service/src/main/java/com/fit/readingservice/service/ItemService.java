@@ -256,46 +256,4 @@ public class ItemService {
         return selected;
     }
 
-    // Gợi ý các từ vựng quan trọng theo questionId
-    public List<String> getImportantWordsForQuestion(Long questionId) {
-        Set<String> STOP_WORDS = Set.of(
-                "the", "is", "in", "and", "a", "an", "of", "to", "for", "with", "on", "at", "by", "from"
-        );
-
-        Optional<Question> optionalQuestion = questionsRepository.findById(questionId);
-        if(optionalQuestion.isEmpty()){
-            throw new RuntimeException("Question not found with id: " + questionId);
-        }
-
-        Question question = optionalQuestion.get();
-        Item item = question.getItem();
-
-        //Nối toàn bộ nội dung liên quan
-        String passageText = item.getPassageText() != null ? item.getPassageText() : "";
-        String questionText = question.getQuestionText() != null ? question.getQuestionText() : "";
-        String optionsText = question.getOptions() != null ? String.join(" ", question.getOptions()) : "";
-
-        String fullText = passageText + " " + questionText + " " + optionsText;
-
-        //Tiền xử lý text
-        String cleanedText = fullText.toLowerCase().replaceAll("[^a-zA-Z0-9 ]", " ");
-        String[] tokens = cleanedText.split("\\s+");
-
-        //Tính tần suất từ, loại bỏ stopwords
-        Map<String, Integer> freqMap = new HashMap<>();
-        for(String token : tokens){
-            if(!STOP_WORDS.contains(token) && token.length() > 1){
-                freqMap.put(token, freqMap.getOrDefault(token, 0) + 1);
-            }
-        }
-
-        //Lấy top 3 từ quan trọng
-        return freqMap.entrySet()
-                .stream()
-                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .limit(3)
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toList());
-    }
-
 }

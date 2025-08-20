@@ -1,5 +1,6 @@
 package com.fit.readingservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fit.readingservice.constant.SectionTitle;
 import com.fit.readingservice.constant.SectionType;
@@ -24,16 +25,16 @@ public class Section {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "section_title", nullable = false)
+    @Column(name = "section_title")
     private SectionTitle sectionTitle;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private SectionType type;
 
     @ManyToOne
-    @JoinColumn(name = "reading_container_id", nullable = false)
-    @JsonManagedReference
+    @JoinColumn(name = "reading_container_id")
+    @JsonBackReference
     private ReadingContainer readingContainer;
 
     @OneToMany(mappedBy = "section", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
