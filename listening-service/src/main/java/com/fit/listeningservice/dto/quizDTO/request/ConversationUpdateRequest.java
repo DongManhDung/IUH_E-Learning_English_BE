@@ -10,5 +10,4 @@ import lombok.*;
 public class ConversationUpdateRequest {
     private String conversationName;
     private String audioUrl;
-    private Long testId;
 }
