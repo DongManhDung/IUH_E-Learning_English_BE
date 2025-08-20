@@ -36,3 +36,13 @@ spring:
           predicates:
             - Path=/listening-service/**
           filters: []
+#       Speaking Service
+
+#       Writing Service
+
+#       Praticing Service
+        - id: praticing-service
+          uri: http://localhost:8006
+          predicates:
+            - Path=/praticing-service/**
+          filters: [ ]
