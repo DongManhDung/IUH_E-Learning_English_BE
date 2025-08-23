@@ -1,0 +1,198 @@
+package com.fit.praticingservice.controller;
+
+import com.fit.praticingservice.constant.Level;
+import com.fit.praticingservice.dto.FillInBlankQuestionDTO;
+import com.fit.praticingservice.dto.MultipleChoiceDTO;
+import com.fit.praticingservice.dto.request.SentenceRequest;
+import com.fit.praticingservice.dto.request.exercise.*;
+import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
+import com.fit.praticingservice.dto.response.exercise.MultipleChoiceResponse;
+import com.fit.praticingservice.dto.response.exercise.WordOrderCheckResponse;
+import com.fit.praticingservice.dto.response.exercise.WordOrderHintResponse;
+import com.fit.praticingservice.entity.Sentence;
+import com.fit.praticingservice.service.sentence.SentenceService;
+import com.fit.praticingservice.service.sentence.exercise.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+@RestController
+@RequestMapping("/praticing-service/api/sentence")
+@RequiredArgsConstructor
+public class SentenceController {
+    private final SentenceService sentenceService;
+
+    // Chèn service FillInBlankService
+    private final FillInBlankService fillInBlankService;
+
+    // Chèn service MatchingService
+    private final MatchingService matchingService;
+
+    // Chèn service MultipleChoiceService
+    private final MultipleChoiceService multipleChoiceService;
+
+    // Chèn service WordOrderService
+    private final WordOrderService wordOrderService;
+
+    // Chèn service TranslationService
+    private final TranslationService translationService;
+
+    // Lấy tất cả các câu
+    @GetMapping("/all")
+    private List<Sentence> getAllSentences() {
+        return sentenceService.getAllSentences();
+    }
+
+    // Lấy câu theo ID
+    @GetMapping("/{id}")
+    private Sentence getSentenceById(@PathVariable("id") Long id) {
+        return sentenceService.getSentenceById(id);
+    }
+
+    // Update câu
+    @PutMapping("/update/{id}")
+    private Sentence updateSentence(@PathVariable("id") Long id,@RequestBody SentenceRequest sentenceRequest) {
+        return sentenceService.updateSentence(id, sentenceRequest);
+    }
+
+    // Xóa câu
+    @DeleteMapping("/delete/{id}")
+    private void deleteSentence(@PathVariable("id") Long id) {
+        sentenceService.deleteSentence(id);
+    }
+
+    // Lấy các giá trị enum level
+    @GetMapping("/get-all-levels")
+    public List<String> getAllLevels() {
+        return sentenceService.getAllLevels();
+    }
+
+    // Thêm câu mới
+    @PostMapping("/add")
+    public Sentence addSentence(@RequestBody SentenceRequest sentenceRequest) {
+        return sentenceService.addSentence(sentenceRequest);
+    }
+
+    // Lấy câu ngẫu nhiên theo level
+    @GetMapping("/get-random-sentence-by-level-and-limit")
+    public List<Sentence> getRandomSentenceByLevel(@RequestParam("level") Level level, @RequestParam("limit") int limit) {
+        return sentenceService.getRandomSentenceByLevel(level, limit);
+    }
+
+    // Tìm kiếm từ và lọc theo level
+    @GetMapping("/search-sentences-by-level-and-keyword")
+    public List<Sentence> searchSentencesByLevelAndKeyword(@RequestParam(value = "level", required = false) Level level,
+                                          @RequestParam(value = "keyword", defaultValue = "") String keyword) {
+        return sentenceService.searchSentences(level, keyword);
+    }
+
+    // Tự động gom sentence thành 1 bản đồ topic
+    @GetMapping("/get-sentences-by-topic")
+    public List<Sentence> getSentencesByTopic(@RequestParam String topic) {
+        return sentenceService.getSentencesByTopic(topic);
+    }
+
+    // Lấy tất cả các topic
+    @GetMapping("/get-all-topics")
+    public Set<String> getAllTopics() {
+        return sentenceService.getAllTopics();
+    }
+
+
+    // Bài tập: Fill-in-the-blank
+    // Tạo câu Fill-in-the-blank từ các câu có sẵn
+    @GetMapping("/exercise/fill-in-the-blank/random-one")
+    public FillInBlankQuestionDTO getFillInBlank() {
+        return fillInBlankService.getRandomFillInBlank();
+    }
+
+    // Check đáp án (user chỉ gửi các từ bị blank)
+    @PostMapping("/exercise/fill-in-the-blank/check")
+    public FillInBlankResponse checkUserAnswer(@RequestBody FillInBlankRequest fillInBlankRequest) {
+        return fillInBlankService.checkUserAnswer(fillInBlankRequest);
+    }
+
+
+    // Bài tập: Matching (ghép đôi)
+    @GetMapping("/exercise/matching")
+    public Map<String, List<String>> getMatchingExercise(
+            @RequestParam(defaultValue = "5") int numSentences
+    ) {
+        return matchingService.generateMatchingExercise(numSentences);
+    }
+
+    // Check kết quả ghép đôi
+    @PostMapping("/exercise/matching/check")
+    public Map<String, Object> checkMatching(@RequestBody List<Map<String, String>> userPairs) {
+        return matchingService.checkMatchingResult(userPairs);
+    }
+
+
+    // Bài tập: Multiple Choice Questions (MCQ)
+    @GetMapping("/exercise/multiple-choice")
+    public MultipleChoiceDTO generateMCQ() {
+        return multipleChoiceService.generateRandomMCQ();
+    }
+
+    // Check đáp án trắc nghiệm
+    @PostMapping("/exercise/multiple-choice/check")
+    public MultipleChoiceResponse checkAnswer(@RequestBody MultipleChoiceRequest request) {
+        return multipleChoiceService.checkAnswer(request.getMultipleChoiceDTO(), request.getSelectedAnswer());
+    }
+
+
+    // Bài tập: Sắp xêp từ (Word Order)
+    // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
+    @GetMapping("/exercise/word-order/by-topic")
+    public Map<String, Object> getWordOrderExercise(@RequestParam String topic) {
+        return wordOrderService.generateWordOrderExercise(topic);
+    }
+
+    // Check đáp án sắp xếp từ
+    @PostMapping("/exercise/word-order/check")
+    public WordOrderCheckResponse checkWordOrder(@RequestBody WordOrderRequest request) {
+        return wordOrderService.checkWordOrderAnswer(request.getSentenceId(), request.getUserAnswer());
+    }
+
+    //Tạo gợi ý sắp xếp từ - có dùng redis cache
+    /* Mục đich redis là: lưu trạng thái các từ đã được gợi ý, cập nhật các từ còn lại, userAnswer hiện tại trong quá trình làm
+     * Hỗ trợ reset lại trực tiếp - resetHint() */
+    @PostMapping("/exercise/word-order/hint")
+    public WordOrderHintResponse getHint(@RequestBody WordOrderHintRequest request) {
+        return wordOrderService.getHint(request);
+    }
+
+    // Reset gợi ý sắp xếp từ - giải phóng redis
+    @PostMapping("/exercise/word-order/reset-hint")
+    public ResponseEntity<Void> resetHint(@RequestParam Long sentenceId) {
+        wordOrderService.resetHint(sentenceId);
+        return ResponseEntity.ok().build();
+    }
+
+
+    // Bài tập: Dịch câu (Translation)
+    // Tạo bài tập dịch câu từ topic đã chọn, từ tiếng Anh sang tiếng Việt hoặc ngược lại
+    // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
+    @GetMapping("/exercise/translation/by-topic")
+    public Map<String, Object> generateTranslationExercise(@RequestParam String topic) {
+        return translationService.generateTranslationExercise(topic);
+    }
+
+    // Kiểm tra đáp án dịch câu
+    @PostMapping("/exercise/translation/check")
+    public ResponseEntity<Map<String, Object>> checkTranslation(
+            @RequestBody TranslationCheckRequest request) {
+
+        Map<String, Object> result = translationService.checkTranslationAnswer(
+                request.getSentenceId(),
+                request.getUserAnswer(),
+                request.getDirection()
+        );
+        return ResponseEntity.ok(result);
+    }
+}
