@@ -40,6 +40,12 @@ public class SentenceController {
         sentenceService.deleteSentence(id);
     }
 
+    // Lấy các giá trị enum level
+    @GetMapping("/get-all-levels")
+    public List<String> getAllLevels() {
+        return sentenceService.getAllLevels();
+    }
+
     
 
 }

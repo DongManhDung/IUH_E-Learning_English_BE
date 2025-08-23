@@ -37,6 +37,11 @@ public class SentenceService {
     public void deleteSentence(Long id) {
         sentenceRepository.deleteById(id);
     }
+    // Lấy các giá trị enum level
+    public List<String> getAllLevels() {
+        return List.of(Level.BEGINNER.getLevel(), Level.INTERMEDIATE.getLevel(), Level.ADVANCED.getLevel());
+    }
+
 
 
 
