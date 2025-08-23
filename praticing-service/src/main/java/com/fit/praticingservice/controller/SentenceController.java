@@ -2,13 +2,17 @@ package com.fit.praticingservice.controller;
 
 import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.FillInBlankQuestionDTO;
+import com.fit.praticingservice.dto.MultipleChoiceDTO;
 import com.fit.praticingservice.dto.request.SentenceRequest;
 import com.fit.praticingservice.dto.request.exercise.FillInBlankRequest;
+import com.fit.praticingservice.dto.request.exercise.MultipleChoiceRequest;
 import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
+import com.fit.praticingservice.dto.response.exercise.MultipleChoiceResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
 import com.fit.praticingservice.service.sentence.exercise.MatchingService;
+import com.fit.praticingservice.service.sentence.exercise.MultipleChoiceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +31,9 @@ public class SentenceController {
 
     // Chèn service MatchingService
     private final MatchingService matchingService;
+
+    // Chèn service MultipleChoiceService
+    private final MultipleChoiceService multipleChoiceService;
 
     // Lấy tất cả các câu
     @GetMapping("/all")
@@ -115,5 +122,17 @@ public class SentenceController {
     @PostMapping("/exercise/matching/check")
     public Map<String, Object> checkMatching(@RequestBody List<Map<String, String>> userPairs) {
         return matchingService.checkMatchingResult(userPairs);
+    }
+
+    // Bài tập: Multiple Choice Questions (MCQ)
+    @GetMapping("/exercise/multiple-choice")
+    public MultipleChoiceDTO generateMCQ() {
+        return multipleChoiceService.generateRandomMCQ();
+    }
+
+    // Check đáp án trắc nghiệm
+    @PostMapping("/exercise/multiple-choice/check")
+    public MultipleChoiceResponse checkAnswer(@RequestBody MultipleChoiceRequest request) {
+        return multipleChoiceService.checkAnswer(request.getMultipleChoiceDTO(), request.getSelectedAnswer());
     }
 }
