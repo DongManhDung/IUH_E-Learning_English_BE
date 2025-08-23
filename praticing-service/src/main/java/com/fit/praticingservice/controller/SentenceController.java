@@ -4,20 +4,14 @@ import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.FillInBlankQuestionDTO;
 import com.fit.praticingservice.dto.MultipleChoiceDTO;
 import com.fit.praticingservice.dto.request.SentenceRequest;
-import com.fit.praticingservice.dto.request.exercise.FillInBlankRequest;
-import com.fit.praticingservice.dto.request.exercise.MultipleChoiceRequest;
-import com.fit.praticingservice.dto.request.exercise.WordOrderHintRequest;
-import com.fit.praticingservice.dto.request.exercise.WordOrderRequest;
+import com.fit.praticingservice.dto.request.exercise.*;
 import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
 import com.fit.praticingservice.dto.response.exercise.MultipleChoiceResponse;
 import com.fit.praticingservice.dto.response.exercise.WordOrderCheckResponse;
 import com.fit.praticingservice.dto.response.exercise.WordOrderHintResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
-import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
-import com.fit.praticingservice.service.sentence.exercise.MatchingService;
-import com.fit.praticingservice.service.sentence.exercise.MultipleChoiceService;
-import com.fit.praticingservice.service.sentence.exercise.WordOrderService;
+import com.fit.praticingservice.service.sentence.exercise.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,6 +38,9 @@ public class SentenceController {
 
     // Chèn service WordOrderService
     private final WordOrderService wordOrderService;
+
+    // Chèn service TranslationService
+    private final TranslationService translationService;
 
     // Lấy tất cả các câu
     @GetMapping("/all")
@@ -163,6 +160,8 @@ public class SentenceController {
     }
 
     //Tạo gợi ý sắp xếp từ - có dùng redis cache
+    /* Mục đich redis là: lưu trạng thái các từ đã được gợi ý, cập nhật các từ còn lại, userAnswer hiện tại trong quá trình làm
+     * Hỗ trợ reset lại trực tiếp - resetHint() */
     @PostMapping("/exercise/word-order/hint")
     public WordOrderHintResponse getHint(@RequestBody WordOrderHintRequest request) {
         return wordOrderService.getHint(request);
@@ -173,5 +172,27 @@ public class SentenceController {
     public ResponseEntity<Void> resetHint(@RequestParam Long sentenceId) {
         wordOrderService.resetHint(sentenceId);
         return ResponseEntity.ok().build();
+    }
+
+
+    // Bài tập: Dịch câu (Translation)
+    // Tạo bài tập dịch câu từ topic đã chọn, từ tiếng Anh sang tiếng Việt hoặc ngược lại
+    // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
+    @GetMapping("/exercise/translation/by-topic")
+    public Map<String, Object> generateTranslationExercise(@RequestParam String topic) {
+        return translationService.generateTranslationExercise(topic);
+    }
+
+    // Kiểm tra đáp án dịch câu
+    @PostMapping("/exercise/translation/check")
+    public ResponseEntity<Map<String, Object>> checkTranslation(
+            @RequestBody TranslationCheckRequest request) {
+
+        Map<String, Object> result = translationService.checkTranslationAnswer(
+                request.getSentenceId(),
+                request.getUserAnswer(),
+                request.getDirection()
+        );
+        return ResponseEntity.ok(result);
     }
 }
