@@ -6,18 +6,22 @@ import com.fit.praticingservice.dto.MultipleChoiceDTO;
 import com.fit.praticingservice.dto.request.SentenceRequest;
 import com.fit.praticingservice.dto.request.exercise.FillInBlankRequest;
 import com.fit.praticingservice.dto.request.exercise.MultipleChoiceRequest;
+import com.fit.praticingservice.dto.request.exercise.WordOrderRequest;
 import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
 import com.fit.praticingservice.dto.response.exercise.MultipleChoiceResponse;
+import com.fit.praticingservice.dto.response.exercise.WordOrderCheckResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
 import com.fit.praticingservice.service.sentence.exercise.MatchingService;
 import com.fit.praticingservice.service.sentence.exercise.MultipleChoiceService;
+import com.fit.praticingservice.service.sentence.exercise.WordOrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @RestController
@@ -34,6 +38,9 @@ public class SentenceController {
 
     // Chèn service MultipleChoiceService
     private final MultipleChoiceService multipleChoiceService;
+
+    // Chèn service WordOrderService
+    private final WordOrderService wordOrderService;
 
     // Lấy tất cả các câu
     @GetMapping("/all")
@@ -96,6 +103,7 @@ public class SentenceController {
         return sentenceService.getAllTopics();
     }
 
+
     // Bài tập: Fill-in-the-blank
     // Tạo câu Fill-in-the-blank từ các câu có sẵn
     @GetMapping("/exercise/fill-in-the-blank/random-one")
@@ -124,6 +132,7 @@ public class SentenceController {
         return matchingService.checkMatchingResult(userPairs);
     }
 
+
     // Bài tập: Multiple Choice Questions (MCQ)
     @GetMapping("/exercise/multiple-choice")
     public MultipleChoiceDTO generateMCQ() {
@@ -135,4 +144,21 @@ public class SentenceController {
     public MultipleChoiceResponse checkAnswer(@RequestBody MultipleChoiceRequest request) {
         return multipleChoiceService.checkAnswer(request.getMultipleChoiceDTO(), request.getSelectedAnswer());
     }
+
+
+    // Bài tập: Sắp xêp từ (Word Order)
+    // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
+    @GetMapping("/exercise/word-order/by-topic")
+    public Map<String, Object> getWordOrderExercise(@RequestParam String topic) {
+        return wordOrderService.generateWordOrderExercise(topic);
+    }
+
+    // Check đáp án sắp xếp từ
+    @PostMapping("/exercise/word-order/check")
+    public WordOrderCheckResponse checkWordOrder(@RequestBody WordOrderRequest request) {
+        return wordOrderService.checkWordOrderAnswer(request.getSentenceId(), request.getUserAnswer());
+    }
+
+
+
 }

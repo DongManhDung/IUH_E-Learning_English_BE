@@ -62,7 +62,7 @@ public class SentenceService {
     }
 
     // Tạo 20 topic + từ khóa tương ứng
-    private static final Map<String, List<String>> topicKeywords = new LinkedHashMap<>();
+    public static final Map<String, List<String>> topicKeywords = new LinkedHashMap<>();
 
     static {
         topicKeywords.put("Travel", Arrays.asList("plane", "airport", "hotel", "trip", "ticket", "flight"));
