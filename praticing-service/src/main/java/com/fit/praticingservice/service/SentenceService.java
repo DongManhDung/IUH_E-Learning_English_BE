@@ -1,0 +1,43 @@
+package com.fit.praticingservice.service;
+
+import com.fit.praticingservice.constant.Level;
+import com.fit.praticingservice.dto.request.SentenceRequest;
+import com.fit.praticingservice.entity.Sentence;
+import com.fit.praticingservice.repository.SentenceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class SentenceService {
+    private final SentenceRepository sentenceRepository;
+
+    // Lấy tất cả các câu
+    public List<Sentence> getAllSentences() {
+        return sentenceRepository.findAll();
+    }
+
+    // Lấy câu theo ID
+    public Sentence getSentenceById(Long id) {
+        return sentenceRepository.findById(id).orElseThrow(() -> new RuntimeException("Sentence not found"));
+    }
+
+    // Update câu
+    public Sentence updateSentence(Long id, SentenceRequest sentenceRequest) {
+        Sentence existingSentence = getSentenceById(id);
+        existingSentence.setEnglishSentence(sentenceRequest.getEnglishSentence());
+        existingSentence.setVietnameseTranslation(sentenceRequest.getVietnameseTranslation());
+        existingSentence.setLevel(sentenceRequest.getLevel());
+        return sentenceRepository.save(existingSentence);
+    }
+
+    // Xóa câu
+    public void deleteSentence(Long id) {
+        sentenceRepository.deleteById(id);
+    }
+
+
+
+}

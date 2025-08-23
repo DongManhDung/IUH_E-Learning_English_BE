@@ -1,0 +1,45 @@
+package com.fit.praticingservice.controller;
+
+import com.fit.praticingservice.constant.Level;
+import com.fit.praticingservice.dto.request.SentenceRequest;
+import com.fit.praticingservice.entity.Sentence;
+import com.fit.praticingservice.service.SentenceService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Set;
+
+@RestController
+@RequestMapping("/praticing-service/api/sentence")
+@RequiredArgsConstructor
+public class SentenceController {
+    private final SentenceService sentenceService;
+
+    // Lấy tất cả các câu
+    @GetMapping("/all")
+    private List<Sentence> getAllSentences() {
+        return sentenceService.getAllSentences();
+    }
+
+    // Lấy câu theo ID
+    @GetMapping("/{id}")
+    private Sentence getSentenceById(@PathVariable("id") Long id) {
+        return sentenceService.getSentenceById(id);
+    }
+
+    // Update câu
+    @PutMapping("/update/{id}")
+    private Sentence updateSentence(@PathVariable("id") Long id,@RequestBody SentenceRequest sentenceRequest) {
+        return sentenceService.updateSentence(id, sentenceRequest);
+    }
+
+    // Xóa câu
+    @DeleteMapping("/delete/{id}")
+    private void deleteSentence(@PathVariable("id") Long id) {
+        sentenceService.deleteSentence(id);
+    }
+
+    
+
+}
