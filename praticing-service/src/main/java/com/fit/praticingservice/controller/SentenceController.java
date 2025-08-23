@@ -8,10 +8,12 @@ import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
+import com.fit.praticingservice.service.sentence.exercise.MatchingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -22,6 +24,9 @@ public class SentenceController {
 
     // Chèn service FillInBlankService
     private final FillInBlankService fillInBlankService;
+
+    // Chèn service MatchingService
+    private final MatchingService matchingService;
 
     // Lấy tất cả các câu
     @GetMapping("/all")
@@ -86,14 +91,29 @@ public class SentenceController {
 
     // Bài tập: Fill-in-the-blank
     // Tạo câu Fill-in-the-blank từ các câu có sẵn
-    @GetMapping("/fill-in-the-blank/random-one")
+    @GetMapping("/exercise/fill-in-the-blank/random-one")
     public FillInBlankQuestionDTO getFillInBlank() {
         return fillInBlankService.getRandomFillInBlank();
     }
 
     // Check đáp án (user chỉ gửi các từ bị blank)
-    @PostMapping("/fill-in-the-blank/check")
+    @PostMapping("/exercise/fill-in-the-blank/check")
     public FillInBlankResponse checkUserAnswer(@RequestBody FillInBlankRequest fillInBlankRequest) {
         return fillInBlankService.checkUserAnswer(fillInBlankRequest);
+    }
+
+
+    // Bài tập: Matching (ghép đôi)
+    @GetMapping("/exercise/matching")
+    public Map<String, List<String>> getMatchingExercise(
+            @RequestParam(defaultValue = "5") int numSentences
+    ) {
+        return matchingService.generateMatchingExercise(numSentences);
+    }
+
+    // Check kết quả ghép đôi
+    @PostMapping("/exercise/matching/check")
+    public Map<String, Object> checkMatching(@RequestBody List<Map<String, String>> userPairs) {
+        return matchingService.checkMatchingResult(userPairs);
     }
 }
