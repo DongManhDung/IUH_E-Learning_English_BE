@@ -1,4 +1,4 @@
-package com.fit.praticingservice.service;
+package com.fit.praticingservice.service.sentence;
 
 import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.request.SentenceRequest;
@@ -118,6 +118,5 @@ public class SentenceService {
 
         return result;
     }
-
 
 }

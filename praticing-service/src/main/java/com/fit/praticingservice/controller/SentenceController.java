@@ -1,9 +1,13 @@
 package com.fit.praticingservice.controller;
 
 import com.fit.praticingservice.constant.Level;
+import com.fit.praticingservice.dto.FillInBlankQuestionDTO;
 import com.fit.praticingservice.dto.request.SentenceRequest;
+import com.fit.praticingservice.dto.request.exercise.FillInBlankRequest;
+import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
 import com.fit.praticingservice.entity.Sentence;
-import com.fit.praticingservice.service.SentenceService;
+import com.fit.praticingservice.service.sentence.SentenceService;
+import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +19,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class SentenceController {
     private final SentenceService sentenceService;
+
+    // Chèn service FillInBlankService
+    private final FillInBlankService fillInBlankService;
 
     // Lấy tất cả các câu
     @GetMapping("/all")
@@ -77,4 +84,16 @@ public class SentenceController {
         return sentenceService.getAllTopics();
     }
 
+    // Bài tập: Fill-in-the-blank
+    // Tạo câu Fill-in-the-blank từ các câu có sẵn
+    @GetMapping("/fill-in-the-blank/random-one")
+    public FillInBlankQuestionDTO getFillInBlank() {
+        return fillInBlankService.getRandomFillInBlank();
+    }
+
+    // Check đáp án (user chỉ gửi các từ bị blank)
+    @PostMapping("/fill-in-the-blank/check")
+    public FillInBlankResponse checkUserAnswer(@RequestBody FillInBlankRequest fillInBlankRequest) {
+        return fillInBlankService.checkUserAnswer(fillInBlankRequest);
+    }
 }
