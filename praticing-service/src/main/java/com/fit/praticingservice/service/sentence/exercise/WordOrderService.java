@@ -181,4 +181,24 @@ public class WordOrderService {
 
         return response;
     }
+
+    // Reset gợi ý sắp xếp từ - giải phóng redis
+    public void resetHint(Long sentenceId) {
+        String redisKey = REDIS_KEY_PREFIX + sentenceId;
+        Sentence sentence = sentenceRepository.findById(sentenceId)
+                .orElseThrow(() -> new RuntimeException("Sentence not found"));
+
+        // Khởi tạo shuffledWords mới từ câu gốc
+        String[] words = sentence.getEnglishSentence().split(" ");
+        List<String> shuffledWords = new ArrayList<>(Arrays.asList(words));
+        Collections.shuffle(shuffledWords);
+
+        // Reset toàn bộ trạng thái
+        Map<String, Object> redisData = new HashMap<>();
+        redisData.put("shuffledWords", shuffledWords);
+        redisData.put("userAnswer", new ArrayList<String>());
+        redisData.put("hintedWords", new ArrayList<Map<String,Object>>());
+
+        redisTemplate.opsForValue().set(redisKey, redisData);
+    }
 }

@@ -19,6 +19,7 @@ import com.fit.praticingservice.service.sentence.exercise.MatchingService;
 import com.fit.praticingservice.service.sentence.exercise.MultipleChoiceService;
 import com.fit.praticingservice.service.sentence.exercise.WordOrderService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -165,5 +166,12 @@ public class SentenceController {
     @PostMapping("/exercise/word-order/hint")
     public WordOrderHintResponse getHint(@RequestBody WordOrderHintRequest request) {
         return wordOrderService.getHint(request);
+    }
+
+    // Reset gợi ý sắp xếp từ - giải phóng redis
+    @PostMapping("/exercise/word-order/reset-hint")
+    public ResponseEntity<Void> resetHint(@RequestParam Long sentenceId) {
+        wordOrderService.resetHint(sentenceId);
+        return ResponseEntity.ok().build();
     }
 }
