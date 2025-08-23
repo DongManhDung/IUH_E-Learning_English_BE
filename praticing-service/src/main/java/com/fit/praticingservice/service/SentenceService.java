@@ -56,6 +56,12 @@ public class SentenceService {
         return sentenceRepository.findRandomByLevel(level.name(), limit);
     }
 
+    // Tìm kiếm từ và lọc theo level
+    public List<Sentence> searchSentences(Level level, String keyword) {
+        return sentenceRepository.searchByLevelAndKeyword(level, keyword);
+    }
+
+    
 
 
 }

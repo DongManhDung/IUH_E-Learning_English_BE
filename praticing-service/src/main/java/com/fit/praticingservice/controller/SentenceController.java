@@ -58,6 +58,13 @@ public class SentenceController {
         return sentenceService.getRandomSentenceByLevel(level, limit);
     }
 
-    
+    // Tìm kiếm từ và lọc theo level
+    @GetMapping("/search-sentences-by-level-and-keyword")
+    public List<Sentence> searchSentencesByLevelAndKeyword(@RequestParam(value = "level", required = false) Level level,
+                                          @RequestParam(value = "keyword", defaultValue = "") String keyword) {
+        return sentenceService.searchSentences(level, keyword);
+    }
+
+
 
 }
