@@ -6,10 +6,12 @@ import com.fit.praticingservice.dto.MultipleChoiceDTO;
 import com.fit.praticingservice.dto.request.SentenceRequest;
 import com.fit.praticingservice.dto.request.exercise.FillInBlankRequest;
 import com.fit.praticingservice.dto.request.exercise.MultipleChoiceRequest;
+import com.fit.praticingservice.dto.request.exercise.WordOrderHintRequest;
 import com.fit.praticingservice.dto.request.exercise.WordOrderRequest;
 import com.fit.praticingservice.dto.response.exercise.FillInBlankResponse;
 import com.fit.praticingservice.dto.response.exercise.MultipleChoiceResponse;
 import com.fit.praticingservice.dto.response.exercise.WordOrderCheckResponse;
+import com.fit.praticingservice.dto.response.exercise.WordOrderHintResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.FillInBlankService;
@@ -159,6 +161,9 @@ public class SentenceController {
         return wordOrderService.checkWordOrderAnswer(request.getSentenceId(), request.getUserAnswer());
     }
 
-
-
+    //Tạo gợi ý sắp xếp từ - có dùng redis cache
+    @PostMapping("/exercise/word-order/hint")
+    public WordOrderHintResponse getHint(@RequestBody WordOrderHintRequest request) {
+        return wordOrderService.getHint(request);
+    }
 }

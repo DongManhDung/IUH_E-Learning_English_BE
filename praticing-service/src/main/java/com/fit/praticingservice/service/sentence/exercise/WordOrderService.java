@@ -1,10 +1,13 @@
 package com.fit.praticingservice.service.sentence.exercise;
 
+import com.fit.praticingservice.dto.request.exercise.WordOrderHintRequest;
 import com.fit.praticingservice.dto.response.exercise.WordOrderCheckResponse;
+import com.fit.praticingservice.dto.response.exercise.WordOrderHintResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.repository.SentenceRepository;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import lombok.*;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -13,6 +16,10 @@ import java.util.*;
 @RequiredArgsConstructor
 public class WordOrderService {
     private final SentenceRepository sentenceRepository;
+
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    private static final String REDIS_KEY_PREFIX = "wordorder:";
 
 
     // Sử dụng lại topicKeywords từ SentenceService
@@ -38,7 +45,6 @@ public class WordOrderService {
                 if (!detectedTopic.equals("General")) break;
             }
 
-            // Nếu topic match user chọn → thêm vào danh sách
             if (detectedTopic.equalsIgnoreCase(userTopic)) {
                 matchedSentences.add(s);
             }
@@ -48,6 +54,7 @@ public class WordOrderService {
             throw new RuntimeException("Không tìm thấy câu nào cho topic: " + userTopic);
         }
 
+        // Random 1 câu
         Sentence sentence = matchedSentences.get(new Random().nextInt(matchedSentences.size()));
 
         // Tách từ & shuffle
@@ -55,6 +62,13 @@ public class WordOrderService {
         List<String> shuffledWords = new ArrayList<>(Arrays.asList(words));
         Collections.shuffle(shuffledWords);
 
+        // Lưu trạng thái vào Redis
+        Map<String, Object> redisData = new HashMap<>();
+        redisData.put("shuffledWords", shuffledWords);
+        redisData.put("userAnswer", new ArrayList<String>());
+        redisTemplate.opsForValue().set(REDIS_KEY_PREFIX + sentence.getId(), redisData);
+
+        // Trả về client
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("SentenceId", sentence.getId());
         result.put("question", "Arrange the words to form a correct sentence:");
@@ -95,4 +109,76 @@ public class WordOrderService {
         return response;
     }
 
+
+    // Nâng cao
+    // Tạo gợi ý sắp xếp từ - có dùng redis cache
+    public WordOrderHintResponse getHint(WordOrderHintRequest request) {
+        Long sentenceId = request.getSentenceId();
+        String redisKey = REDIS_KEY_PREFIX + sentenceId;
+
+        // Lấy trạng thái từ Redis
+        Map<String, Object> redisData = (Map<String, Object>) redisTemplate.opsForValue().get(redisKey);
+        if (redisData == null) throw new RuntimeException("Exercise state not found. Call getWordOrderExercise first.");
+
+        // Các mảng trạng thái
+        List<Map<String, Object>> hintedWords = redisData.containsKey("hintedWords")
+                ? (List<Map<String, Object>>) redisData.get("hintedWords")
+                : new ArrayList<>();
+
+        List<String> shuffledWords = new ArrayList<>((List<String>) redisData.get("shuffledWords"));
+        List<String> userAnswer = new ArrayList<>((List<String>) redisData.get("userAnswer"));
+
+        if (shuffledWords.isEmpty()) throw new RuntimeException("No remaining words to hint");
+
+        // Random chọn từ hint theo index để tránh trùng
+        Random random = new Random();
+        int idx = random.nextInt(shuffledWords.size());
+        String wordToHint = shuffledWords.remove(idx);
+
+        // Lấy câu gốc
+        Sentence sentence = sentenceRepository.findById(sentenceId)
+                .orElseThrow(() -> new RuntimeException("Sentence not found"));
+        String[] correctWords = sentence.getEnglishSentence().split(" ");
+
+        // Tìm tất cả vị trí phù hợp với từ hint và chưa được userAnswer fill
+        List<Integer> availablePositions = new ArrayList<>();
+        for (int i = 0; i < correctWords.length; i++) {
+            if (correctWords[i].equals(wordToHint) &&
+                    (userAnswer.size() <= i || userAnswer.get(i).isEmpty())) {
+                availablePositions.add(i);
+            }
+        }
+
+        if (availablePositions.isEmpty()) {
+            throw new RuntimeException("No available position for hint word");
+        }
+
+        // Chọn ngẫu nhiên 1 vị trí trống
+        int position = availablePositions.get(random.nextInt(availablePositions.size()));
+
+        // padding userAnswer
+        while (userAnswer.size() <= position) {
+            userAnswer.add("");
+        }
+        userAnswer.set(position, wordToHint);
+
+        Map<String, Object> newHint = new HashMap<>();
+        newHint.put("word", wordToHint);
+        newHint.put("position", position);
+        hintedWords.add(newHint);
+
+        // Update trạng thái Redis
+        Map<String, Object> newRedisData = new HashMap<>();
+        newRedisData.put("hintedWords", hintedWords);
+        newRedisData.put("shuffledWords", shuffledWords);
+        newRedisData.put("userAnswer", userAnswer);
+        redisTemplate.opsForValue().set(redisKey, newRedisData);
+
+        WordOrderHintResponse response = new WordOrderHintResponse();
+        response.setHintedWords(hintedWords);
+        response.setRemainingShuffledWords(shuffledWords);
+        response.setUserAnswer(userAnswer);
+
+        return response;
+    }
 }
