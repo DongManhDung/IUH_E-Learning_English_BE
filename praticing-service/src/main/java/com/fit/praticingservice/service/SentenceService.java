@@ -51,7 +51,11 @@ public class SentenceService {
         return sentenceRepository.save(newSentence);
     }
 
-    
+    // Lấy câu ngẫu nhiên theo level
+    public List<Sentence> getRandomSentenceByLevel(Level level, int limit) {
+        return sentenceRepository.findRandomByLevel(level.name(), limit);
+    }
+
 
 
 }

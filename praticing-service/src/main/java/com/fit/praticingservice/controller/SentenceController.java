@@ -52,5 +52,12 @@ public class SentenceController {
         return sentenceService.addSentence(sentenceRequest);
     }
 
+    // Lấy câu ngẫu nhiên theo level
+    @GetMapping("/get-random-sentence-by-level-and-limit")
+    public List<Sentence> getRandomSentenceByLevel(@RequestParam("level") Level level, @RequestParam("limit") int limit) {
+        return sentenceService.getRandomSentenceByLevel(level, limit);
+    }
+
+    
 
 }
