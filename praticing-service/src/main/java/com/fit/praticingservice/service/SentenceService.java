@@ -42,7 +42,16 @@ public class SentenceService {
         return List.of(Level.BEGINNER.getLevel(), Level.INTERMEDIATE.getLevel(), Level.ADVANCED.getLevel());
     }
 
+    // Thêm câu mới
+    public Sentence addSentence(SentenceRequest sentenceRequest) {
+        Sentence newSentence = new Sentence();
+        newSentence.setEnglishSentence(sentenceRequest.getEnglishSentence());
+        newSentence.setVietnameseTranslation(sentenceRequest.getVietnameseTranslation());
+        newSentence.setLevel(sentenceRequest.getLevel());
+        return sentenceRepository.save(newSentence);
+    }
 
+    
 
 
 }

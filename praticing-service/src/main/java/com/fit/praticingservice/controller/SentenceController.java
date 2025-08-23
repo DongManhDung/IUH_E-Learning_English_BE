@@ -46,6 +46,11 @@ public class SentenceController {
         return sentenceService.getAllLevels();
     }
 
-    
+    // Thêm câu mới
+    @PostMapping("/add")
+    public Sentence addSentence(@RequestBody SentenceRequest sentenceRequest) {
+        return sentenceService.addSentence(sentenceRequest);
+    }
+
 
 }
