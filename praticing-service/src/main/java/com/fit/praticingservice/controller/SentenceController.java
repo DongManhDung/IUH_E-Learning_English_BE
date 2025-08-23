@@ -65,6 +65,16 @@ public class SentenceController {
         return sentenceService.searchSentences(level, keyword);
     }
 
+    // Tự động gom sentence thành 1 bản đồ topic
+    @GetMapping("/get-sentences-by-topic")
+    public List<Sentence> getSentencesByTopic(@RequestParam String topic) {
+        return sentenceService.getSentencesByTopic(topic);
+    }
 
+    // Lấy tất cả các topic
+    @GetMapping("/get-all-topics")
+    public Set<String> getAllTopics() {
+        return sentenceService.getAllTopics();
+    }
 
 }
