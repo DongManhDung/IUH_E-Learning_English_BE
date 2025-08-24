@@ -44,4 +44,10 @@ public class GrammarController {
     public void delete(@PathVariable("id") Long id) {
         grammarService.deleteGrammar(id);
     }
+
+    // Tìm kiếm ngữ pháp theo từ khóa
+    @GetMapping("/search")
+    public List<Grammar> search(@RequestParam("keyword") String keyword) {
+        return grammarService.searchGrammarByKeyword(keyword);
+    }
 }

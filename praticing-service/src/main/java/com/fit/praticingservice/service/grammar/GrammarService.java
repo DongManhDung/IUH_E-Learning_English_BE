@@ -67,4 +67,9 @@ public class GrammarService {
         return false;
     }
 
+    // Tìm kiếm ngữ pháp theo từ khóa trong tiêu đề
+    public List<Grammar> searchGrammarByKeyword(String keyword) {
+        return grammarRepository.searchByKeyword(keyword);
+    }
+
 }
