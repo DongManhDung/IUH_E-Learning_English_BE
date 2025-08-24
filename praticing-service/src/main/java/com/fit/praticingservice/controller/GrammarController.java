@@ -56,4 +56,10 @@ public class GrammarController {
     public List<Grammar> getByCategory(@RequestParam("category") String category) {
         return grammarService.getGrammarByCategory(category);
     }
+
+    //Lấy các dữ liệu grammarCategory có trong enum GrammarCategory
+    @GetMapping("/get-all-grammar-categories")
+    public List<String> getCategories() {
+        return grammarService.getAllGrammarCategories();
+    }
 }

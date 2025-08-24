@@ -1,5 +1,6 @@
 package com.fit.praticingservice.service.grammar;
 
+import com.fit.praticingservice.constant.GrammarCategory;
 import com.fit.praticingservice.dto.request.GrammarRequest;
 import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.repository.GrammarRepository;
@@ -78,5 +79,12 @@ public class GrammarService {
                 .filter(grammar -> grammar.getGrammarCategory().name().equalsIgnoreCase(category))
                 .toList();
     }
+
+    // Lấy các dữ liệu grammarCategory có trong enum GrammarCategory
+    public List<String> getAllGrammarCategories() {
+        return List.of(GrammarCategory.TENSE.getDisplayName(), GrammarCategory.STATEMENT.getDisplayName()).stream()
+                .toList();
+    }
+
 
 }
