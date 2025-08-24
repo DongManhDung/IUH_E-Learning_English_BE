@@ -7,7 +7,10 @@ import com.fit.praticingservice.repository.VideoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Service
 @RequiredArgsConstructor
@@ -84,5 +87,27 @@ public class VideoService {
         return videoRepository.findByLevel(level);
     }
 
+    // Lấy tất cả các category không trùng lặp
+    public List<String> getAllCategories() {
+        List<String> rawCategories = videoRepository.findAllCategoriesRaw();
+        Set<String> categorySet = new TreeSet<>(); // loại trùng + sắp xếp alphabetically
 
+        for (String raw : rawCategories) {
+            // Tách theo ',' và '|'
+            String[] parts = raw.split("[,|/]");
+            for (String part : parts) {
+                String cleaned = part.trim();
+                if (!cleaned.isEmpty()) {
+                    categorySet.add(cleaned);
+                }
+            }
+        }
+
+        return new ArrayList<>(categorySet);
+    }
+
+    // Tìm video theo category
+    public List<Video> findVideosByCategory(String category) {
+        return videoRepository.findByCategoryContaining(category);
+    }
 }

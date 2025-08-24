@@ -6,6 +6,8 @@ import com.fit.praticingservice.service.video.VideoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/praticing-service/api/video")
@@ -48,4 +50,15 @@ public class VideoController {
         return videoService.getVideosByLevel(levelName);
     }
 
+    // Lấy tất cả các category không trùng lặp
+    @GetMapping("/get-all-categories")
+    public List<String> getCategories() {
+        return videoService.getAllCategories();
+    }
+
+    // Tìm video theo category
+    @GetMapping("/get-video-by-category")
+    public List<Video> getVideosByCategory(@RequestParam("category") String category) {
+        return videoService.findVideosByCategory(category);
+    }
 }
