@@ -1,0 +1,47 @@
+package com.fit.praticingservice.controller;
+
+import com.fit.praticingservice.dto.request.GrammarRequest;
+import com.fit.praticingservice.entity.Grammar;
+import com.fit.praticingservice.service.grammar.GrammarService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/praticing-service/api/grammar")
+@RequiredArgsConstructor
+public class GrammarController {
+
+    private final GrammarService grammarService;
+
+    // Lấy tất cả ngữ pháp
+    @GetMapping("/all")
+    public List<Grammar> getAll() {
+        return grammarService.getAllGrammar();
+    }
+
+    // Lấy ngữ pháp theo ID
+    @GetMapping("/{id}")
+    public Grammar getById(@PathVariable("id") Long id) {
+        return grammarService.getGrammarById(id);
+    }
+
+    // Tạo mới ngữ pháp
+    @PostMapping("/create")
+    public Grammar create(@RequestBody GrammarRequest grammarRequest) {
+        return grammarService.createGrammar(grammarRequest);
+    }
+
+    // Cập nhật ngữ pháp
+    @PutMapping("/update/{id}")
+    public Grammar update(@PathVariable("id") Long id, @RequestBody GrammarRequest grammarRequest) {
+        return grammarService.updateGrammar(id, grammarRequest);
+    }
+
+    // Xóa ngữ pháp
+    @DeleteMapping("/delete/{id}")
+    public void delete(@PathVariable("id") Long id) {
+        grammarService.deleteGrammar(id);
+    }
+}
