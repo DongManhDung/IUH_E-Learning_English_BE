@@ -61,4 +61,13 @@ public class VideoController {
     public List<Video> getVideosByCategory(@RequestParam("category") String category) {
         return videoService.findVideosByCategory(category);
     }
+
+    // Lấy video theo thời lượng
+    @GetMapping("/get-video-by-duration")
+    public List<Video> filterVideosByMaxDuration(
+            @RequestParam int max
+    ) {
+        // min mặc định = 0
+        return videoService.filterByMaxDuration(max);
+    }
 }

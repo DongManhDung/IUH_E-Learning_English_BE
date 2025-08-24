@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -109,5 +110,37 @@ public class VideoService {
     // Tìm video theo category
     public List<Video> findVideosByCategory(String category) {
         return videoRepository.findByCategoryContaining(category);
+    }
+
+    // Tìm video theo thời lượng
+    // Chuyển duration "mm:ss" hoặc "hh:mm:ss" -> giây
+    private int durationToSeconds(String duration) {
+        if (duration == null || duration.isEmpty()) return 0;
+        String[] parts = duration.split(":");
+        int seconds = 0;
+        try {
+            if (parts.length == 2) { // mm:ss
+                seconds = Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+            } else if (parts.length == 3) { // hh:mm:ss
+                seconds = Integer.parseInt(parts[0]) * 3600
+                        + Integer.parseInt(parts[1]) * 60
+                        + Integer.parseInt(parts[2]);
+            }
+        } catch (NumberFormatException e) {
+            e.printStackTrace();
+        }
+        return seconds;
+    }
+
+    // Lọc video theo khoảng thời lượng (giây) và sắp xếp tăng dần theo độ chênh lệch với max
+    public List<Video> filterByMaxDuration(int maxSeconds) {
+        return videoRepository.findAll().stream()
+                .filter(v -> durationToSeconds(v.getDuration()) <= maxSeconds)
+                .sorted((v1, v2) -> {
+                    int diff1 = maxSeconds - durationToSeconds(v1.getDuration());
+                    int diff2 = maxSeconds - durationToSeconds(v2.getDuration());
+                    return Integer.compare(diff1, diff2);
+                })
+                .collect(Collectors.toList());
     }
 }
