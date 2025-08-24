@@ -43,4 +43,10 @@ public class WordController {
     public void deleteWord(@PathVariable("id") Long id) {
         wordService.deleteWord(id);
     }
+
+    // Tìm kiếm từ theo keyword
+    @GetMapping("/search-words-by-keyword")
+    public List<Word> searchWords(@RequestParam("keyword") String keyword) {
+        return wordService.searchWords(keyword);
+    }
 }

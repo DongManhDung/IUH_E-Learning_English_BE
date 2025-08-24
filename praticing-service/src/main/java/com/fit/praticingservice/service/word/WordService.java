@@ -52,4 +52,9 @@ public class WordService {
         Word existingWord = getWordById(id);
         wordRepository.delete(existingWord);
     }
+
+    // Tìm kiếm từ theo keyword
+    public List<Word> searchWords(String keyword) {
+        return wordRepository.findByNameContainingIgnoreCase(keyword);
+    }
 }
