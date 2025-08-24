@@ -1,0 +1,46 @@
+package com.fit.praticingservice.controller;
+
+import com.fit.praticingservice.dto.request.WordRequest;
+import com.fit.praticingservice.entity.Word;
+import com.fit.praticingservice.service.word.WordService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/praticing-service/api/word")
+@RequiredArgsConstructor
+public class WordController {
+    private final WordService wordService;
+
+    // Hiển thị tất cả các từ
+    @GetMapping("/all")
+    public List<Word> getAllWords() {
+        return wordService.getAllWords();
+    }
+
+    // Lấy từ theo ID
+    @GetMapping("/{id}")
+    public Word getWordById(@PathVariable("id") Long id) {
+        return wordService.getWordById(id);
+    }
+
+    // Thêm từ mới
+    @PostMapping("/add")
+    public Word addNewWord(@RequestBody WordRequest wordRequest) {
+        return wordService.addNewWord(wordRequest);
+    }
+
+    // Cập nhật từ
+    @PutMapping("/update/{id}")
+    public Word updateWord(@PathVariable("id") Long id, @RequestBody WordRequest wordRequest) {
+        return wordService.updateWord(id, wordRequest);
+    }
+
+    // Xoá từ
+    @DeleteMapping("/delete/{id}")
+    public void deleteWord(@PathVariable("id") Long id) {
+        wordService.deleteWord(id);
+    }
+}

@@ -1,0 +1,55 @@
+package com.fit.praticingservice.service.word;
+
+import com.fit.praticingservice.dto.request.WordRequest;
+import com.fit.praticingservice.entity.Word;
+import com.fit.praticingservice.repository.WordRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class WordService {
+    private final WordRepository wordRepository;
+
+    // Hiển thị tất cả các từ
+    public List<Word> getAllWords() {
+        return wordRepository.findAll();
+    }
+
+    // Lấy từ theo ID
+    public Word getWordById(Long id) {
+        return wordRepository.findById(id).orElseThrow(() -> new RuntimeException("Word not found with id: " + id));
+    }
+
+    // Thêm từ mới
+    public Word addNewWord(WordRequest wordRequest) {
+        Word word = new Word();
+        word.setName(wordRequest.getName());
+        word.setPartOfSpeech(wordRequest.getPartOfSpeech());
+        word.setPartOfSpeechVnTranslation(wordRequest.getPartOfSpeechVnTranslation());
+        word.setMeaning(wordRequest.getMeaning());
+        word.setExampleEng(wordRequest.getExampleEng());
+        word.setExampleVn(wordRequest.getExampleVn());
+        return wordRepository.save(word);
+    }
+
+    // Cập nhật từ
+    public Word updateWord(Long id, WordRequest wordRequest) {
+        Word existingWord = getWordById(id);
+        existingWord.setName(wordRequest.getName());
+        existingWord.setPartOfSpeech(wordRequest.getPartOfSpeech());
+        existingWord.setPartOfSpeechVnTranslation(wordRequest.getPartOfSpeechVnTranslation());
+        existingWord.setMeaning(wordRequest.getMeaning());
+        existingWord.setExampleEng(wordRequest.getExampleEng());
+        existingWord.setExampleVn(wordRequest.getExampleVn());
+        return wordRepository.save(existingWord);
+    }
+
+    // Xoá từ
+    public void deleteWord(Long id) {
+        Word existingWord = getWordById(id);
+        wordRepository.delete(existingWord);
+    }
+}
