@@ -50,4 +50,10 @@ public class GrammarController {
     public List<Grammar> search(@RequestParam("keyword") String keyword) {
         return grammarService.searchGrammarByKeyword(keyword);
     }
+
+    // Phân loại theo grammarCategory
+    @GetMapping("/get-grammar-by-category")
+    public List<Grammar> getByCategory(@RequestParam("category") String category) {
+        return grammarService.getGrammarByCategory(category);
+    }
 }

@@ -72,4 +72,11 @@ public class GrammarService {
         return grammarRepository.searchByKeyword(keyword);
     }
 
+    // Phân loại theo grammarCategory
+    public List<Grammar> getGrammarByCategory(String category) {
+        return grammarRepository.findAll().stream()
+                .filter(grammar -> grammar.getGrammarCategory().name().equalsIgnoreCase(category))
+                .toList();
+    }
+
 }
