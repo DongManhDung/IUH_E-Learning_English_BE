@@ -1,10 +1,13 @@
 package com.fit.praticingservice.service.video;
 
+import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.request.VideoRequest;
 import com.fit.praticingservice.entity.Video;
 import com.fit.praticingservice.repository.VideoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -60,4 +63,26 @@ public class VideoService {
         }
         return false;
     }
+
+    // Lọc video theo level name
+    public List<Video> getVideosByLevel(String levelName) {
+        Level level;
+
+        switch(levelName.toUpperCase()) {
+            case "BEGINNER":
+                level = Level.BEGINNER;
+                break;
+            case "INTERMEDIATE":
+                level = Level.INTERMEDIATE;
+                break;
+            case "ADVANCED":
+                level = Level.ADVANCED;
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown level: " + levelName);
+        }
+        return videoRepository.findByLevel(level);
+    }
+
+
 }

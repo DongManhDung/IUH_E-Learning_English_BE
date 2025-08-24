@@ -41,4 +41,11 @@ public class VideoController {
     public boolean deleteVideo(@PathVariable("id") Long id){
         return videoService.deleteVideo(id);
     }
+
+    // Lấy video theo level name
+    @GetMapping("/get-video-by-level")
+    public Object getVideosByLevel(@RequestParam("levelName") String levelName) {
+        return videoService.getVideosByLevel(levelName);
+    }
+
 }
