@@ -1,5 +1,6 @@
 package com.fit.praticingservice.controller;
 
+import com.fit.praticingservice.constant.PartOfSpeech;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.service.word.WordService;
@@ -45,8 +46,14 @@ public class WordController {
     }
 
     // Tìm kiếm từ theo keyword
-    @GetMapping("/search-words-by-keyword")
+    @GetMapping("/get-words-by-keyword")
     public List<Word> searchWords(@RequestParam("keyword") String keyword) {
         return wordService.searchWords(keyword);
+    }
+
+    // Lọc từ theo từ loại bao gồm cả tiếng Anh và tiếng Việt
+    @GetMapping("/get-words-by-part-of-speech-or-vn")
+    public List<Word> filterByPartOfSpeech(@RequestParam("keyword") String keyword) {
+        return wordService.getWordsByPartOfSpeech(keyword);
     }
 }

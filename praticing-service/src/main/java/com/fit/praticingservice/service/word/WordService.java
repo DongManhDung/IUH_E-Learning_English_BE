@@ -1,5 +1,6 @@
 package com.fit.praticingservice.service.word;
 
+import com.fit.praticingservice.constant.PartOfSpeech;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.repository.WordRepository;
@@ -56,5 +57,10 @@ public class WordService {
     // Tìm kiếm từ theo keyword
     public List<Word> searchWords(String keyword) {
         return wordRepository.findByNameContainingIgnoreCase(keyword);
+    }
+
+    // Lọc theo từ loại, bao gồm cả tìm kiếm theo bản dịch tiếng Việt
+    public List<Word> getWordsByPartOfSpeech(String partOfSpeech) {
+        return wordRepository.searchByPartOfSpeechOrVn(partOfSpeech);
     }
 }

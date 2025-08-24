@@ -1,7 +1,10 @@
 package com.fit.praticingservice.repository;
 
+import com.fit.praticingservice.constant.PartOfSpeech;
 import com.fit.praticingservice.entity.Word;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,4 +14,10 @@ public interface WordRepository extends JpaRepository<Word, Long> {
 
     // Tìm kiếm từ theo keyword (không phân biệt hoa thường)
     List<Word> findByNameContainingIgnoreCase(String keyword);
+
+    // Tìm kiếm theo cả enum và bản dịch tiếng Việt, không phân biệt hoa thường
+    @Query("SELECT w FROM Word w " +
+            "WHERE LOWER(w.partOfSpeech) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "   OR LOWER(w.partOfSpeechVnTranslation) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    List<Word> searchByPartOfSpeechOrVn(@Param("keyword") String keyword);
 }
