@@ -35,3 +35,16 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Environment Variables ###
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+*.env
+
+### Security Files ###
+application-local.yml
+application-dev.yml
+application-prod.yml

@@ -3,3 +3,45 @@ spring:
     name: user-service
   config:
     import: "configserver:http://localhost:8888"
+  main:
+    context-initializer-classes: com.fit.userservice.configuration.DotEnvConfig
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:example@gmail.com}   # Sử dụng env variable
+    password: ${MAIL_PASSWORD:12345}     # Sử dụng env variable
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+    test-connection: false  # Tắt test connection khi start up
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:apps.googleusercontent.com}
+            client-secret: ${GOOGLE_CLIENT_SECRET:12542}
+            scope:
+              - openid
+              - profile
+              - email
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+            user-name-attribute: sub
+
+management:
+  health:
+    mail:
+      enabled: false  # Tắt mail health check để tránh lỗi SSL khi start up
