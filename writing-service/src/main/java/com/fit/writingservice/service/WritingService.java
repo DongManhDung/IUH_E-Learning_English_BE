@@ -4,8 +4,13 @@ import com.fit.writingservice.dto.WritingDTO;
 import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.repository.WritingRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,5 +57,64 @@ public class WritingService {
             return true;
         }
         return false;
+    }
+
+    // Tải file excel mẫu
+    public ByteArrayInputStream generateTemplate() throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Writings");
+
+        // Style cho header
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        // Style cho hướng dẫn
+        CellStyle guideStyle = workbook.createCellStyle();
+        guideStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+        guideStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Tạo header
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("Title");
+        headerRow.createCell(1).setCellValue("Requirement");
+        headerRow.createCell(2).setCellValue("Level");
+        headerRow.createCell(3).setCellValue("Url Image");
+
+        for (int i = 0; i < 4; i++) {
+            headerRow.getCell(i).setCellStyle(headerStyle);
+        }
+
+        // Hướng dẫn
+        Row guideRow = sheet.createRow(1);
+        guideRow.createCell(0).setCellValue("Nhập tiêu đề ngắn gọn cho đề writing (Tiếng Anh)");
+        guideRow.createCell(1).setCellValue("Mô tả chi tiết yêu cầu viết (Tiếng Anh)");
+        guideRow.createCell(2).setCellValue("Chỉ cho phép nhập y chang 1 trong các Level: BEGINNER, INTERMEDIATE, ADVANCED");
+        guideRow.createCell(3).setCellValue("URL ảnh minh họa (có thể để trống)");
+
+        for (int i = 0; i < 4; i++) {
+            guideRow.getCell(i).setCellStyle(guideStyle);
+        }
+
+        // Ví dụ
+        Row exampleRow = sheet.createRow(2);
+        exampleRow.createCell(0).setCellValue("My Dream House");
+        exampleRow.createCell(1).setCellValue("Write about your dream house, describe its rooms, location, and why you like it.");
+        exampleRow.createCell(2).setCellValue("BEGINNER");
+        exampleRow.createCell(3).setCellValue("https://example.com/house.png");
+
+        for (int i = 0; i < 4; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // Đóng băng 2 dòng đầu
+        sheet.createFreezePane(0, 2);
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        workbook.write(out);
+        workbook.close();
+
+        return new ByteArrayInputStream(out.toByteArray());
     }
 }
