@@ -4,9 +4,14 @@ import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.request.VideoRequest;
 import com.fit.praticingservice.entity.Video;
 import com.fit.praticingservice.repository.VideoRepository;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -143,4 +148,78 @@ public class VideoService {
                 })
                 .collect(Collectors.toList());
     }
+
+    // Tải excel template về
+    public void generateVideoTemplate(HttpServletResponse response) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Video Template");
+
+        // Header
+        String[] headers = {"Title", "Description", "Link", "Level", "Category", "Duration", "Video URL", "Image Thumbnail URL"};
+        Row headerRow = sheet.createRow(0);
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        // Hướng dẫn chi tiết riêng từng cột (dòng 2)
+        Row guideRow = sheet.createRow(1);
+        CellStyle guideStyle = workbook.createCellStyle();
+        guideStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+        guideStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        guideStyle.setWrapText(true);
+
+        String[] guides = new String[]{
+                "Nhập tên video (bắt buộc)",
+                "Mô tả chi tiết về video",
+                "Link gốc nếu có",
+                "Nhập y nguyên 1 trong các giá trị trong đây [BEGINNER, INTERMEDIATE, ADVANCED]",
+                "Chủ đề video",
+                "Thời lượng video, ví dụ 5:30",
+                "URL video thực tế",
+                "URL ảnh đại diện video"
+        };
+
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = guideRow.createCell(i);
+            cell.setCellValue(guides[i]);
+            cell.setCellStyle(guideStyle);
+        }
+
+        // Ví dụ cụ thể (dòng 3)
+        Row exampleRow = sheet.createRow(2);
+        exampleRow.createCell(0).setCellValue("It's Nice to See You!");
+        exampleRow.createCell(1).setCellValue("Tell people at work that you are happy to see them.");
+        exampleRow.createCell(2).setCellValue("https://www.englishcentral.com/video/39730");
+        exampleRow.createCell(3).setCellValue("BEGINNER");
+        exampleRow.createCell(4).setCellValue("Business | Career");
+        exampleRow.createCell(5).setCellValue("00:20");
+        exampleRow.createCell(6).setCellValue("https://cdna.englishcentral.com/dialogs/39730/videoh264_39730_20220304042744.mp4");
+        exampleRow.createCell(7).setCellValue("https://cdna.englishcentral.com/dialogs/39730/demopicture_39730_20220304115002.jpg");
+
+        // Auto-size cột
+        for (int i = 0; i < headers.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // Đóng băng 2 dòng đầu
+        sheet.createFreezePane(0, 2);
+
+        // Gửi về client
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=video_template.xlsx");
+        ServletOutputStream outputStream = response.getOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+        outputStream.close();
+    }
+
+    // Import video từ file excel
+
 }

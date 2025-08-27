@@ -3,9 +3,11 @@ package com.fit.praticingservice.controller;
 import com.fit.praticingservice.dto.request.VideoRequest;
 import com.fit.praticingservice.entity.Video;
 import com.fit.praticingservice.service.video.VideoService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -70,4 +72,14 @@ public class VideoController {
         // min mặc định = 0
         return videoService.filterByMaxDuration(max);
     }
+
+    // Tải excel mẫu
+    @GetMapping("/download-excel-template")
+    public void downloadVideoTemplate(HttpServletResponse response) throws IOException {
+        videoService.generateVideoTemplate(response);
+    }
+
+
+    // 
+
 }
