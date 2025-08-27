@@ -24,4 +24,8 @@ public interface WordRepository extends JpaRepository<Word, Long> {
 
     // Tìm kiếm từ đúng 100%
     Optional<Word> findByName(String name);
+
+    // Lấy ngẫu nhiên 1 từ làm flashcard
+    @Query(value = "SELECT * FROM words ORDER BY RANDOM() LIMIT 15", nativeQuery = true)
+    List<Word> findRandomWord();
 }

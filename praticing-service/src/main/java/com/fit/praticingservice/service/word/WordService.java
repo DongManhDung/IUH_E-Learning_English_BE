@@ -1,6 +1,7 @@
 package com.fit.praticingservice.service.word;
 
 import com.fit.praticingservice.constant.PartOfSpeech;
+import com.fit.praticingservice.dto.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.repository.WordRepository;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -70,5 +72,21 @@ public class WordService {
         return wordRepository.findByName(name);
     }
 
+    // Lấy ngẫu nhiên 1 từ làm flashcard
+    public List<FlashcardDTO> getRandomFlashcard() {
+        List<Word> randomWord = wordRepository.findRandomWord();
 
+        if (randomWord == null) return null;
+
+        return randomWord.stream()
+                .map(word -> new FlashcardDTO(
+                        word.getName(),
+                        word.getPartOfSpeech().name(),
+                        word.getPartOfSpeechVnTranslation(),
+                        word.getMeaning(),
+                        word.getExampleEng(),
+                        word.getExampleVn()
+                ))
+                .collect(Collectors.toList());
+    }
 }

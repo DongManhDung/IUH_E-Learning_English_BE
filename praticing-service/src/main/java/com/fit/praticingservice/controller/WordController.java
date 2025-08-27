@@ -1,10 +1,12 @@
 package com.fit.praticingservice.controller;
 
 import com.fit.praticingservice.constant.PartOfSpeech;
+import com.fit.praticingservice.dto.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.service.word.WordService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -60,7 +62,15 @@ public class WordController {
 
     // Tìm kiếm từ đúng 100%
     @GetMapping("/get-word-by-name")
-    public Optional<Word> getExactWordByName(@RequestParam("name") String name) {
-        return wordService.findExactWord(name);
+    public ResponseEntity<?> searchWord(@RequestParam String name) {
+        return wordService.findExactWord(name)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // Lấy ngẫu nhiên 1 từ làm flashcard
+    @GetMapping("/exercise/flashcard/random" )
+    public List<FlashcardDTO> getRandomFlashcard() {
+        return wordService.getRandomFlashcard();
     }
 }
