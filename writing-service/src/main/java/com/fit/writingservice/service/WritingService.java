@@ -1,5 +1,6 @@
 package com.fit.writingservice.service;
 
+import com.fit.writingservice.constant.Level;
 import com.fit.writingservice.dto.WritingDTO;
 import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.repository.WritingRepository;
@@ -7,10 +8,12 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -116,5 +119,57 @@ public class WritingService {
         workbook.close();
 
         return new ByteArrayInputStream(out.toByteArray());
+    }
+
+    // Import excel vào database
+    public List<Writing> importFromExcel(MultipartFile file) throws IOException {
+        List<Writing> writings = new ArrayList<>();
+
+        Workbook workbook = new XSSFWorkbook(file.getInputStream());
+        Sheet sheet = workbook.getSheetAt(0);
+
+        // Bỏ qua 3 dòng đầu
+        for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null) continue;
+
+            String title = getCellValue(row.getCell(0));
+            String requirement = getCellValue(row.getCell(1));
+            String levelStr = getCellValue(row.getCell(2));
+            String urlImage = getCellValue(row.getCell(3));
+
+            // Validate cơ bản
+            if (title == null || title.isBlank()) continue;
+            if (requirement == null || requirement.isBlank()) continue;
+
+            Level level;
+            try {
+                level = Level.valueOf(levelStr.trim().toUpperCase());
+            } catch (Exception e) {
+                continue; // skip nếu level không hợp lệ
+            }
+
+            Writing writing = new Writing();
+            writing.setTitle(title);
+            writing.setRequirement(requirement);
+            writing.setLevel(level);
+            writing.setUrlImage(urlImage);
+
+            writings.add(writing);
+        }
+
+        workbook.close();
+        return writingRepository.saveAll(writings);
+    }
+    private String getCellValue(Cell cell) {
+        if (cell == null) return null;
+        if (cell.getCellType() == CellType.STRING) {
+            return cell.getStringCellValue().trim();
+        } else if (cell.getCellType() == CellType.NUMERIC) {
+            return String.valueOf(cell.getNumericCellValue());
+        } else if (cell.getCellType() == CellType.BOOLEAN) {
+            return String.valueOf(cell.getBooleanCellValue());
+        }
+        return null;
     }
 }

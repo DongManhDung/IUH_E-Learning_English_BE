@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -62,5 +63,12 @@ public class WritingController {
                 .headers(headers)
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new InputStreamResource(in));
+    }
+
+    // Import excel vào database
+    @PostMapping("/upload-excel-template")
+    public ResponseEntity<List<Writing>> importExcel(@RequestParam("file") MultipartFile file) throws IOException {
+        List<Writing> imported = writingService.importFromExcel(file);
+        return ResponseEntity.ok(imported);
     }
 }
