@@ -227,7 +227,7 @@ public class VideoService {
         Sheet sheet = workbook.getSheetAt(0);
 
         // Bắt đầu đọc từ dòng ví dụ (dòng 3)
-        for (int rowIndex = 2; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+        for (int rowIndex = 3; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             Row row = sheet.getRow(rowIndex);
             if (row == null) continue;
 

@@ -4,9 +4,11 @@ import com.fit.praticingservice.constant.GrammarCategory;
 import com.fit.praticingservice.dto.request.GrammarRequest;
 import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.service.grammar.GrammarService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -62,5 +64,11 @@ public class GrammarController {
     @GetMapping("/get-all-grammar-categories")
     public List<String> getCategories() {
         return grammarService.getAllGrammarCategories();
+    }
+
+    // Tải excel mẫu
+    @GetMapping("/download-excel-template")
+    public void downloadGrammarTemplate(HttpServletResponse response) throws IOException {
+        grammarService.exportGrammarTemplate(response);
     }
 }

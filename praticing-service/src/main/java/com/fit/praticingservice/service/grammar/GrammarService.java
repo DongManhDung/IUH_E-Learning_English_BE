@@ -4,9 +4,14 @@ import com.fit.praticingservice.constant.GrammarCategory;
 import com.fit.praticingservice.dto.request.GrammarRequest;
 import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.repository.GrammarRepository;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -84,6 +89,72 @@ public class GrammarService {
     public List<String> getAllGrammarCategories() {
         return List.of(GrammarCategory.TENSE.getDisplayName(), GrammarCategory.STATEMENT.getDisplayName()).stream()
                 .toList();
+    }
+
+    // Tải excel file template
+    public void exportGrammarTemplate(HttpServletResponse response) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Grammar Template");
+
+        String[] headers = {"Grammar Category", "Title Vietnamese", "Title English",
+                "Description", "Structure", "Example", "Signal", "Usage",
+                "Note", "Common Mistake"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+
+            CellStyle style = workbook.createCellStyle();
+            Font font = workbook.createFont();
+            font.setBold(true);
+            style.setFont(font);
+            cell.setCellStyle(style);
+        }
+
+        // Hướng dẫn chi tiết
+        Row guideRow = sheet.createRow(1);
+        guideRow.createCell(0).setCellValue("Chỉ được viết y nguyên 1 trong: STATEMENT hoặc TENSE");
+        guideRow.createCell(1).setCellValue("Tiêu đề ngữ pháp bằng tiếng Việt");
+        guideRow.createCell(2).setCellValue("Tiêu đề ngữ pháp bằng tiếng Anh");
+        guideRow.createCell(3).setCellValue("Mô tả chi tiết ngữ pháp");
+        guideRow.createCell(4).setCellValue("Cấu trúc ngữ pháp");
+        guideRow.createCell(5).setCellValue("Ví dụ minh họa");
+        guideRow.createCell(6).setCellValue("Các từ khóa nhận biết ngữ pháp (signal words)");
+        guideRow.createCell(7).setCellValue("Cách sử dụng ngữ pháp");
+        guideRow.createCell(8).setCellValue("Ghi chú bổ sung");
+        guideRow.createCell(9).setCellValue("Các lỗi thường gặp");
+
+        // Highlight dòng hướng dẫn
+        CellStyle guideStyle = workbook.createCellStyle();
+        guideStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+        guideStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        for (int i = 0; i < headers.length; i++) {
+            guideRow.getCell(i).setCellStyle(guideStyle);
+        }
+
+        // Ví dụ
+        Row exampleRow = sheet.createRow(2);
+        exampleRow.createCell(0).setCellValue("TENSE");
+        exampleRow.createCell(1).setCellValue("Thì hiện tại đơn");
+        exampleRow.createCell(2).setCellValue("Present Simple");
+        exampleRow.createCell(3).setCellValue("Diễn tả thói quen, sự thật hiển nhiên");
+        exampleRow.createCell(4).setCellValue("S + V(s/es) + O");
+        exampleRow.createCell(5).setCellValue("I go to school every day.");
+        exampleRow.createCell(6).setCellValue("every day, usually, often");
+        exampleRow.createCell(7).setCellValue("Dùng cho hành động thường xuyên, sự thật");
+        exampleRow.createCell(8).setCellValue("Chú ý thêm 's' với ngôi thứ 3 số ít");
+        exampleRow.createCell(9).setCellValue("Sai khi bỏ 's' với he/she/it");
+
+        for (int i = 0; i < headers.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=grammar_template.xlsx");
+        ServletOutputStream outputStream = response.getOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+        outputStream.close();
     }
 
 

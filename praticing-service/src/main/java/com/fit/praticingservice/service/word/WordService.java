@@ -175,8 +175,8 @@ public class WordService {
 
             Sheet sheet = workbook.getSheetAt(0);
 
-            // Bỏ 2 dòng đầu (header + guide)
-            for (int i = 2; i <= sheet.getLastRowNum(); i++) {
+            // Bỏ 3 dòng đầu
+            for (int i = 3; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 
