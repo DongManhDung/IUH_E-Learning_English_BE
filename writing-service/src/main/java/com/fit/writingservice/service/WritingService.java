@@ -172,4 +172,9 @@ public class WritingService {
         }
         return null;
     }
+
+    // Lấy các level enum
+    public List<Writing> getByLevel(Level level) {
+        return writingRepository.findByLevel(level);
+    }
 }

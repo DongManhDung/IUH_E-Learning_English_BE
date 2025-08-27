@@ -1,5 +1,6 @@
 package com.fit.writingservice.controller;
 
+import com.fit.writingservice.constant.Level;
 import com.fit.writingservice.dto.WritingDTO;
 import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.service.WritingService;
@@ -13,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -70,5 +72,32 @@ public class WritingController {
     public ResponseEntity<List<Writing>> importExcel(@RequestParam("file") MultipartFile file) throws IOException {
         List<Writing> imported = writingService.importFromExcel(file);
         return ResponseEntity.ok(imported);
+    }
+
+    // Lấy các level enum
+    @GetMapping("/get-all-levels")
+    public List<String> getLevels() {
+        return Arrays.stream(Level.values())
+                .map(Level::getDisplayName)
+                .toList();
+    }
+
+    // Lấy các bài viết theo level
+    @GetMapping("/get-writings-by-level")
+    public ResponseEntity<?> getWritings(@RequestParam(required = false) String level) {
+        if (level != null) {
+            Level enumLevel = Arrays.stream(Level.values())
+                    .filter(l -> l.getDisplayName().equalsIgnoreCase(level))
+                    .findFirst()
+                    .orElse(null);
+
+            if (enumLevel == null) {
+                return ResponseEntity.badRequest()
+                        .body("Invalid level. Please use one of: Beginner, Intermediate, Advanced");
+            }
+
+            return ResponseEntity.ok(writingService.getByLevel(enumLevel));
+        }
+        return ResponseEntity.ok(writingService.getAllWritings());
     }
 }
