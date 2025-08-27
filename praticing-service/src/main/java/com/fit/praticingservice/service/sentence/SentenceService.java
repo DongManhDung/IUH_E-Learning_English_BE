@@ -10,8 +10,10 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 
 @Service
@@ -169,6 +171,9 @@ public class SentenceService {
         exampleRow.createCell(1).setCellValue("Tôi đang học tiếng Anh.");
         exampleRow.createCell(2).setCellValue("BEGINNER");
 
+        // Đóng băng
+        sheet.createFreezePane(0, 2);
+
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=sample_sentences.xlsx");
         ServletOutputStream outputStream = response.getOutputStream();
@@ -177,5 +182,53 @@ public class SentenceService {
         outputStream.close();
     }
 
+    // Import excel file
+    public List<Sentence> importFromExcel(MultipartFile file) throws Exception {
+        List<Sentence> sentences = new ArrayList<>();
+
+        try (InputStream is = file.getInputStream();
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            // Bỏ qua 3 dòng đầu
+            for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                String englishSentence = getCellValueAsString(row.getCell(0));
+                String vietnameseTranslation = getCellValueAsString(row.getCell(1));
+                String levelStr = getCellValueAsString(row.getCell(2));
+
+                if (englishSentence.isEmpty() && vietnameseTranslation.isEmpty() && levelStr.isEmpty()) {
+                    continue;
+                }
+
+                Level level;
+                try {
+                    level = Level.valueOf(levelStr.toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    throw new Exception("Dòng " + (i+1) + ": Level không hợp lệ: " + levelStr);
+                }
+
+                Sentence sentence = new Sentence();
+                sentence.setEnglishSentence(englishSentence);
+                sentence.setVietnameseTranslation(vietnameseTranslation);
+                sentence.setLevel(level);
+
+                sentences.add(sentence);
+            }
+
+            return sentenceRepository.saveAll(sentences);
+        }
+    }
+
+    private String getCellValueAsString(Cell cell) {
+        if (cell == null) return "";
+        if (cell.getCellType() == CellType.STRING) return cell.getStringCellValue().trim();
+        if (cell.getCellType() == CellType.NUMERIC) return String.valueOf(cell.getNumericCellValue());
+        if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+        return "";
+    }
 
 }

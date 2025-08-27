@@ -16,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
@@ -203,4 +204,16 @@ public class SentenceController {
     public void downloadSampleExcel(HttpServletResponse response) throws IOException {
         sentenceService.exportSampleExcel(response);
     }
+
+    // Import file excel
+    @PostMapping("/import-excel")
+    public ResponseEntity<List<Sentence>> importExcel(@RequestParam("file") MultipartFile file) {
+        try {
+            List<Sentence> savedSentences = sentenceService.importFromExcel(file);
+            return ResponseEntity.ok(savedSentences);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
 }

@@ -134,6 +134,8 @@ public class GrammarService {
             guideRow.getCell(i).setCellStyle(guideStyle);
         }
 
+        sheet.createFreezePane(0, 2);
+
         // Ví dụ
         Row exampleRow = sheet.createRow(2);
         exampleRow.createCell(0).setCellValue("TENSE");
