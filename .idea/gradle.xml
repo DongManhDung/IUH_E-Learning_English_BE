@@ -63,6 +63,16 @@
           </set>
         </option>
       </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/writing-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/writing-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
     </option>
   </component>
 </project>
