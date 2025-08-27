@@ -1,5 +1,6 @@
 package com.fit.praticingservice.service.word;
 
+import com.fit.praticingservice.constant.PartOfSpeech;
 import com.fit.praticingservice.dto.word.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
@@ -8,8 +9,11 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -152,11 +156,71 @@ public class WordService {
                 sheet.autoSizeColumn(i);
             }
 
-            // Ghi ra byte array
+            sheet.createFreezePane(0, 2);
+
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             workbook.write(out);
             workbook.close();
 
             return out.toByteArray();
     }
+
+
+    // Import excel file
+    public List<Word> importExcel(MultipartFile file) throws Exception {
+        List<Word> wordList = new ArrayList<>();
+
+        try (InputStream is = file.getInputStream();
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            // Bỏ 2 dòng đầu (header + guide)
+            for (int i = 2; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                String name = getCellValue(row.getCell(0));
+                String partOfSpeechStr = getCellValue(row.getCell(1));
+                String partOfSpeechVn = getCellValue(row.getCell(2));
+                String meaning = getCellValue(row.getCell(3));
+                String exampleEng = getCellValue(row.getCell(4));
+                String exampleVn = getCellValue(row.getCell(5));
+
+                // Validation cơ bản: bỏ qua các dòng trống hoặc thiếu name/partOfSpeech
+                if (name == null || name.isEmpty() || partOfSpeechStr == null || partOfSpeechStr.isEmpty())
+                    continue;
+
+                PartOfSpeech partOfSpeech;
+                try {
+                    partOfSpeech = PartOfSpeech.valueOf(partOfSpeechStr.toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    // Nếu loại từ không hợp lệ, bỏ qua dòng này
+                    continue;
+                }
+
+                Word word = new Word();
+                word.setName(name.trim());
+                word.setPartOfSpeech(partOfSpeech);
+                word.setPartOfSpeechVnTranslation(partOfSpeechVn != null ? partOfSpeechVn.trim() : "");
+                word.setMeaning(meaning != null ? meaning.trim() : "");
+                word.setExampleEng(exampleEng != null ? exampleEng.trim() : "");
+                word.setExampleVn(exampleVn != null ? exampleVn.trim() : "");
+
+                wordList.add(word);
+            }
+
+            // Lưu vào database
+            return wordRepository.saveAll(wordList);
+        }
+    }
+
+    private String getCellValue(Cell cell) {
+        if (cell == null) return null;
+        if (cell.getCellType() == CellType.STRING) return cell.getStringCellValue();
+        if (cell.getCellType() == CellType.NUMERIC) return String.valueOf(cell.getNumericCellValue());
+        if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+        return null;
+    }
+
 }

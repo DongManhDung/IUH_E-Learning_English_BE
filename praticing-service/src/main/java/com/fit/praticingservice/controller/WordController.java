@@ -22,6 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -154,6 +155,22 @@ public class WordController {
                     .body(bytes);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    // Nhập từ file excel
+    @PostMapping("/import-from-excel")
+    public ResponseEntity<?> importWords(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body("File rỗng, vui lòng tải lên file Excel hợp lệ.");
+            }
+
+            List<Word> savedWords = wordService.importExcel(file);
+            return ResponseEntity.ok("Đã import thành công " + savedWords.size() + " từ vựng.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Lỗi khi import file: " + e.getMessage());
         }
     }
 }
