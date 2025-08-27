@@ -1,0 +1,13 @@
+package com.fit.praticingservice.dto.word.exercise.scrambleWord;
+
+import lombok.*;
+
+@Data
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class ScrambleWordAnswer {
+    private Long wordId;
+    private String answer;
+}

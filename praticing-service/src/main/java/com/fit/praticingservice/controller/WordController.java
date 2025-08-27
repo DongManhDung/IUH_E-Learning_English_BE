@@ -1,16 +1,21 @@
 package com.fit.praticingservice.controller;
 
+import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.word.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.dto.word.exercise.matching.WordMatchingQuiz;
 import com.fit.praticingservice.dto.word.exercise.matching.WordMatchingResult;
 import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQQuestion;
 import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQResult;
+import com.fit.praticingservice.dto.word.exercise.scrambleWord.ScrambleWordAnswer;
+import com.fit.praticingservice.dto.word.exercise.scrambleWord.ScrambleWordQuestion;
+import com.fit.praticingservice.dto.word.exercise.scrambleWord.ScrambleWordResult;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.service.sentence.exercise.MatchingService;
 import com.fit.praticingservice.service.word.WordService;
 import com.fit.praticingservice.service.word.exercise.WordMatchingService;
 import com.fit.praticingservice.service.word.exercise.WordMultipleChoiceService;
+import com.fit.praticingservice.service.word.exercise.WordScrambleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +34,9 @@ public class WordController {
 
     // Thêm matching quiz service
     private final WordMatchingService wordMatchingService;
+
+    // Thêm scramble word service
+    private final WordScrambleService wordScrambleService;
 
     // Hiển thị tất cả các từ
     @GetMapping("/all")
@@ -115,4 +123,18 @@ public class WordController {
         return wordMatchingService.checkMatchAnswer(userMatches);
     }
 
+
+    // Bài tập scramble words
+    // Lấy câu hỏi và tách chữ ra
+    @GetMapping("/exercise/scramble/questions")
+    public ScrambleWordQuestion getQuestion() {
+        return wordScrambleService.generateScrambleQuestion();
+    }
+
+
+    // Trả lời câu hỏi
+    @PostMapping("/exercise/scramble/questions/check")
+    public ScrambleWordResult checkAnswer(@RequestBody ScrambleWordAnswer answer) {
+        return wordScrambleService.checkAnswer(answer);
+    }
 }
