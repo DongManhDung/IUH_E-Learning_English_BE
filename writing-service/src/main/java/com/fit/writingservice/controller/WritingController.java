@@ -106,4 +106,14 @@ public class WritingController {
     public List<Writing> searchWriting(@RequestParam("keyword") String keyword) {
         return writingService.searchWriting(keyword);
     }
+
+    // Lấy ngẫu nhiên một bài viết theo level
+    @GetMapping("/get-random-writing-by-level")
+    public Writing getRandomWriting(@RequestParam("level") String level) {
+        Writing writing = writingService.getRandomWritingByLevel(level);
+        if (writing == null) {
+            throw new RuntimeException("No writing found for level: " + level);
+        }
+        return writing;
+    }
 }

@@ -182,4 +182,13 @@ public class WritingService {
     public List<Writing> searchWriting(String keyword) {
         return writingRepository.findByTitleContainingIgnoreCaseOrRequirementContainingIgnoreCase(keyword, keyword);
     }
+
+    // Lấy ngẫu nhiên một bài viết theo level
+    public Writing getRandomWritingByLevel(String displayName) {
+        Level level = Level.fromDisplayName(displayName);
+        if (level == null) {
+            throw new IllegalArgumentException("Invalid level: " + displayName);
+        }
+        return writingRepository.findRandomByLevel(level.name());
+    }
 }
