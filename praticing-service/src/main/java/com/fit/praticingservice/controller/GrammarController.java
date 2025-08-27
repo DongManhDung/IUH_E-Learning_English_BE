@@ -6,7 +6,9 @@ import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.service.grammar.GrammarService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
@@ -70,5 +72,20 @@ public class GrammarController {
     @GetMapping("/download-excel-template")
     public void downloadGrammarTemplate(HttpServletResponse response) throws IOException {
         grammarService.exportGrammarTemplate(response);
+    }
+
+    // Import dữ liệu từ file excel
+    @PostMapping("/upload-excel")
+    public ResponseEntity<?> uploadGrammarExcel(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("File is empty");
+        }
+        try {
+            List<Grammar> grammars = grammarService.importGrammarExcel(file);
+            return ResponseEntity.ok("Imported " + grammars.size() + " grammar entries successfully!");
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Failed to import file: " + e.getMessage());
+        }
     }
 }

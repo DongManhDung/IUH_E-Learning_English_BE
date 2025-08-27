@@ -10,8 +10,10 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -157,5 +159,51 @@ public class GrammarService {
         outputStream.close();
     }
 
+    // Import dữ liệu từ file excel
+    public List<Grammar> importGrammarExcel(MultipartFile file) throws IOException {
+        List<Grammar> grammars = new ArrayList<>();
+        Workbook workbook = WorkbookFactory.create(file.getInputStream());
+        Sheet sheet = workbook.getSheetAt(0);
 
+        // Bỏ header và dòng hướng dẫn (2 dòng đầu)
+        for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null) continue;
+
+            Grammar grammar = new Grammar();
+            // Đọc từng cột
+            grammar.setGrammarCategory(parseCategory(getCellValue(row.getCell(0))));
+            grammar.setTitleVietnamse(getCellValue(row.getCell(1)));
+            grammar.setTitleEnglish(getCellValue(row.getCell(2)));
+            grammar.setDescription(getCellValue(row.getCell(3)));
+            grammar.setStructure(getCellValue(row.getCell(4)));
+            grammar.setExample(getCellValue(row.getCell(5)));
+            grammar.setSignal(getCellValue(row.getCell(6)));
+            grammar.setUsage(getCellValue(row.getCell(7)));
+            grammar.setNote(getCellValue(row.getCell(8)));
+            grammar.setCommonMistake(getCellValue(row.getCell(9)));
+
+            grammars.add(grammar);
+        }
+
+        // Lưu vào database
+        grammarRepository.saveAll(grammars);
+        workbook.close();
+        return grammars;
+    }
+    private GrammarCategory parseCategory(String value) {
+        if (value == null) return null;
+        try {
+            return GrammarCategory.valueOf(value.toUpperCase().trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+    private String getCellValue(Cell cell) {
+        if (cell == null) return null;
+        if (cell.getCellType() == CellType.STRING) return cell.getStringCellValue();
+        else if (cell.getCellType() == CellType.NUMERIC) return String.valueOf(cell.getNumericCellValue());
+        else if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+        else return null;
+    }
 }
