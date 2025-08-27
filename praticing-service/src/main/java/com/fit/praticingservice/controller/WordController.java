@@ -16,7 +16,10 @@ import com.fit.praticingservice.service.word.WordService;
 import com.fit.praticingservice.service.word.exercise.WordMatchingService;
 import com.fit.praticingservice.service.word.exercise.WordMultipleChoiceService;
 import com.fit.praticingservice.service.word.exercise.WordScrambleService;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -136,5 +139,21 @@ public class WordController {
     @PostMapping("/exercise/scramble/questions/check")
     public ScrambleWordResult checkAnswer(@RequestBody ScrambleWordAnswer answer) {
         return wordScrambleService.checkAnswer(answer);
+    }
+
+
+    //Nhập - xuất file excel
+    // Tải excel mẫu
+    @GetMapping("/download/excel-template")
+    public ResponseEntity<byte[]> downloadWordTemplate() {
+        try {
+            byte[] bytes = wordService.generateWordTemplate();
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=Word_Template.xlsx")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(bytes);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }
