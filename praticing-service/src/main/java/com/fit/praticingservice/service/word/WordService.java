@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -63,4 +64,11 @@ public class WordService {
     public List<Word> getWordsByPartOfSpeech(String partOfSpeech) {
         return wordRepository.searchByPartOfSpeechOrVn(partOfSpeech);
     }
+
+    // Tìm kiếm từ đúng 100%
+    public Optional<Word> findExactWord(String name) {
+        return wordRepository.findByName(name);
+    }
+
+
 }

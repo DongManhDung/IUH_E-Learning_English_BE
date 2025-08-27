@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/praticing-service/api/word")
@@ -55,5 +56,11 @@ public class WordController {
     @GetMapping("/get-words-by-part-of-speech-or-vn")
     public List<Word> filterByPartOfSpeech(@RequestParam("keyword") String keyword) {
         return wordService.getWordsByPartOfSpeech(keyword);
+    }
+
+    // Tìm kiếm từ đúng 100%
+    @GetMapping("/get-word-by-name")
+    public Optional<Word> getExactWordByName(@RequestParam("name") String name) {
+        return wordService.findExactWord(name);
     }
 }

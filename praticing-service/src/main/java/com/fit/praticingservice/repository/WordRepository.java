@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface WordRepository extends JpaRepository<Word, Long> {
@@ -20,4 +21,7 @@ public interface WordRepository extends JpaRepository<Word, Long> {
             "WHERE LOWER(w.partOfSpeech) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "   OR LOWER(w.partOfSpeechVnTranslation) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Word> searchByPartOfSpeechOrVn(@Param("keyword") String keyword);
+
+    // Tìm kiếm từ đúng 100%
+    Optional<Word> findByName(String name);
 }
