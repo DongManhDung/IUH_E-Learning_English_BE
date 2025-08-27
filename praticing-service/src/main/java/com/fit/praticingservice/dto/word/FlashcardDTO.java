@@ -1,4 +1,4 @@
-package com.fit.praticingservice.dto;
+package com.fit.praticingservice.dto.word;
 
 import lombok.*;
 

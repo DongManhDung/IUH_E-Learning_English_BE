@@ -1,7 +1,6 @@
 package com.fit.praticingservice.service.word;
 
-import com.fit.praticingservice.constant.PartOfSpeech;
-import com.fit.praticingservice.dto.FlashcardDTO;
+import com.fit.praticingservice.dto.word.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.repository.WordRepository;

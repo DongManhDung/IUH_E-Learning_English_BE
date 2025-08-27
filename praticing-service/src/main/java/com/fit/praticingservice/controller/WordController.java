@@ -1,22 +1,26 @@
 package com.fit.praticingservice.controller;
 
-import com.fit.praticingservice.constant.PartOfSpeech;
-import com.fit.praticingservice.dto.FlashcardDTO;
+import com.fit.praticingservice.dto.word.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
+import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQQuestion;
+import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQResult;
 import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.service.word.WordService;
+import com.fit.praticingservice.service.word.exercise.WordMultipleChoiceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/praticing-service/api/word")
 @RequiredArgsConstructor
 public class WordController {
     private final WordService wordService;
+
+    // Thêm multi-choice service
+    private final WordMultipleChoiceService multipleChoiceService;
 
     // Hiển thị tất cả các từ
     @GetMapping("/all")
@@ -68,9 +72,28 @@ public class WordController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // ---------> Từ đây là phần dành cho các bài tập
     // Lấy ngẫu nhiên 1 từ làm flashcard
     @GetMapping("/exercise/flashcard/random" )
     public List<FlashcardDTO> getRandomFlashcard() {
         return wordService.getRandomFlashcard();
     }
+
+    // Bài tập Multiple Choice
+    // Lấy câu hỏi
+    @GetMapping("/exercise/multiple-choice/questions")
+    public WordMCQQuestion getMCQQuestions(@RequestParam(defaultValue = "true") boolean engToVie) {
+        return multipleChoiceService.getRandomMCQQuestion(engToVie);
+    }
+
+    // Trả lời câu hỏi
+    @PostMapping("/exercise/multiple-choice/questions/check")
+    public WordMCQResult checkMCQAnswer(@RequestParam("wordId") Long wordId,
+                                        @RequestParam("selectedAnswer") String selectedAnswer,
+                                        @RequestParam(name = "engToVie",defaultValue = "true") boolean engToVie) {
+        return multipleChoiceService.checkAnswer(wordId, selectedAnswer, engToVie);
+    }
+
+
+
 }
