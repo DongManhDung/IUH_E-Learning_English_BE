@@ -177,4 +177,9 @@ public class WritingService {
     public List<Writing> getByLevel(Level level) {
         return writingRepository.findByLevel(level);
     }
+
+    // Tìm kiếm các bài viết theo từ khoá hoặc tiêu đề
+    public List<Writing> searchWriting(String keyword) {
+        return writingRepository.findByTitleContainingIgnoreCaseOrRequirementContainingIgnoreCase(keyword, keyword);
+    }
 }

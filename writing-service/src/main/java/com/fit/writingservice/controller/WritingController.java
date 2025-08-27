@@ -100,4 +100,10 @@ public class WritingController {
         }
         return ResponseEntity.ok(writingService.getAllWritings());
     }
+
+    // Tìm kiếm bài viết theo từ khóa trong title hoặc requirement
+    @GetMapping("/search-writings-by-keyword")
+    public List<Writing> searchWriting(@RequestParam("keyword") String keyword) {
+        return writingService.searchWriting(keyword);
+    }
 }
