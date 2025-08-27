@@ -2,16 +2,21 @@ package com.fit.praticingservice.controller;
 
 import com.fit.praticingservice.dto.word.FlashcardDTO;
 import com.fit.praticingservice.dto.request.WordRequest;
+import com.fit.praticingservice.dto.word.exercise.matching.WordMatchingQuiz;
+import com.fit.praticingservice.dto.word.exercise.matching.WordMatchingResult;
 import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQQuestion;
 import com.fit.praticingservice.dto.word.exercise.multipleChoice.WordMCQResult;
 import com.fit.praticingservice.entity.Word;
+import com.fit.praticingservice.service.sentence.exercise.MatchingService;
 import com.fit.praticingservice.service.word.WordService;
+import com.fit.praticingservice.service.word.exercise.WordMatchingService;
 import com.fit.praticingservice.service.word.exercise.WordMultipleChoiceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/praticing-service/api/word")
@@ -21,6 +26,9 @@ public class WordController {
 
     // Thêm multi-choice service
     private final WordMultipleChoiceService multipleChoiceService;
+
+    // Thêm matching quiz service
+    private final WordMatchingService wordMatchingService;
 
     // Hiển thị tất cả các từ
     @GetMapping("/all")
@@ -94,6 +102,17 @@ public class WordController {
         return multipleChoiceService.checkAnswer(wordId, selectedAnswer, engToVie);
     }
 
+    // Bài tập matching words
+    // Tạo bài tập matching
+    @GetMapping("/exercise/matching/questions")
+    public WordMatchingQuiz getMatchQuiz() {
+        return wordMatchingService.generateMatchQuiz();
+    }
 
+    // Trả lời bài tập matching
+    @PostMapping("/exercise/matching/questions/check")
+    public WordMatchingResult checkMatchQuiz(@RequestBody Map<String, String> userMatches) {
+        return wordMatchingService.checkMatchAnswer(userMatches);
+    }
 
 }
