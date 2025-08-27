@@ -7,6 +7,7 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/reading-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/reading-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/user-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/user-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/writing-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/writing-service.main.iml" />
     </modules>
   </component>
 </project>
