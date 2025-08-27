@@ -2,6 +2,7 @@ package com.fit.writingservice.controller;
 
 import com.fit.writingservice.constant.Level;
 import com.fit.writingservice.dto.WritingDTO;
+import com.fit.writingservice.dto.WritingPrepareForAIDTO;
 import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.service.WritingService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/writing-service/api/writing")
@@ -116,4 +118,20 @@ public class WritingController {
         }
         return writing;
     }
+
+    // Gom dữ liệu bài Writing và nội dung người viết để gửi cho AI
+    @PostMapping("/prepare-writing-for-ai")
+    public WritingPrepareForAIDTO prepareForAI(@RequestParam("writingId") Long writingId,
+                                               @RequestBody String userContent) {
+        Optional<Writing> optionalWriting = writingService.getWritingById(writingId);
+        if (optionalWriting.isEmpty()) {
+            throw new RuntimeException("Writing with id " + writingId + " not found");
+        }
+
+        Writing writing = optionalWriting.get();
+
+        // Gom dữ liệu gửi cho AI
+        return writingService.prepareWritingForAI(writing, userContent);
+    }
+
 }
