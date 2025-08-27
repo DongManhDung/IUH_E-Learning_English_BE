@@ -5,7 +5,9 @@ import com.fit.praticingservice.entity.Video;
 import com.fit.praticingservice.service.video.VideoService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
@@ -80,6 +82,23 @@ public class VideoController {
     }
 
 
-    // 
+    // Upload file excel để thêm nhiều video
+    @PostMapping("/upload-excel")
+    public ResponseEntity<?> uploadExcel(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("File không được để trống");
+        }
+
+        try {
+            List<String> errors = videoService.importVideoExcel(file);
+            if (errors.isEmpty()) {
+                return ResponseEntity.ok("Import thành công");
+            } else {
+                return ResponseEntity.badRequest().body(errors);
+            }
+        } catch (IOException e) {
+            return ResponseEntity.status(500).body("Lỗi đọc file Excel: " + e.getMessage());
+        }
+    }
 
 }

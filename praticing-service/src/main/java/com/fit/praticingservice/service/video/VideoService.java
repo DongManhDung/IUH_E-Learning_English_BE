@@ -10,8 +10,11 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -154,7 +157,6 @@ public class VideoService {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Video Template");
 
-        // Header
         String[] headers = {"Title", "Description", "Link", "Level", "Category", "Duration", "Video URL", "Image Thumbnail URL"};
         Row headerRow = sheet.createRow(0);
         CellStyle headerStyle = workbook.createCellStyle();
@@ -203,15 +205,12 @@ public class VideoService {
         exampleRow.createCell(6).setCellValue("https://cdna.englishcentral.com/dialogs/39730/videoh264_39730_20220304042744.mp4");
         exampleRow.createCell(7).setCellValue("https://cdna.englishcentral.com/dialogs/39730/demopicture_39730_20220304115002.jpg");
 
-        // Auto-size cột
         for (int i = 0; i < headers.length; i++) {
             sheet.autoSizeColumn(i);
         }
 
-        // Đóng băng 2 dòng đầu
         sheet.createFreezePane(0, 2);
 
-        // Gửi về client
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=video_template.xlsx");
         ServletOutputStream outputStream = response.getOutputStream();
@@ -221,5 +220,72 @@ public class VideoService {
     }
 
     // Import video từ file excel
+    public List<String> importVideoExcel(MultipartFile file) throws IOException {
+        List<String> errors = new ArrayList<>();
+
+        Workbook workbook = new XSSFWorkbook(file.getInputStream());
+        Sheet sheet = workbook.getSheetAt(0);
+
+        // Bắt đầu đọc từ dòng ví dụ (dòng 3)
+        for (int rowIndex = 2; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+            Row row = sheet.getRow(rowIndex);
+            if (row == null) continue;
+
+            try {
+                Video video = new Video();
+
+                String title = getCellStringValue(row.getCell(0));
+                if (title.isEmpty()) throw new IllegalArgumentException("Title không được để trống");
+                video.setTitle(title);
+
+                video.setDescription(getCellStringValue(row.getCell(1)));
+
+                video.setLink(getCellStringValue(row.getCell(2)));
+
+                String levelStr = getCellStringValue(row.getCell(3));
+                try {
+                    video.setLevel(Level.valueOf(levelStr.toUpperCase()));
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("Level phải là BEGINNER, INTERMEDIATE hoặc ADVANCED");
+                }
+
+                video.setCategory(getCellStringValue(row.getCell(4)));
+
+                String duration = getCellStringValue(row.getCell(5));
+                if (!duration.matches("\\d{1,2}:\\d{2}(:\\d{2})?")) {
+                    throw new IllegalArgumentException("Duration phải có định dạng mm:ss hoặc hh:mm:ss");
+                }
+                video.setDuration(duration);
+
+                String videoUrl = getCellStringValue(row.getCell(6));
+                if (!videoUrl.isEmpty()) validateURL(videoUrl);
+                video.setVideoUrl(videoUrl);
+
+                String imageUrl = getCellStringValue(row.getCell(7));
+                if (!imageUrl.isEmpty()) validateURL(imageUrl);
+                video.setImageThumbnailUrl(imageUrl);
+
+                videoRepository.save(video);
+
+            } catch (Exception e) {
+                errors.add("Dòng " + (rowIndex + 1) + ": " + e.getMessage());
+            }
+        }
+
+        workbook.close();
+        return errors;
+    }
+
+    private String getCellStringValue(Cell cell) {
+        if (cell == null) return "";
+        if (cell.getCellType() == CellType.STRING) return cell.getStringCellValue().trim();
+        if (cell.getCellType() == CellType.NUMERIC) return String.valueOf((int) cell.getNumericCellValue());
+        return "";
+    }
+
+    // Sẽ ném MalformedURLException nếu URL không hợp lệ
+    private void validateURL(String urlStr) throws MalformedURLException {
+        new URL(urlStr);
+    }
 
 }
