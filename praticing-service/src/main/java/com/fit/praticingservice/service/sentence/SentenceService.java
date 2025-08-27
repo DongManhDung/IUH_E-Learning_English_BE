@@ -4,9 +4,14 @@ import com.fit.praticingservice.constant.Level;
 import com.fit.praticingservice.dto.request.SentenceRequest;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.repository.SentenceRepository;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.*;
 
 @Service
@@ -118,5 +123,59 @@ public class SentenceService {
 
         return result;
     }
+
+
+    // Download excel template
+    public void exportSampleExcel(HttpServletResponse response) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Sample Sentences");
+
+        // Header style
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        CellStyle highlightStyle = workbook.createCellStyle();
+        Font highlightFont = workbook.createFont();
+        highlightFont.setColor(IndexedColors.RED.getIndex());
+        highlightFont.setBold(true);
+        highlightStyle.setFont(highlightFont);
+        highlightStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+        highlightStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Tạo header
+        Row headerRow = sheet.createRow(0);
+        String[] headers = {"English Sentence", "Vietnamese Translation", "Level"};
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+            sheet.autoSizeColumn(i);
+        }
+
+        // Dòng hướng dẫn
+        Row guideRow = sheet.createRow(1);
+        guideRow.createCell(0).setCellValue("Nhập câu tiếng Anh đầy đủ, tránh viết tắt");
+        guideRow.createCell(1).setCellValue("Nhập nghĩa tiếng Việt chính xác, ngắn gọn");
+        guideRow.createCell(2).setCellValue("Nhập y nguyên một trong các giá trị: BEGINNER, INTERMEDIATE, ADVANCED");
+        for (int i = 0; i < 3; i++) {
+            guideRow.getCell(i).setCellStyle(highlightStyle);
+        }
+
+        // Dòng ví dụ
+        Row exampleRow = sheet.createRow(2);
+        exampleRow.createCell(0).setCellValue("I am learning English.");
+        exampleRow.createCell(1).setCellValue("Tôi đang học tiếng Anh.");
+        exampleRow.createCell(2).setCellValue("BEGINNER");
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=sample_sentences.xlsx");
+        ServletOutputStream outputStream = response.getOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+        outputStream.close();
+    }
+
 
 }

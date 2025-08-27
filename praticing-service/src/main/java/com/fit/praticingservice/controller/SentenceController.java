@@ -12,10 +12,12 @@ import com.fit.praticingservice.dto.response.exercise.WordOrderHintResponse;
 import com.fit.praticingservice.entity.Sentence;
 import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.*;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -194,5 +196,11 @@ public class SentenceController {
                 request.getDirection()
         );
         return ResponseEntity.ok(result);
+    }
+
+    // Tải excel template
+    @GetMapping("/download-excel-template")
+    public void downloadSampleExcel(HttpServletResponse response) throws IOException {
+        sentenceService.exportSampleExcel(response);
     }
 }
