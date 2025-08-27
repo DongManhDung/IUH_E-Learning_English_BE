@@ -37,6 +37,11 @@ spring:
             - Path=/listening-service/**
           filters: []
 #       Speaking Service
+        - id: speaking-service
+          uri: http://localhost:8004
+          predicates:
+            - Path=/speaking-service/**
+          filters: []
 
 #       Writing Service
         - id: writing-service
@@ -50,4 +55,4 @@ spring:
           uri: http://localhost:8006
           predicates:
             - Path=/praticing-service/**
-          filters: [ ]
+          filters: []
