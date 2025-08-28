@@ -42,6 +42,9 @@ dependencies {
 
     // https://mvnrepository.com/artifact/redis.clients/jedis
     implementation("redis.clients:jedis:6.0.0")
+
+    // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
+    implementation("org.apache.poi:poi-ooxml:5.4.1")
 }
 
 tasks.withType<Test> {
