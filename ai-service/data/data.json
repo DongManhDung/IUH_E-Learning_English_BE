@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "text": "How do I create an account on the website? | Làm thế nào để tạo tài khoản trên website? | You can create a personal account using your email and password. You may also need to verify your input information via the registered Gmail. | Bạn có thể tạo tài khoản cá nhân bằng email và mật khẩu. Bạn cũng có thể cần xác thực thông tin đầu vào qua Gmail đã đăng ký."
+  },
+  {
+    "id": 2,
+    "text": "I forgot my password. How can I log in? | Tôi quên mật khẩu. Làm thế nào để đăng nhập? | Please use the 'Forgot Password' feature on the login page. A password reset link will be sent to your registered email address. | Vui lòng sử dụng tính năng 'Quên mật khẩu' trên trang đăng nhập. Một liên kết đặt lại mật khẩu sẽ được gửi đến địa chỉ email đã đăng ký của bạn."
+  },
+  {
+    "id": 3,
+    "text": "Where does the vocabulary content come from? | Nội dung từ vựng được lấy từ đâu? | The system uses data from Wiktionary, Cambridge, Tatoeba, and EnglishCentral to display detailed and rich content. | Hệ thống sử dụng dữ liệu từ Wiktionary, Cambridge, Tatoeba và EnglishCentral để hiển thị nội dung chi tiết và phong phú."
+  },
+  {
+    "id": 4,
+    "text": "How can I save vocabulary for later review? | Làm thế nào để lưu từ vựng để học lại sau? | You can click the 'Save' or 'Bookmark' icon next to any vocabulary word to add it to your personal list for later review. | Bạn có thể nhấp vào biểu tượng 'Lưu' hoặc 'Đánh dấu' bên cạnh từ vựng bất kỳ để thêm nó vào danh sách cá nhân để ôn tập sau."
+  },
+  {
+    "id": 5,
+    "text": "Are the exercises divided by difficulty level? | Bài tập có được chia theo cấp độ khó không? | Yes, exercises are categorized into three levels: Beginner, Intermediate, and Advanced. | Có, bài tập được phân loại thành ba cấp độ: Beginner (Sơ cấp), Intermediate (Trung cấp) và Advanced (Nâng cao)."
+  },
+  {
+    "id": 6,
+    "text": "Does the system automatically grade my exercises? | Hệ thống có tự động chấm điểm bài tập của tôi không? | Yes, the system automatically grades your exercises and can provide suggestions or correct answers if you make a mistake. | Có, hệ thống tự động chấm điểm bài tập của bạn và có thể đưa ra gợi ý hoặc đáp án đúng nếu bạn làm sai."
+  },
+  {
+    "id": 7,
+    "text": "How can I practice my pronunciation? | Làm thế nào để tôi có thể luyện phát âm? | You can use the speech recording function to compare your pronunciation with a native sample using speech-to-text technology. | Bạn có thể sử dụng chức năng thu âm giọng nói để so sánh phát âm của mình với bản mẫu bằng công nghệ chuyển giọng nói thành văn bản (speech-to-text)."
+  },
+  {
+    "id": 8,
+    "text": "What resources are available for listening practice? | Có những tài nguyên nào cho việc luyện nghe? | The system provides English videos, podcasts, and short dialogues to help improve your listening skills. | Hệ thống cung cấp video tiếng Anh, podcast và các đoạn hội thoại ngắn để giúp cải thiện kỹ năng nghe của bạn."
+  },
+  {
+    "id": 9,
+    "text": "What is the purpose of the placement test? | Mục đích của bài kiểm tra đầu vào là gì? | The placement test assesses your current English level to recommend a suitable learning path for you. | Bài kiểm tra đầu vào đánh giá trình độ tiếng Anh hiện tại của bạn để đề xuất lộ trình học tập phù hợp."
+  },
+  {
+    "id": 10,
+    "text": "How can I track my learning progress? | Làm thế nào để tôi theo dõi tiến trình học tập của mình? | Your profile dashboard displays completion percentages, number of lessons finished, words learned, and visual charts of your progress. | Bảng điều khiển hồ sơ của bạn hiển thị phần trăm hoàn thành, số bài học đã hoàn thành, số từ đã học và biểu đồ trực quan về tiến trình của bạn."
+  },
+  {
+    "id": 11,
+    "text": "How can I update my personal information? | Làm thế nào để cập nhật thông tin cá nhân của tôi? | You can update your personal information in the 'Profile' or 'Account Settings' section after logging in. | Bạn có thể cập nhật thông tin cá nhân trong phần 'Hồ sơ' hoặc 'Cài đặt tài khoản' sau khi đăng nhập."
+  },
+  {
+    "id": 12,
+    "text": "What can administrators do on this platform? | Quản trị viên có thể làm gì trên nền tảng này? | Administrators can manage user accounts, view user lists, manage learning content, and monitor system performance. | Quản trị viên có thể quản lý tài khoản người dùng, xem danh sách người dùng, quản lý nội dung học tập và giám sát hiệu suất hệ thống."
+  },
+  {
+    "id": 13,
+    "text": "Is there an AI assistant to help with learning? | Có trợ lý AI nào hỗ trợ việc học không? | Yes, the system integrates an AI chatbot that can explain vocabulary, grammar, provide basic speaking practice, and contextually interact with users. | Có, hệ thống tích hợp chatbot AI có thể giải thích từ vựng, ngữ pháp, cung cấp thực hành nói cơ bản và tương tác theo ngữ cảnh với người dùng."
+  },
+  {
+    "id": 14,
+    "text": "Are there any rewards for learning progress? | Có phần thưởng nào cho tiến trình học tập không? | Yes, the system offers rewards, badges, and leaderboards to motivate learners based on their progress and achievements. | Có, hệ thống cung cấp phần thưởng, huy hiệu và bảng xếp hạng để động viên người học dựa trên tiến trình và thành tích của họ."
+  },
+  {
+    "id": 15,
+    "text": "Can I search for specific types of exercises? | Tôi có thể tìm kiếm các loại bài tập cụ thể không? | Yes, you can search for exercises by category, difficulty level, or specific topics using the search function. | Có, bạn có thể tìm kiếm bài tập theo danh mục, cấp độ khó hoặc chủ đề cụ thể bằng chức năng tìm kiếm."
+  },
+  {
+    "id": 16,
+    "text": "What information is provided for each vocabulary word? | Thông tin nào được cung cấp cho mỗi từ vựng? | Each vocabulary word includes its part of speech (noun, verb, etc.), definition, example sentences, and pronunciation guide. | Mỗi từ vựng bao gồm loại từ (danh từ, động từ, v.v.), định nghĩa, câu ví dụ và hướng dẫn phát âm."
+  },
+  {
+    "id": 17,
+    "text": "What types of questions are in the placement test? | Bài kiểm tra đầu vào có哪些类型的 câu hỏi? | The placement test includes multiple-choice questions, fill-in-the-blank exercises, and matching activities to assess different language skills. | Bài kiểm tra đầu vào bao gồm câu hỏi trắc nghiệm, bài tập điền vào chỗ trống và hoạt động nối từ để đánh giá các kỹ năng ngôn ngữ khác nhau."
+  },
+  {
+    "id": 18,
+    "text": "How can I provide feedback about the system? | Làm thế nào để tôi cung cấp phản hồi về hệ thống? | You can use the feedback feature in the system to submit comments, suggestions, or report issues with lessons or functionality. | Bạn có thể sử dụng tính năng phản hồi trong hệ thống để gửi nhận xét, đề xuất hoặc báo cáo sự cố với bài học hoặc chức năng."
+  },
+  {
+    "id": 19,
+    "text": "Can I see my daily learning streak? | Tôi có thể xem chuỗi ngày học liên tục của mình không? | Yes, the system tracks and displays your consecutive learning days to help you maintain consistent study habits. | Có, hệ thống theo dõi và hiển thị số ngày học liên tiếp của bạn để giúp bạn duy trì thói quen học tập đều đặn."
+  },
+  {
+    "id": 20,
+    "text": "How is user data stored and protected? | Dữ liệu người dùng được lưu trữ và bảo vệ như thế nào? | User data is stored in PostgreSQL for account information and DynamoDB for learning history. The system implements basic security measures for user protection. | Dữ liệu người dùng được lưu trữ trong PostgreSQL cho thông tin tài khoản và DynamoDB cho lịch sử học tập. Hệ thống triển khai các biện pháp bảo mật cơ bản để bảo vệ người dùng."
+  }
+]

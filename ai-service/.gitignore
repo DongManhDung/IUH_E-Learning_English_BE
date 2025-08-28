@@ -1,0 +1,3 @@
+config/*
+qdrant_storage/*
+*/__pycache__/
