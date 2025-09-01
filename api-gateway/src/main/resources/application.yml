@@ -70,3 +70,10 @@ spring:
           predicates:
                 - Path=/course-management-service/**
           filters: [ ]
+
+#       Payment Service
+        - id: payment-service
+          uri: http://localhost:8009
+          predicates:
+                - Path=/payment-service/**
+          filters: [ ]
