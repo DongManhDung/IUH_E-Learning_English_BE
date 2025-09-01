@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: progress-tracking-service
+  config:
+    import: "configserver:http://localhost:8888"
