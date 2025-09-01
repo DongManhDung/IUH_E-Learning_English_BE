@@ -6,7 +6,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/api-gateway" />
-        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/api-gateway" />
@@ -16,7 +15,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/config-server" />
-        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/config-server" />
@@ -45,8 +43,17 @@
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/reading-service" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/progress-tracking-service" />
         <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/progress-tracking-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/reading-service" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/reading-service" />
@@ -66,7 +73,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/user-service" />
-        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/user-service" />
