@@ -56,3 +56,52 @@ spring:
           predicates:
             - Path=/praticing-service/**
           filters: []
+
+#       Progress Tracking Service
+        - id: progress-tracking-service
+          uri: http://localhost:8007
+          predicates:
+            - Path=/progress-tracking-service/**
+          filters: [ ]
+
+#       Course Management Service
+        - id: course-management-service
+          uri: http://localhost:8008
+          predicates:
+            - Path=/course-management-service/**
+          filters: [ ]
+
+#       Payment Service
+        - id: payment-service
+          uri: http://localhost:8009
+          predicates:
+            - Path=/payment-service/**
+          filters: [ ]
+
+#       Notification Service
+        - id: notification-service
+          uri: http://localhost:8010
+          predicates:
+            - Path=/notification-service/**
+          filters: [ ]
+
+#       Community Service
+        - id: community-service
+          uri: http://localhost:8011
+          predicates:
+            - Path=/community-service/**
+          filters: [ ]
+
+#       Enrollment Service
+        - id: enrollment-service
+          uri: http://localhost:8012
+          predicates:
+            - Path=/enrollment-service/**
+          filters: [ ]
+
+#       Post Service
+        - id: post-service
+          uri: http://localhost:8013
+          predicates:
+            - Path=/post-service/**
+          filters: [ ]
