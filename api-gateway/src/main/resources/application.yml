@@ -84,3 +84,10 @@ spring:
           predicates:
             - Path=/notification-service/**
           filters: [ ]
+
+#       Community Service
+        - id: community-service
+          uri: http://localhost:8011
+          predicates:
+            - Path=/community-service/**
+          filters: [ ]
