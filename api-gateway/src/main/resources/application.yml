@@ -91,3 +91,12 @@ spring:
           predicates:
             - Path=/community-service/**
           filters: [ ]
+
+#       Enrollment Service
+
+#       Post Service
+        - id: post-service
+          uri: http://localhost:8013
+          predicates:
+            - Path=/post-service/**
+          filters: [ ]

@@ -73,6 +73,16 @@
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/post-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/post-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/praticing-service" />
         <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
         <option name="modules">

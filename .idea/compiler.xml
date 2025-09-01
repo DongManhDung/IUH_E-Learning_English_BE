@@ -7,7 +7,7 @@
         <processorPath useClasspath="false">
           <entry name="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.38/57f8f5e02e92a30fd21b80cbd426a4172b5f8e29/lombok-1.18.38.jar" />
         </processorPath>
-        <module name="community-service.main" />
+        <module name="post-service.main" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -41,6 +41,9 @@
       <module name="payment-service" options="-parameters" />
       <module name="payment-service.main" options="-parameters" />
       <module name="payment-service.test" options="-parameters" />
+      <module name="post-service" options="-parameters" />
+      <module name="post-service.main" options="-parameters" />
+      <module name="post-service.test" options="-parameters" />
       <module name="pratice-serivce.main" options="-parameters" />
       <module name="pratice-serivce.test" options="-parameters" />
       <module name="praticing-serivce" options="-parameters" />
