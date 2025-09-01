@@ -63,3 +63,10 @@ spring:
           predicates:
             - Path=/progress-tracking-service/**
           filters: [ ]
+
+#       Course Management Service
+        - id: course-management-service
+          uri: http://localhost:8008
+          predicates:
+                - Path=/course-management-service/**
+          filters: [ ]
