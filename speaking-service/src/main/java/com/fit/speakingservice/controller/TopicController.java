@@ -1,5 +1,6 @@
 package com.fit.speakingservice.controller;
 
+import com.fit.speakingservice.constant.Level;
 import com.fit.speakingservice.dto.TopicDTO;
 import com.fit.speakingservice.entity.Topic;
 import com.fit.speakingservice.service.TopicService;
@@ -44,5 +45,15 @@ public class TopicController {
     @DeleteMapping("/delete/{id}")
     public void deleteTopic(@PathVariable("id") Long id) {
         topicService.deleteTopic(id);
+    }
+
+    // Tìm kiếm topic theo Level
+    @GetMapping("/get-topics-by-level")
+    public List<Topic> getTopics(@RequestParam("level") String level) {
+        if (level != null) {
+            Level enumLevel = Level.fromLevelName(level);
+            return topicService.getTopicsByLevel(enumLevel);
+        }
+        return topicService.getAllTopics();
     }
 }

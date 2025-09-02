@@ -1,5 +1,6 @@
 package com.fit.speakingservice.service;
 
+import com.fit.speakingservice.constant.Level;
 import com.fit.speakingservice.dto.TopicDTO;
 import com.fit.speakingservice.entity.Topic;
 import com.fit.speakingservice.repository.TopicRepository;
@@ -48,5 +49,10 @@ public class TopicService {
     // Xóa chủ đề
     public void deleteTopic(Long id) {
         topicRepository.deleteById(id);
+    }
+
+    // Tìm kiếm topic theo Level
+    public List<Topic> getTopicsByLevel(Level level) {
+        return topicRepository.findByLevel(level);
     }
 }

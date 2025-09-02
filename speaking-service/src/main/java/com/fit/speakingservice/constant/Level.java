@@ -14,4 +14,13 @@ public enum Level {
     public String getLevelName() {
         return levelName;
     }
+
+    public static Level fromLevelName(String levelName) {
+        for (Level l : Level.values()) {
+            if (l.levelName.equalsIgnoreCase(levelName)) {
+                return l;
+            }
+        }
+        throw new IllegalArgumentException("Invalid level: " + levelName);
+    }
 }
