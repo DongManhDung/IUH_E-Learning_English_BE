@@ -1,11 +1,13 @@
 package com.fit.speakingservice.controller;
 
 import com.fit.speakingservice.dto.DialogueDTO;
+import com.fit.speakingservice.dto.response.AnswerResultDTO;
 import com.fit.speakingservice.entity.Dialogue;
 import com.fit.speakingservice.service.DialogueService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -46,5 +48,30 @@ public class DialogueController {
     public ResponseEntity<Void> deleteDialogue(@PathVariable("dialogueId") Long dialogueId) {
         dialogueService.deleteDialogue(dialogueId);
         return ResponseEntity.noContent().build();
+    }
+
+    // Lấy ngẫu nhiên một dialogue từ một topic được chọn
+    @GetMapping("/random-dialogue-by-topic")
+    public ResponseEntity<Dialogue> getRandomDialogueByTopicName(@RequestParam("topicName") String topicName) {
+        return ResponseEntity.ok(dialogueService.getRandomDialogueByTopicName(topicName));
+    }
+
+    // Tập nói theo dialogueId đã được random ở trên, người dùng upload file audio họ nói lên,
+    // Sau đó sử dụng AssemblyAI để kiểm tra + trả về kết quả chi tiết
+    @PostMapping("/answer-random-dialogue-by-topic/{dialogueId}")
+    public ResponseEntity<AnswerResultDTO> answerDialogue(
+            @PathVariable("dialogueId") Long dialogueId,
+            @RequestParam("file") MultipartFile audioFile
+    ) {
+        // Validate file
+        if (audioFile.isEmpty()) throw new RuntimeException("File audio không được trống");
+
+        String contentType = audioFile.getContentType();
+        if (contentType == null || !contentType.startsWith("audio/")) {
+            throw new RuntimeException("Chỉ hỗ trợ file âm thanh (MP3, WAV, M4A, AAC...)");
+        }
+
+        AnswerResultDTO result = dialogueService.processAnswer(dialogueId, audioFile);
+        return ResponseEntity.ok(result);
     }
 }

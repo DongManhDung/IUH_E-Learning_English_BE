@@ -56,4 +56,10 @@ public class TopicController {
         }
         return topicService.getAllTopics();
     }
+
+    // Lấy tất cả topicName
+    @GetMapping("/get-all-topic-names")
+    public List<String> getAllTopicNames() {
+        return topicService.getAllTopicNames();
+    }
 }

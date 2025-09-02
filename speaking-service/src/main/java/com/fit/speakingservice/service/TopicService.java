@@ -55,4 +55,9 @@ public class TopicService {
     public List<Topic> getTopicsByLevel(Level level) {
         return topicRepository.findByLevel(level);
     }
+
+    // Lấy tất cả topicName
+    public List<String> getAllTopicNames() {
+        return topicRepository.findAllTopicName();
+    }
 }
