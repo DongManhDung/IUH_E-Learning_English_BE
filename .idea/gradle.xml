@@ -14,10 +14,40 @@
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/community-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/community-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/config-server" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/config-server" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/course-management-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/course-management-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/enrollment-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/enrollment-service" />
           </set>
         </option>
       </GradleProjectSettings>
@@ -33,11 +63,51 @@
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/notification-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/notification-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/payment-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/payment-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/post-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/post-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/praticing-service" />
         <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/praticing-service" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="distributionType" value="LOCAL" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/progress-tracking-service" />
+        <option name="gradleHome" value="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/progress-tracking-service" />
           </set>
         </option>
       </GradleProjectSettings>

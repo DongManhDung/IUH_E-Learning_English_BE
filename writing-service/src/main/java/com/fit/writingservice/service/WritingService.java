@@ -2,6 +2,7 @@ package com.fit.writingservice.service;
 
 import com.fit.writingservice.constant.Level;
 import com.fit.writingservice.dto.WritingDTO;
+import com.fit.writingservice.dto.WritingPrepareForAIDTO;
 import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.repository.WritingRepository;
 import lombok.RequiredArgsConstructor;
@@ -176,5 +177,30 @@ public class WritingService {
     // Lấy các level enum
     public List<Writing> getByLevel(Level level) {
         return writingRepository.findByLevel(level);
+    }
+
+    // Tìm kiếm các bài viết theo từ khoá hoặc tiêu đề
+    public List<Writing> searchWriting(String keyword) {
+        return writingRepository.findByTitleContainingIgnoreCaseOrRequirementContainingIgnoreCase(keyword, keyword);
+    }
+
+    // Lấy ngẫu nhiên một bài viết theo level
+    public Writing getRandomWritingByLevel(String displayName) {
+        Level level = Level.fromDisplayName(displayName);
+        if (level == null) {
+            throw new IllegalArgumentException("Invalid level: " + displayName);
+        }
+        return writingRepository.findRandomByLevel(level.name());
+    }
+
+    // Gom dữ liệu bài Writing và nội dung người viết để gửi cho AI
+    public WritingPrepareForAIDTO prepareWritingForAI(Writing writing, String userContent) {
+        WritingPrepareForAIDTO writingForAI = new WritingPrepareForAIDTO();
+        writingForAI.setTitle(writing.getTitle());
+        writingForAI.setRequirement(writing.getRequirement());
+        writingForAI.setLevel(writing.getLevel());
+        writingForAI.setUrlImage(writing.getUrlImage());
+        writingForAI.setUserContent(userContent);
+        return writingForAI;
     }
 }

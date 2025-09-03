@@ -7,14 +7,7 @@
         <processorPath useClasspath="false">
           <entry name="$PROJECT_DIR$/../../../../../../Program Files/Java/gradle-8.10-bin/gradle-8.10/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.38/57f8f5e02e92a30fd21b80cbd426a4172b5f8e29/lombok-1.18.38.jar" />
         </processorPath>
-        <module name="writing-service.main" />
-      </profile>
-      <profile name="Gradle Imported" enabled="true">
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.38/57f8f5e02e92a30fd21b80cbd426a4172b5f8e29/lombok-1.18.38.jar" />
-        </processorPath>
-        <module name="reading-service.main" />
+        <module name="enrollment-service.main" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -30,18 +23,39 @@
       <module name="api-gateway" options="-parameters" />
       <module name="api-gateway.main" options="-parameters" />
       <module name="api-gateway.test" options="-parameters" />
+      <module name="community-service" options="-parameters" />
+      <module name="community-service.main" options="-parameters" />
+      <module name="community-service.test" options="-parameters" />
       <module name="config-server" options="-parameters" />
       <module name="config-server.main" options="-parameters" />
       <module name="config-server.test" options="-parameters" />
+      <module name="course-management-service" options="-parameters" />
+      <module name="course-management-service.main" options="-parameters" />
+      <module name="course-management-service.test" options="-parameters" />
+      <module name="enrollment-service" options="-parameters" />
+      <module name="enrollment-service.main" options="-parameters" />
+      <module name="enrollment-service.test" options="-parameters" />
       <module name="listening-service" options="-parameters" />
       <module name="listening-service.main" options="-parameters" />
       <module name="listening-service.test" options="-parameters" />
+      <module name="notification-service" options="-parameters" />
+      <module name="notification-service.main" options="-parameters" />
+      <module name="notification-service.test" options="-parameters" />
+      <module name="payment-service" options="-parameters" />
+      <module name="payment-service.main" options="-parameters" />
+      <module name="payment-service.test" options="-parameters" />
+      <module name="post-service" options="-parameters" />
+      <module name="post-service.main" options="-parameters" />
+      <module name="post-service.test" options="-parameters" />
       <module name="pratice-serivce.main" options="-parameters" />
       <module name="pratice-serivce.test" options="-parameters" />
       <module name="praticing-serivce" options="-parameters" />
       <module name="praticing-service" options="-parameters" />
       <module name="praticing-service.main" options="-parameters" />
       <module name="praticing-service.test" options="-parameters" />
+      <module name="progress-tracking-service" options="-parameters" />
+      <module name="progress-tracking-service.main" options="-parameters" />
+      <module name="progress-tracking-service.test" options="-parameters" />
       <module name="reading-service" options="-parameters" />
       <module name="reading-service.main" options="-parameters" />
       <module name="reading-service.test" options="-parameters" />
