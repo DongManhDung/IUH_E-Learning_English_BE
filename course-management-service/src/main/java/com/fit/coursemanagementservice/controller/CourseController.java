@@ -1,6 +1,10 @@
 package com.fit.coursemanagementservice.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fit.coursemanagementservice.dto.request.CourseContentRequest;
 import com.fit.coursemanagementservice.entity.Course;
+import com.fit.coursemanagementservice.entity.CourseContent;
 import com.fit.coursemanagementservice.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -42,5 +46,24 @@ public class CourseController {
     @DeleteMapping("/delete/{courseId}")
     public boolean deleteCourse(@PathVariable("courseId") UUID courseId) {
         return courseService.deleteCourse(courseId);
+    }
+
+    // Thêm CourseContent vào Course
+    @PostMapping("/content/add-contents/{courseId}")
+    public CourseContent addContent(
+            @PathVariable("courseId") UUID courseId,
+            @RequestBody CourseContentRequest request
+    ) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        String jsonString = mapper.writeValueAsString(request.getContentDataJson());
+
+        CourseContent content = CourseContent.builder()
+                .contentType(request.getContentType())
+                .contentDataJson(jsonString)
+                .isPreview(request.isPreview())
+                .orderIndex(request.getOrderIndex())
+                .build();
+
+        return courseService.addCourseContent(courseId, content);
     }
 }

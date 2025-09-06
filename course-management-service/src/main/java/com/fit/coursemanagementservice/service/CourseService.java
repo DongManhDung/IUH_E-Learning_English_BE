@@ -55,4 +55,12 @@ public class CourseService {
             return true;
         }).orElse(false);
     }
+
+    // Thêm CourseContent vào Course
+    public CourseContent addCourseContent(UUID courseId, CourseContent content) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+        content.setCourse(course);
+        return contentRepository.save(content);
+    }
 }
