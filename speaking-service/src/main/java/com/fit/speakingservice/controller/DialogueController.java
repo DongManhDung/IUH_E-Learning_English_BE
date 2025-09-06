@@ -63,12 +63,27 @@ public class DialogueController {
             @PathVariable("dialogueId") Long dialogueId,
             @RequestParam("file") MultipartFile audioFile
     ) {
-        // Validate file
-        if (audioFile.isEmpty()) throw new RuntimeException("File audio không được trống");
+        if (audioFile.isEmpty()) {
+            throw new RuntimeException("File audio không được trống");
+        }
 
+        // Log để theo dõi loại file từ các thiết bị
         String contentType = audioFile.getContentType();
-        if (contentType == null || !contentType.startsWith("audio/")) {
-            throw new RuntimeException("Chỉ hỗ trợ file âm thanh (MP3, WAV, M4A, AAC...)");
+        String filename = audioFile.getOriginalFilename();
+        System.out.println("Upload from client => contentType: " + contentType + ", filename: " + filename);
+
+        // Chấp nhận audio/* hoặc video/* (webm, mp4)
+        if (contentType != null && !(contentType.startsWith("audio/") || contentType.startsWith("video/"))) {
+            throw new RuntimeException("Chỉ hỗ trợ file âm thanh/video có audio track");
+        }
+
+        // Validate extension fallback
+        if (filename != null && !(filename.endsWith(".mp3") || filename.endsWith(".wav")
+                || filename.endsWith(".m4a") || filename.endsWith(".aac")
+                || filename.endsWith(".ogg") || filename.endsWith(".webm")
+                || filename.endsWith(".mp4") || filename.endsWith(".3gp")
+                || filename.endsWith(".caf"))) {
+            throw new RuntimeException("Định dạng file không hợp lệ. Hỗ trợ: mp3, wav, m4a, aac, ogg, webm, mp4, 3gp, caf");
         }
 
         AnswerResultDTO result = dialogueService.processAnswer(dialogueId, audioFile);
