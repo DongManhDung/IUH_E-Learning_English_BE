@@ -107,4 +107,6 @@ public class CourseService {
                 .orElseThrow(() -> new RuntimeException("Course not found"));
         return contentRepository.findByCourseAndIsPreviewTrueOrderByOrderIndexAsc(course);
     }
+
+
 }

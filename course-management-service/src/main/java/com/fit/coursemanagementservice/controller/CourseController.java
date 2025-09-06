@@ -2,6 +2,9 @@ package com.fit.coursemanagementservice.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fit.coursemanagementservice.constant.ContentType;
+import com.fit.coursemanagementservice.constant.CourseLevel;
+import com.fit.coursemanagementservice.constant.CourseStatus;
 import com.fit.coursemanagementservice.dto.request.CourseContentRequest;
 import com.fit.coursemanagementservice.entity.Course;
 import com.fit.coursemanagementservice.entity.CourseContent;
@@ -9,6 +12,7 @@ import com.fit.coursemanagementservice.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -109,4 +113,27 @@ public class CourseController {
         return courseService.getPreviewContents(courseId);
     }
 
+    // Lấy tất cả ContentType enum
+    @GetMapping("/content/get-all-content-types")
+    public List<String> getAllContentTypes() {
+        return Arrays.stream(ContentType.values())
+                .map(Enum::name)
+                .toList();
+    }
+
+    // Lấy tất cả CourseStatus enum
+    @GetMapping("/course/get-all-course-statuses")
+    public List<String> getAllCourseStatuses() {
+        return Arrays.stream(CourseStatus.values())
+                .map(Enum::name)
+                .toList();
+    }
+
+    // Lấy tất cả CourseLevel enum
+    @GetMapping("/course/get-all-course-levels")
+    public List<String> getAllCourseLevels() {
+        return Arrays.stream(CourseLevel.values())
+                .map(Enum::name)
+                .toList();
+    }
 }
