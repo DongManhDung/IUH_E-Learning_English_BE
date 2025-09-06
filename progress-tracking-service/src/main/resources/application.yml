@@ -3,3 +3,11 @@ spring:
     name: progress-tracking-service
   config:
     import: "configserver:http://localhost:8888"
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
