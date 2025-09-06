@@ -15,21 +15,3 @@ spring:
 
 server:
   port: 8008
-
-feign:
-  client:
-    config:
-      default:
-        connect-timeout: 5000
-        read-timeout: 5000
-
-speaking-service:
-  url: http://localhost:8004
-listening-service:
-  url: http://localhost:8003
-reading-service:
-  url: http://localhost:8002
-writing-service:
-  url: http://localhost:8005
-praticing-service:
-  url: http://localhost:8006
