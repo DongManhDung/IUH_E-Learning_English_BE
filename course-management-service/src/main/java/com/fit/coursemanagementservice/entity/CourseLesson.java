@@ -1,11 +1,13 @@
 package com.fit.coursemanagementservice.entity;
 
 import com.fit.coursemanagementservice.constant.ServiceType;
+import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -35,6 +37,7 @@ public class CourseLesson {
     private Integer orderIndex;
 
     @Column(columnDefinition = "jsonb", name = "placeholder_payload")
+    @Type(JsonBinaryType.class)
     private String placeholderPayload;
 
     @Column(name = "created_at")

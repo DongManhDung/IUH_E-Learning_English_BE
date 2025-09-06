@@ -49,6 +49,7 @@ dependencies {
     // https://mvnrepository.com/artifact/io.github.resilience4j/resilience4j-spring-boot3
     implementation("io.github.resilience4j:resilience4j-spring-boot3:2.2.0")
 
+    // https://mvnrepository.com/artifact/com.vladmihalcea/hibernate-types-60
     implementation("com.vladmihalcea:hibernate-types-60:2.21.1")
 }
 

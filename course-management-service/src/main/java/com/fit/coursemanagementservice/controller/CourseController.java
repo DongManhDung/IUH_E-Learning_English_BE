@@ -37,5 +37,19 @@ public class CourseController {
         return courseRepository.save(course);
     }
 
+    // Tạo lesson cho khóa học
+    @PostMapping("/add-lesson/{courseId}")
+    public CourseLesson addLesson(@PathVariable("courseId") UUID courseId,
+                                  @RequestBody AddLessonDTO dto){
+        CourseLesson lesson = new CourseLesson();
+        lesson.setCourseId(courseId);
+        lesson.setServiceType(dto.getServiceType());
+        lesson.setOrderIndex(dto.getOrderIndex());
+        lesson.setPlaceholderPayload(dto.getPlaceholderPayload());
+        lesson.setCreatedAt(LocalDateTime.now());
+        lesson.setUpdatedAt(LocalDateTime.now());
+        return courseLessonRepository.save(lesson);
+    }
+
 
 }
