@@ -40,6 +40,8 @@ dependencies {
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-openfeign
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign:4.2.2")
 
+    implementation("io.github.cdimascio:dotenv-java:3.0.0")
+
 }
 
 tasks.withType<Test> {

@@ -1,5 +1,6 @@
 package com.fit.paymentservice.controller;
 
+import com.fit.paymentservice.constant.PaymentStatus;
 import com.fit.paymentservice.dto.request.PaymentRequest;
 import com.fit.paymentservice.dto.response.PaymentResponse;
 import com.fit.paymentservice.entity.Payment;
@@ -9,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -27,13 +30,25 @@ public class PaymentController {
 
     // Lấy danh sách payment theo userId
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Payment>> getPaymentsByUser(@PathVariable UUID userId) {
+    public ResponseEntity<List<Payment>> getPaymentsByUser(@PathVariable("userId") UUID userId) {
         return ResponseEntity.ok(paymentRepository.findByUserId(userId));
     }
 
     // Lấy danh sách payment theo courseId
     @GetMapping("/course/{courseId}")
-    public ResponseEntity<List<Payment>> getPaymentsByCourse(@PathVariable UUID courseId) {
+    public ResponseEntity<List<Payment>> getPaymentsByCourse(@PathVariable("courseId") UUID courseId) {
         return ResponseEntity.ok(paymentRepository.findByCourseId(courseId));
+    }
+
+    // Lấy tất cả payment
+    @GetMapping("/all")
+    public ResponseEntity<List<Payment>> getAllPayments() {
+        return ResponseEntity.ok(paymentRepository.findAll());
+    }
+
+    // Thanh toán callback từ VNPay gateway
+    @PostMapping("/make-payment/vnpay/callback")
+    public ResponseEntity<String> vnpayCallback(@RequestParam Map<String,String> params) {
+        return paymentService.handleVNPayCallback(params);
     }
 }

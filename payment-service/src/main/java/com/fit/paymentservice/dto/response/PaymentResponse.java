@@ -24,4 +24,5 @@ public class PaymentResponse {
     private PaymentMethod paymentMethod;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String redirectUrl;
 }

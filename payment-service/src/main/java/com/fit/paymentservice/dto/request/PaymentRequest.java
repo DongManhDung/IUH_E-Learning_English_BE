@@ -18,4 +18,6 @@ public class PaymentRequest {
     private BigDecimal amount;
     private String currency;
     private PaymentMethod paymentMethod;
+    // URL để redirect sang cổng thanh toán
+    private String redirectUrl;
 }

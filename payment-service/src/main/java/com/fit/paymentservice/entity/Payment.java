@@ -46,4 +46,7 @@ public class Payment {
 
     @Column(name = "update_at", nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @Column(name = "redirect_url", columnDefinition = "TEXT")
+    private String redirectUrl;
 }
