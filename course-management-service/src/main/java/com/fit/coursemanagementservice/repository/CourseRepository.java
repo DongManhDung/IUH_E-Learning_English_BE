@@ -12,4 +12,7 @@ import java.util.UUID;
 public interface CourseRepository extends JpaRepository<Course, UUID> {
     List<Course> findByStatus(CourseStatus status);
 
+    // Tìm kiếm khóa học theo keyword (mô tả)
+    List<Course> findByDescriptionContainingIgnoreCase(String keyword);
+
 }

@@ -108,5 +108,8 @@ public class CourseService {
         return contentRepository.findByCourseAndIsPreviewTrueOrderByOrderIndexAsc(course);
     }
 
-
+    // Tìm kiếm khóa học theo keyword mô tả
+    public List<Course> searchCourses(String keyword) {
+        return courseRepository.findByDescriptionContainingIgnoreCase(keyword);
+    }
 }

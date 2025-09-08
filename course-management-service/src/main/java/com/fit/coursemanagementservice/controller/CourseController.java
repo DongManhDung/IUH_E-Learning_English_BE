@@ -136,4 +136,10 @@ public class CourseController {
                 .map(Enum::name)
                 .toList();
     }
+
+    // Tìm kiếm khóa học theo keyword mô tả
+    @GetMapping("/course/search-courses")
+    public List<Course> searchCourses(@RequestParam("keyword") String keyword) {
+        return courseService.searchCourses(keyword);
+    }
 }
