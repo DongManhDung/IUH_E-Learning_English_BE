@@ -14,3 +14,19 @@ spring:
 
 server:
   port: 8009
+
+feign:
+  hystrix:
+    enabled: true
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 5000
+        loggerLevel: full
+
+payment-service:
+  course-service-url: http://localhost:8008/course-management-service/api/courses
+  enrollment-service-url: http://localhost:8012/enrollment-service/api/enrollments
+
+
