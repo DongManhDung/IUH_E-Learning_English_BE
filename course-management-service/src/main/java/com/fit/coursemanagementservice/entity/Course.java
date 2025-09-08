@@ -21,23 +21,47 @@ public class Course {
     @GeneratedValue
     private UUID id;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "title", nullable = false)
+    private String title;
+
+    @Column(columnDefinition = "TEXT", name = "description", nullable = false)
     private String description;
 
-    @Column(name = "price")
+    @Column(name = "thumbnail_url")
+    private String thumbnailUrl;
+
+    @Column(name = "instructor_id", nullable = false)
+    private UUID instructorId;
+
+    @Column(name = "price", nullable = false)
     private BigDecimal price;
 
+    @Column(name = "discount_price")
+    private BigDecimal discountPrice;
+
+    @Column(name = "currency", nullable = false)
+    private String currency;
+
     @Enumerated(EnumType.STRING)
-    @Column(name = "level")
+    @Column(name = "level", nullable = false)
     private CourseLevel level;
 
+    @Column(name = "duration", nullable = false)
+    private int duration; // in minutes
+
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     private CourseStatus status = CourseStatus.DRAFT;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @Column(name = "published_at")
+    private LocalDateTime publishedAt;
+
+    @Column(name = "total_enrollments")
+    private int totalEnrollments;
 }

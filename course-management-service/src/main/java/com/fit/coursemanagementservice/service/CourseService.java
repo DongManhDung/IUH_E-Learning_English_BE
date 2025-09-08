@@ -41,13 +41,25 @@ public class CourseService {
     // Cập nhật thông tin khóa học
     public Course updateCourse(UUID courseId, Course updatedCourse) {
         return courseRepository.findById(courseId).map(course -> {
+            course.setTitle(updatedCourse.getTitle());
             course.setDescription(updatedCourse.getDescription());
+            course.setThumbnailUrl(updatedCourse.getThumbnailUrl());
             course.setPrice(updatedCourse.getPrice());
+            course.setDiscountPrice(updatedCourse.getDiscountPrice());
+            course.setCurrency(updatedCourse.getCurrency());
             course.setLevel(updatedCourse.getLevel());
-            course.setDescription(updatedCourse.getDescription());
-            course.setStatus(updatedCourse.getStatus());
-            course.setCreatedAt(LocalDateTime.now());
+            course.setDuration(updatedCourse.getDuration());
+
+            if (updatedCourse.getStatus() != null) {
+                // Nếu publish, set thêm publishedAt
+                if (updatedCourse.getStatus() == CourseStatus.PUBLISHED && course.getPublishedAt() == null) {
+                    course.setPublishedAt(LocalDateTime.now());
+                }
+                course.setStatus(updatedCourse.getStatus());
+            }
+
             course.setUpdatedAt(LocalDateTime.now());
+
             return courseRepository.save(course);
         }).orElse(null);
     }
@@ -110,7 +122,7 @@ public class CourseService {
 
     // Tìm kiếm khóa học theo keyword mô tả
     public List<Course> searchCourses(String keyword) {
-        return courseRepository.findByDescriptionContainingIgnoreCase(keyword);
+        return courseRepository.searchAllCoursesByKeyword(keyword);
     }
 
     // Update status khóa học có kiểm tra trạng thái hợp lệ
@@ -143,6 +155,6 @@ public class CourseService {
 
     // Dành cho học viên - Tìm kiếm khóa học đã xuất bản theo keyword mô tả
     public List<Course> searchPublishedCourses(String keyword) {
-        return courseRepository.findByStatusAndDescriptionContainingIgnoreCase(CourseStatus.PUBLISHED, keyword);
+        return courseRepository.searchPublishedCoursesByKeyword(CourseStatus.PUBLISHED, keyword);
     }
 }
