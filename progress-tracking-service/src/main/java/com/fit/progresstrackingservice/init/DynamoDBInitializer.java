@@ -1,8 +1,7 @@
 package com.fit.progresstrackingservice.init;
 
 import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
-import com.fit.progresstrackingservice.model.*;
-import com.fit.progresstrackingservice.model.UserProgress;
+import com.fit.progresstrackingservice.entity.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
