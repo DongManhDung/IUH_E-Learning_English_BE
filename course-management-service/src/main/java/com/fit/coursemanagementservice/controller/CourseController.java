@@ -166,4 +166,16 @@ public class CourseController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    // Dành cho học viên - Lấy danh sách các khóa học đã xuất bản
+    @GetMapping("/course/for-students/get-all-published-courses")
+    public List<Course> getPublishedCourses() {
+        return courseService.getPublishedCourses();
+    }
+
+    // Dành cho học viên - Tìm kiếm khóa học đã xuất bản theo keyword mô tả
+    @GetMapping("/course/for-students/search-published-courses")
+    public List<Course> searchPublishedCourses(@RequestParam("keyword") String keyword) {
+        return courseService.searchPublishedCourses(keyword);
+    }
 }

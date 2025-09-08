@@ -15,4 +15,10 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     // Tìm kiếm khóa học theo keyword (mô tả)
     List<Course> findByDescriptionContainingIgnoreCase(String keyword);
 
+    // Dành cho học viên - Tìm kiếm khóa học đã xuất bản theo keyword mô tả
+    List<Course> findByStatusAndDescriptionContainingIgnoreCase(
+            CourseStatus status,
+            String keyword
+    );
+
 }

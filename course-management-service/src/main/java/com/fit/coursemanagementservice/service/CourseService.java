@@ -135,4 +135,14 @@ public class CourseService {
             case ARCHIVED -> false;
         };
     }
+
+    // Dành cho học viên - Lấy danh sách các khóa học đã xuất bản
+    public List<Course> getPublishedCourses() {
+        return courseRepository.findByStatus(CourseStatus.PUBLISHED);
+    }
+
+    // Dành cho học viên - Tìm kiếm khóa học đã xuất bản theo keyword mô tả
+    public List<Course> searchPublishedCourses(String keyword) {
+        return courseRepository.findByStatusAndDescriptionContainingIgnoreCase(CourseStatus.PUBLISHED, keyword);
+    }
 }
