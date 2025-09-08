@@ -112,4 +112,27 @@ public class CourseService {
     public List<Course> searchCourses(String keyword) {
         return courseRepository.findByDescriptionContainingIgnoreCase(keyword);
     }
+
+    // Update status khóa học có kiểm tra trạng thái hợp lệ
+    public Course updateCourseStatus(UUID courseId, CourseStatus newStatus) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        CourseStatus currentStatus = course.getStatus();
+
+        // Validate transition
+        if (!isValidTransition(currentStatus, newStatus)) {
+            throw new IllegalStateException("Invalid status transition: " + currentStatus + " → " + newStatus);
+        }
+
+        course.setStatus(newStatus);
+        return courseRepository.save(course);
+    }
+    private boolean isValidTransition(CourseStatus current, CourseStatus target) {
+        return switch (current) {
+            case DRAFT -> target == CourseStatus.PUBLISHED;
+            case PUBLISHED -> target == CourseStatus.ARCHIVED;
+            case ARCHIVED -> false;
+        };
+    }
 }

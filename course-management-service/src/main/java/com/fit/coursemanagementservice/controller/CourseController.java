@@ -10,10 +10,12 @@ import com.fit.coursemanagementservice.entity.Course;
 import com.fit.coursemanagementservice.entity.CourseContent;
 import com.fit.coursemanagementservice.service.CourseService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -141,5 +143,27 @@ public class CourseController {
     @GetMapping("/course/search-courses")
     public List<Course> searchCourses(@RequestParam("keyword") String keyword) {
         return courseService.searchCourses(keyword);
+    }
+
+    // Chuyển đổi trạng thái khóa học
+    /*
+    Quy tắc:
+       DRAFT → PUBLISHED (Được)
+       PUBLISHED → ARCHIVED (Được)
+       ARCHIVED → (Không thể đổi lại)
+       Không cho phép DRAFT → ARCHIVED trực tiếp
+       Không cho phép PUBLISHED → DRAFT
+    */
+    @PutMapping("/course/update-course-status/{courseId}")
+    public ResponseEntity<?> updateCourseStatus(
+            @PathVariable("courseId") UUID courseId,
+            @RequestParam("status") CourseStatus status
+    ) {
+        try {
+            Course updated = courseService.updateCourseStatus(courseId, status);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 }
