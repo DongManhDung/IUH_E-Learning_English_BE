@@ -35,11 +35,23 @@ public class VNPayGateway implements PaymentGateway {
     @Override
     public PaymentStatus pay(PaymentRequest request) {
         try {
-            String orderId = UUID.randomUUID().toString();
-            String createDate = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+            // Tạo orderId và thời gian
+            String orderId = request.getTxnRef();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+            sdf.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            String createDate = sdf.format(new Date());
 
-            long amount = request.getAmount().multiply(BigDecimal.valueOf(100)).longValue(); // nhân 100
+            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            cal.add(Calendar.MINUTE, 15);
+            String expireDate = sdf.format(cal.getTime());
 
+            // Tính amount chuẩn VNPay (VND * 100)
+            long amount = request.getAmount().multiply(BigDecimal.valueOf(100)).longValue();
+
+            // Lấy địa chỉ IP
+            String ipAddr = request.getIpAddress() != null ? request.getIpAddress() : "127.0.0.1";
+
+            // Build params
             Map<String, String> vnpParams = new HashMap<>();
             vnpParams.put("vnp_Version", "2.1.0");
             vnpParams.put("vnp_Command", "pay");
@@ -47,37 +59,46 @@ public class VNPayGateway implements PaymentGateway {
             vnpParams.put("vnp_Locale", "vn");
             vnpParams.put("vnp_CurrCode", "VND");
             vnpParams.put("vnp_TxnRef", orderId);
-            vnpParams.put("vnp_OrderInfo", "Thanh toan don hang " + orderId);
+            vnpParams.put("vnp_OrderInfo", "Thanhtoandonhang" + orderId);
+            vnpParams.put("vnp_OrderType", "other");
             vnpParams.put("vnp_Amount", String.valueOf(amount));
             vnpParams.put("vnp_ReturnUrl", returnUrl);
             vnpParams.put("vnp_CreateDate", createDate);
+            vnpParams.put("vnp_ExpireDate", expireDate);
+            vnpParams.put("vnp_IpAddr", ipAddr);
 
-            // Sắp xếp key theo thứ tự alphabet
+            // Sắp xếp tham số Alphabet
             List<String> sortedKeys = new ArrayList<>(vnpParams.keySet());
             Collections.sort(sortedKeys);
 
-            // Tạo chuỗi hashData và query
+            // Build hashData & query string
             StringBuilder hashData = new StringBuilder();
             StringBuilder query = new StringBuilder();
-
             for (String key : sortedKeys) {
                 String value = vnpParams.get(key);
+                String encodedValue = URLEncoder.encode(value, StandardCharsets.UTF_8.toString());
+
                 if (hashData.length() > 0) hashData.append("&");
-                hashData.append(key).append("=").append(value);
+                hashData.append(key).append("=").append(encodedValue);
 
                 if (query.length() > 0) query.append("&");
-                query.append(key).append("=").append(URLEncoder.encode(value, StandardCharsets.UTF_8));
+                query.append(key).append("=").append(encodedValue);
             }
 
-            // Tạo secure hash
+            // Tạo chữ ký
             String secureHash = hmacSHA512(hashSecret, hashData.toString());
             query.append("&vnp_SecureHash=").append(secureHash);
 
             // Tạo URL thanh toán
-            String paymentUrl = vnpayUrl + "?" + query;
-            System.out.println("Payment URL: " + paymentUrl);
+            String paymentUrl = vnpayUrl + "?" + query.toString();
 
+            // Gán redirect URL
             request.setRedirectUrl(paymentUrl);
+
+            System.out.println("HASH DATA: " + hashData);
+            System.out.println("SECURE HASH: " + secureHash);
+            System.out.println("PAYMENT URL: " + paymentUrl);
+
             return PaymentStatus.PENDING;
 
         } catch (Exception e) {
@@ -85,7 +106,6 @@ public class VNPayGateway implements PaymentGateway {
             return PaymentStatus.FAILED;
         }
     }
-
 
     private String hmacSHA512(String key, String data) throws Exception {
         Mac hmac = Mac.getInstance("HmacSHA512");
@@ -101,5 +121,4 @@ public class VNPayGateway implements PaymentGateway {
         }
         return hash.toString();
     }
-
 }

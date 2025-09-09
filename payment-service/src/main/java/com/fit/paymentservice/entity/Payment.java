@@ -49,4 +49,7 @@ public class Payment {
 
     @Column(name = "redirect_url", columnDefinition = "TEXT")
     private String redirectUrl;
+
+    @Column(unique = true, name = "txn_ref")
+    private String txnRef;
 }

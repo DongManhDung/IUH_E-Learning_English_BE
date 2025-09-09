@@ -46,8 +46,8 @@ public class PaymentController {
         return ResponseEntity.ok(paymentRepository.findAll());
     }
 
-    // Thanh toán callback từ VNPay gateway
-    @PostMapping("/make-payment/vnpay/callback")
+    // Thanh toán callback từ VNPay gateway (Tự động gọi khi thanh toán xong)
+    @GetMapping("/vnpay/callback")
     public ResponseEntity<String> vnpayCallback(@RequestParam Map<String,String> params) {
         return paymentService.handleVNPayCallback(params);
     }

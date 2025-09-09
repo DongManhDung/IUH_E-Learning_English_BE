@@ -10,6 +10,7 @@ import com.fit.paymentservice.entity.Payment;
 import com.fit.paymentservice.repository.PaymentGateway;
 import com.fit.paymentservice.repository.PaymentRepository;
 import feign.FeignException;
+import io.github.cdimascio.dotenv.Dotenv;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,10 +20,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class PaymentService {
@@ -35,36 +37,41 @@ public class PaymentService {
 //    @Value("${payment-service.enrollment-service-url}")
 //    private String enrollmentServiceUrl;
 
+    private final String hashSecret;
+
     public PaymentService(PaymentRepository paymentRepository,
                           CourseClient courseClient,
 //                          RestTemplate restTemplate,
                           @Qualifier("fakePayment") PaymentGateway fakePaymentGateway,
-                          @Qualifier("vnPay") PaymentGateway vnPayGateway) {
+                          @Qualifier("vnPay") PaymentGateway vnPayGateway
+                          ) {
+        Dotenv dotenv = Dotenv.load();
         this.paymentRepository = paymentRepository;
         this.courseClient = courseClient;
 //        this.restTemplate = restTemplate;
         this.fakePaymentGateway = fakePaymentGateway;
         this.vnPayGateway = vnPayGateway;
+        this.hashSecret = dotenv.get("VNPAY_HASH_SECRET");
     }
 
     // Tạo phương thức thanh toán
     public PaymentResponse makePayment(PaymentRequest request) {
 
-        // Kiểm tra course tồn tại
+        String txnRef = UUID.randomUUID().toString().replaceAll("-", "");
+        request.setTxnRef(txnRef);
+
+        // Kiểm tra course tồn tại và publish
         CourseInfoResponse course;
         try {
             course = courseClient.getCourseById(request.getCourseId());
         } catch (FeignException.NotFound e) {
             throw new RuntimeException("Course does not exist");
         }
-
         if (course == null) throw new RuntimeException("Course does not exist");
-
-        // Kiểm tra course đã publish
         if (course.getStatus() != CourseStatus.PUBLISHED)
             throw new RuntimeException("Course is not published yet");
 
-        // Chọn gateway
+        // Chia gateway
         PaymentGateway gateway;
         switch (request.getPaymentMethod()) {
             case FAKE_CREDIT_CARD, FAKE_MOMO, FAKE_BANK_TRANSFER:
@@ -77,8 +84,7 @@ public class PaymentService {
                 throw new RuntimeException("Unsupported payment method");
         }
 
-
-        // Thực hiện thanh toán
+        // Thực hiện thanh toán, gateway sẽ trả redirectUrl
         PaymentStatus status = gateway.pay(request);
 
         Payment payment = Payment.builder()
@@ -89,22 +95,11 @@ public class PaymentService {
                 .paymentMethod(request.getPaymentMethod())
                 .status(status)
                 .redirectUrl(request.getRedirectUrl())
+                .txnRef(txnRef)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
         paymentRepository.save(payment);
-
-        // Nếu thanh toán SUCCESS → gọi enrollment-service
-        if (status == PaymentStatus.SUCCESS) {
-            // TODO: Gọi enrollment-service sau khi service này được triển khai
-            /*
-            Map<String, UUID> enrollRequest = Map.of(
-                    "userId", request.getUserId(),
-                    "courseId", request.getCourseId()
-            );
-            restTemplate.postForEntity(enrollmentServiceUrl, enrollRequest, Void.class);
-            */
-        }
 
         return PaymentResponse.builder()
                 .paymentId(payment.getId())
@@ -120,25 +115,77 @@ public class PaymentService {
                 .build();
     }
 
-    // Thanh toán callback từ VNPay gateway
     public ResponseEntity<String> handleVNPayCallback(Map<String,String> params) {
-        String orderId = params.get("vnp_TxnRef");
-        String rspCode = params.get("vnp_ResponseCode");
+        try {
+            // Lấy vnp_SecureHash và xóa khỏi map
+            String vnpSecureHash = params.remove("vnp_SecureHash");
 
-        Payment payment = paymentRepository.findById(UUID.fromString(orderId))
-                .orElseThrow(() -> new RuntimeException("Payment not found"));
+            // Sắp xếp các key alphabet, build hashData
+            List<String> fieldNames = new ArrayList<>(params.keySet());
+            Collections.sort(fieldNames);
+            StringBuilder hashData = new StringBuilder();
+            for (String fieldName : fieldNames) {
+                if (hashData.length() > 0) hashData.append("&");
+                hashData.append(fieldName).append("=").append(params.get(fieldName));
+            }
 
-        if ("00".equals(rspCode)) {
-            payment.setStatus(PaymentStatus.SUCCESS);
-            // TODO: gọi enrollment-service
-        } else {
-            payment.setStatus(PaymentStatus.FAILED);
+            // Tính hash HMAC SHA512
+            String calculatedHash = hmacSHA512(hashSecret, hashData.toString());
+
+            // So sánh chữ ký
+            if (!calculatedHash.equalsIgnoreCase(vnpSecureHash)) {
+                return ResponseEntity.badRequest().body("Invalid signature");
+            }
+
+            // Lấy txnRef và tìm Payment
+            String txnRef = params.get("vnp_TxnRef");
+            Payment payment = paymentRepository.findByTxnRef(txnRef)
+                    .orElseThrow(() -> new RuntimeException("Payment not found"));
+
+            // Cập nhật status
+            String rspCode = params.get("vnp_ResponseCode");
+            if ("00".equals(rspCode)) {
+                payment.setStatus(PaymentStatus.SUCCESS);
+
+                // TODO: gọi enrollment-service khi thanh toán thành công
+            /*
+            Map<String, UUID> enrollRequest = Map.of(
+                "userId", payment.getUserId(),
+                "courseId", payment.getCourseId()
+            );
+            restTemplate.postForEntity(enrollmentServiceUrl, enrollRequest, Void.class);
+            */
+
+            } else {
+                payment.setStatus(PaymentStatus.FAILED);
+            }
+
+            payment.setUpdatedAt(LocalDateTime.now());
+            paymentRepository.save(payment);
+
+            return ResponseEntity.ok("Payment processed: " + payment.getStatus());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Internal server error");
         }
-
-        payment.setUpdatedAt(LocalDateTime.now());
-        paymentRepository.save(payment);
-        return ResponseEntity.ok("OK");
     }
+
+    // Hàm HMAC SHA512
+    private String hmacSHA512(String key, String data) throws Exception {
+        Mac hmac = Mac.getInstance("HmacSHA512");
+        SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
+        hmac.init(secretKey);
+        byte[] bytes = hmac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+        StringBuilder hash = new StringBuilder();
+        for (byte b : bytes) {
+            String hex = Integer.toHexString(0xff & b);
+            if (hex.length() == 1) hash.append("0");
+            hash.append(hex);
+        }
+        return hash.toString();
+    }
+
 
     // Lấy tất cả payment
     public List<Payment> getAllPayments() {
