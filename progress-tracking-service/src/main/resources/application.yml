@@ -11,3 +11,8 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 20MB
+  rabbitmq:
+    host: localhost   # vì RabbitMQ chạy docker expose ra host
+    port: 5672
+    username: admin
+    password: admin
