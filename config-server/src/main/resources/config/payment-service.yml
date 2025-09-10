@@ -25,6 +25,11 @@ feign:
         read-timeout: 5000
         loggerLevel: full
 
+logging:
+  level:
+    com.fit.paymentservice.service: DEBUG
+    feign: DEBUG
+
 payment-service:
   course-service-url: http://localhost:8008/course-management-service/api/courses
   enrollment-service-url: http://localhost:8012/enrollment-service/api/enrollments

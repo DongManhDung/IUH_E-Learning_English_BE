@@ -1,8 +1,10 @@
 package com.fit.paymentservice.service;
 
 import com.fit.paymentservice.client.CourseClient;
+import com.fit.paymentservice.client.EnrollmentClient;
 import com.fit.paymentservice.constant.CourseStatus;
 import com.fit.paymentservice.constant.PaymentStatus;
+import com.fit.paymentservice.dto.request.EnrollRequest;
 import com.fit.paymentservice.dto.request.PaymentRequest;
 import com.fit.paymentservice.dto.response.CourseInfoResponse;
 import com.fit.paymentservice.dto.response.PaymentResponse;
@@ -31,6 +33,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
 //  private final RestTemplate restTemplate;
     private final CourseClient courseClient;
+    private final EnrollmentClient enrollmentClient;
     private final PaymentGateway fakePaymentGateway;
     private final PaymentGateway vnPayGateway;
 
@@ -43,7 +46,8 @@ public class PaymentService {
                           CourseClient courseClient,
 //                          RestTemplate restTemplate,
                           @Qualifier("fakePayment") PaymentGateway fakePaymentGateway,
-                          @Qualifier("vnPay") PaymentGateway vnPayGateway
+                          @Qualifier("vnPay") PaymentGateway vnPayGateway,
+                          EnrollmentClient enrollmentClient
                           ) {
         Dotenv dotenv = Dotenv.load();
         this.paymentRepository = paymentRepository;
@@ -51,6 +55,7 @@ public class PaymentService {
 //        this.restTemplate = restTemplate;
         this.fakePaymentGateway = fakePaymentGateway;
         this.vnPayGateway = vnPayGateway;
+        this.enrollmentClient = enrollmentClient;
         this.hashSecret = dotenv.get("VNPAY_HASH_SECRET");
     }
 
@@ -147,24 +152,33 @@ public class PaymentService {
             if ("00".equals(rspCode)) {
                 payment.setStatus(PaymentStatus.SUCCESS);
 
-                // TODO: gọi enrollment-service khi thanh toán thành công
-            /*
-            Map<String, UUID> enrollRequest = Map.of(
-                "userId", payment.getUserId(),
-                "courseId", payment.getCourseId()
-            );
-            restTemplate.postForEntity(enrollmentServiceUrl, enrollRequest, Void.class);
-            */
+                // Gọi enrollment-service
+                try {
+                    // Lấy thông tin course từ courseClient
+                    CourseInfoResponse course = courseClient.getCourseById(payment.getCourseId());
 
+                    enrollmentClient.createEnrollment(
+                            payment.getUserId(),
+                            payment.getCourseId(),
+                            course.getTitle(),
+                            course.getDescription(),
+                            course.getThumbnailUrl(),
+                            course.getPrice(),
+                            payment.getId(),
+                            payment.getAmount(),
+                            payment.getCurrency()
+                    );
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    return ResponseEntity.status(500).body("Payment success but enrollment failed");
+                }
             } else {
                 payment.setStatus(PaymentStatus.FAILED);
             }
-
             payment.setUpdatedAt(LocalDateTime.now());
             paymentRepository.save(payment);
-
             return ResponseEntity.ok("Payment processed: " + payment.getStatus());
-
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500).body("Internal server error");
