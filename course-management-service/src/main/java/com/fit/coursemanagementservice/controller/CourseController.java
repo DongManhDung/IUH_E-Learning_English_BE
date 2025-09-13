@@ -54,75 +54,6 @@ public class CourseController {
         return courseService.deleteCourse(courseId);
     }
 
-    // Thêm CourseContent vào Course
-    @PostMapping("/content/add-contents/{courseId}")
-    public CourseContent addContent(
-            @PathVariable("courseId") UUID courseId,
-            @RequestBody CourseContentRequest request
-    ) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        String jsonString = mapper.writeValueAsString(request.getContentDataJson());
-
-        CourseContent content = CourseContent.builder()
-                .contentType(request.getContentType())
-                .contentDataJson(jsonString)
-                .isPreview(request.isPreview())
-                .orderIndex(request.getOrderIndex())
-                .build();
-
-        return courseService.addCourseContent(courseId, content);
-    }
-
-    // Lấy danh sách Content
-    @GetMapping("/content/get-all-contents/{courseId}")
-    public List<CourseContent> getAllContents(@PathVariable("courseId") UUID courseId) {
-        return courseService.getAllContents(courseId);
-    }
-
-    // Lấy Content ID
-    @GetMapping("/content/get-content-by-id/{contentId}")
-    public CourseContent getContentById(@PathVariable("contentId") Long contentId) {
-        return courseService.getContentById(contentId);
-    }
-
-    // Cập nhật Content
-    @PutMapping("/content/update-content/{contentId}")
-    public CourseContent updateContent(
-            @PathVariable("contentId") Long contentId,
-            @RequestBody CourseContentRequest request
-    ) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        String jsonString = mapper.writeValueAsString(request.getContentDataJson());
-
-        CourseContent content = CourseContent.builder()
-                .contentType(request.getContentType())
-                .contentDataJson(jsonString)
-                .isPreview(request.isPreview())
-                .orderIndex(request.getOrderIndex())
-                .build();
-        return courseService.updateContent(contentId, request);
-    }
-
-    // Xóa Content
-    @DeleteMapping("/content/delete-content/{contentId}")
-    public void deleteContent(@PathVariable("contentId") Long contentId) {
-        courseService.deleteContent(contentId);
-    }
-
-    // Lấy danh sách các preview content của một khóa học
-    @GetMapping("/get-preview-contents/{courseId}")
-    public List<CourseContent> previewCourse(@PathVariable("courseId") UUID courseId) {
-        return courseService.getPreviewContents(courseId);
-    }
-
-    // Lấy tất cả ContentType enum
-    @GetMapping("/content/get-all-content-types")
-    public List<String> getAllContentTypes() {
-        return Arrays.stream(ContentType.values())
-                .map(Enum::name)
-                .toList();
-    }
-
     // Lấy tất cả CourseStatus enum
     @GetMapping("/course/get-all-course-statuses")
     public List<String> getAllCourseStatuses() {
@@ -177,20 +108,5 @@ public class CourseController {
     @GetMapping("/course/for-students/search-published-courses")
     public List<Course> searchPublishedCourses(@RequestParam("keyword") String keyword) {
         return courseService.searchPublishedCourses(keyword);
-    }
-
-    // Dành cho học viên - Học viên trải nghiệm nội dung học được publish
-    @GetMapping("/get-preview-contents/{courseId}/next")
-    public ResponseEntity<?> getNextPreviewContent(
-            @PathVariable("courseId") UUID courseId,
-            @RequestParam UUID userId
-    ) {
-        CourseContent content = courseService.getNextPreviewContent(userId, courseId);
-
-        if (content == null) {
-            return ResponseEntity.ok("Bạn đã học hết phần trải nghiệm. Vui lòng mua khóa học để tiếp tục.");
-        }
-
-        return ResponseEntity.ok(content);
     }
 }
