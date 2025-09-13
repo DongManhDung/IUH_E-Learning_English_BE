@@ -36,6 +36,10 @@ public class CourseFeedback {
     @Column(name = "tag")
     private List<String> tags; // ví dụ: "Nội dung tốt", "Đơn giản"
 
+    // Tạo thêm tên ẩn danh từ userId, không lưu trong DB
+    @Transient
+    private String anonymousName;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 }
