@@ -1,4 +1,4 @@
-package com.fit.enrollmentservice.enrollment_service;
+package com.fit.enrollmentservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
