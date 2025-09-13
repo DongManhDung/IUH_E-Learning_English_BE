@@ -1,6 +1,7 @@
 package com.fit.enrollmentservice.entity;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
+import com.fit.enrollmentservice.constant.PaymentMethod;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -50,6 +51,10 @@ public class Enrollment {
     @Column(name = "status", nullable = false)
     private EnrollmentStatus status; // ACTIVE, CANCELLED, COMPLETED
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method")
+    private PaymentMethod paymentMethod;
+
     @Column(name = "enrolled_at")
     private LocalDateTime enrolledAt;
 
@@ -70,4 +75,6 @@ public class Enrollment {
 
     @Column(name = "feedback", length = 1000)
     private String feedback;
+
+
 }

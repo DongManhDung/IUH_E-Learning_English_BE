@@ -51,4 +51,16 @@ public class PaymentController {
     public ResponseEntity<String> vnpayCallback(@RequestParam Map<String,String> params) {
         return paymentService.handleVNPayCallback(params);
     }
+
+    // Thanh toán callback từ Momo gateway (Tự động thông báo thành công/thất bại khi thanh toán xong)
+    @GetMapping("/momo/callback")
+    public ResponseEntity<String> momoReturn(@RequestParam Map<String, String> params) {
+        return paymentService.handleMoMoReturn(params);
+    }
+
+    // Tự động thêm khóa học vừa thanh toán thành công vào enrollment-service
+    @PostMapping("/momo/ipn")
+    public ResponseEntity<String> momoIPN(@RequestBody Map<String, Object> payload) {
+        return paymentService.handleMoMoIPN(payload);
+    }
 }

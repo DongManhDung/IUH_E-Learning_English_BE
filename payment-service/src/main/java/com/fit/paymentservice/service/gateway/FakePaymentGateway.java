@@ -12,7 +12,7 @@ public class FakePaymentGateway implements PaymentGateway {
     @Override
     public PaymentStatus pay(PaymentRequest request) {
         return switch (request.getPaymentMethod()) {
-            case FAKE_CREDIT_CARD, FAKE_MOMO -> PaymentStatus.SUCCESS;
+            case FAKE_CREDIT_CARD -> PaymentStatus.SUCCESS;
             case FAKE_BANK_TRANSFER -> PaymentStatus.FAILED;
             default -> PaymentStatus.FAILED;
         };

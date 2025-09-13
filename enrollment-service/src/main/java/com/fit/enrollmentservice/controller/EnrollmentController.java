@@ -1,6 +1,7 @@
 package com.fit.enrollmentservice.controller;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
+import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
@@ -21,16 +22,18 @@ public class EnrollmentController {
 
     @PostMapping("/enroll")
     public ResponseEntity<EnrollResponse> createEnrollment(@RequestParam UUID userId,
-                                                                  @RequestParam UUID courseId,
-                                                                  @RequestParam String courseName,
-                                                                  @RequestParam String description,
-                                                                  @RequestParam String courseThumbnail,
-                                                                  @RequestParam BigDecimal coursePrice,
-                                                                  @RequestParam UUID paymentId,
-                                                                  @RequestParam BigDecimal amountPaid,
-                                                                  @RequestParam String currency) {
+                                                           @RequestParam UUID courseId,
+                                                           @RequestParam String courseName,
+                                                           @RequestParam String description,
+                                                           @RequestParam String courseThumbnail,
+                                                           @RequestParam BigDecimal coursePrice,
+                                                           @RequestParam UUID paymentId,
+                                                           @RequestParam BigDecimal amountPaid,
+                                                           @RequestParam String currency,
+                                                           @RequestParam PaymentMethod paymentMethod
+                                                           ) {
         Enrollment enrollment = enrollmentService.createEnrollment(userId, courseId, courseName, description ,courseThumbnail,
-                coursePrice, paymentId, amountPaid, currency);
+                coursePrice, paymentId, amountPaid, currency, paymentMethod);
 
         EnrollResponse response = EnrollResponse.builder()
                 .enrollmentId(enrollment.getId())

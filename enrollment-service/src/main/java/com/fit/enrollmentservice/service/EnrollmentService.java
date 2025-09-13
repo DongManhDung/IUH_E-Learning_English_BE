@@ -1,6 +1,7 @@
 package com.fit.enrollmentservice.service;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
+import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
@@ -20,7 +21,7 @@ public class EnrollmentService {
 
     // Tạo mới một enrollment cho user và course
     public Enrollment createEnrollment(UUID userId, UUID courseId, String courseName, String description, String courseThumbnail,
-                                       BigDecimal coursePrice, UUID paymentId, BigDecimal amountPaid, String currency) {
+                                       BigDecimal coursePrice, UUID paymentId, BigDecimal amountPaid, String currency, PaymentMethod paymentMethod) {
         Enrollment enrollment = Enrollment.builder()
                 .userId(userId)
                 .courseId(courseId)
@@ -31,6 +32,7 @@ public class EnrollmentService {
                 .paymentId(paymentId)
                 .amountPaid(amountPaid)
                 .currency(currency)
+                .paymentMethod(paymentMethod)
                 .status(EnrollmentStatus.ACTIVE)
                 .enrolledAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
