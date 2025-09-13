@@ -35,6 +35,24 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-config
     implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
+
+    // Spring WebFlux WebClient cho AssemblyAI API
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-webflux
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
+    // Jackson Databind for JSON processing
+    // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.20.0")
+
+    // Apache Commons Text (optional, so sánh fuzzy từ)
+    // https://mvnrepository.com/artifact/org.apache.commons/commons-text
+    implementation("org.apache.commons:commons-text:1.14.0")
+
+    // Spring Dotenv for .env file support
+    // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
+    implementation("me.paulschwarz:spring-dotenv:4.0.0")
+
+
 }
 
 tasks.withType<Test> {
