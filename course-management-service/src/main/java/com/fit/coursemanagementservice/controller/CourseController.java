@@ -109,7 +109,7 @@ public class CourseController {
         courseService.deleteContent(contentId);
     }
 
-    // Xem trước dữ liệu trong 1 Course theo ID
+    // Lấy danh sách các preview content của một khóa học
     @GetMapping("/get-preview-contents/{courseId}")
     public List<CourseContent> previewCourse(@PathVariable("courseId") UUID courseId) {
         return courseService.getPreviewContents(courseId);
@@ -177,5 +177,20 @@ public class CourseController {
     @GetMapping("/course/for-students/search-published-courses")
     public List<Course> searchPublishedCourses(@RequestParam("keyword") String keyword) {
         return courseService.searchPublishedCourses(keyword);
+    }
+
+    // Dành cho học viên - Học viên trải nghiệm nội dung học được publish
+    @GetMapping("/get-preview-contents/{courseId}/next")
+    public ResponseEntity<?> getNextPreviewContent(
+            @PathVariable("courseId") UUID courseId,
+            @RequestParam UUID userId
+    ) {
+        CourseContent content = courseService.getNextPreviewContent(userId, courseId);
+
+        if (content == null) {
+            return ResponseEntity.ok("Bạn đã học hết phần trải nghiệm. Vui lòng mua khóa học để tiếp tục.");
+        }
+
+        return ResponseEntity.ok(content);
     }
 }

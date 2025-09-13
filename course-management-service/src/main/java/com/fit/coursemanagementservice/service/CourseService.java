@@ -12,8 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +21,9 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseContentRepository contentRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    // Key: userId + courseId, Value: list of contentId đã trả
+    private final Map<String, List<Long>> previewSessionMap = new ConcurrentHashMap<>();
 
     // Tạo mới một khóa học
     public Course createCourse(Course course) {
@@ -113,7 +116,7 @@ public class CourseService {
         contentRepository.delete(content);
     }
 
-    // Xem trước dữ liệu trong 1 Course theo ID
+    // Lấy danh sách các preview content của một khóa học
     public List<CourseContent> getPreviewContents(UUID courseId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
@@ -156,5 +159,35 @@ public class CourseService {
     // Dành cho học viên - Tìm kiếm khóa học đã xuất bản theo keyword mô tả
     public List<Course> searchPublishedCourses(String keyword) {
         return courseRepository.searchPublishedCoursesByKeyword(CourseStatus.PUBLISHED, keyword);
+    }
+
+    // Dành cho học viên - Học viên lấy preview lesson tiếp theo theo index
+    public CourseContent getNextPreviewContent(UUID userId, UUID courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        if (course.getStatus() != CourseStatus.PUBLISHED) {
+            throw new IllegalStateException("Course is not published yet");
+        }
+
+        String key = userId.toString() + "_" + courseId.toString();
+        List<Long> seen = previewSessionMap.getOrDefault(key, new ArrayList<>());
+
+        List<CourseContent> remaining = contentRepository.findByCourseAndIsPreviewTrueOrderByOrderIndexAsc(course)
+                .stream()
+                .filter(c -> !seen.contains(c.getId()))
+                .toList();
+
+        if (remaining.isEmpty()) {
+            previewSessionMap.remove(key); // reset session
+            return null;
+        }
+
+        CourseContent nextContent = remaining.get(new Random().nextInt(remaining.size()));
+
+        seen.add(nextContent.getId());
+        previewSessionMap.put(key, seen);
+
+        return nextContent;
     }
 }
