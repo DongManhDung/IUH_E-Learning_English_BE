@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 
 @Configuration
 public class AwsConfig {
-    private final Dotenv dotenv=Dotenv.load();
+    private final Dotenv dotenv=Dotenv.configure().directory("C:\\HOCTAP\\KLTN\\BE-KLTN\\iuh_e-learning_english_be\\progress-tracking-service").load();
     private final String accessKey=dotenv.get("aws.accessKey");
     private final String secretKey=dotenv.get("aws.secretKey");
     private final String region=dotenv.get("aws.region");

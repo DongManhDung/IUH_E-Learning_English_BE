@@ -34,6 +34,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-config
     implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
+    
+    // RabbitMQ dependency for messaging
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
 
     implementation("org.apache.poi:poi-ooxml:5.2.5")
 }

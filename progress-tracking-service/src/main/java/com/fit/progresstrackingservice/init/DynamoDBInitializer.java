@@ -1,6 +1,6 @@
 package com.fit.progresstrackingservice.init;
 
-import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
+
 import com.fit.progresstrackingservice.entity.*;
 
 import org.springframework.boot.CommandLineRunner;
@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.CreateTableEnhancedRequest;
+import software.amazon.awssdk.services.dynamodb.model.ResourceInUseException;
 
 @Component
 public class DynamoDBInitializer implements CommandLineRunner {
@@ -25,8 +26,11 @@ public class DynamoDBInitializer implements CommandLineRunner {
        createTableIfNotExists(WritingSession.class,"WritingSession");
        createTableIfNotExists(PracticingSession.class,"PracticingSession");
        createTableIfNotExists(ExerciseResult.class,"ExerciseResult");
+       createTableIfNotExists(ExerciseResult.class,"Feedback");
        createTableIfNotExists(DailyGoal.class,"DailyGoal");
+       createTableIfNotExists(ReadingSession.class,"ReadingSession");
        createTableIfNotExists(AIConversation.class,"AIConversation");
+       createTableIfNotExists(Answer.class,"Answer");
 
     }
     private <T> void createTableIfNotExists(Class<T> clazz, String tableName) {

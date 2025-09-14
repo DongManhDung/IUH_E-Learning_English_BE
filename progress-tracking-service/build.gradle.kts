@@ -25,34 +25,28 @@ repositories {
 }
 
 dependencies {
-	// Spring Boot
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("org.springframework.boot:spring-boot-starter-websocket")
 	implementation("org.springframework.boot:spring-boot-starter-data-redis")
 	compileOnly("org.projectlombok:lombok")
-	developmentOnly("org.springframework.boot:spring-boot-devtools")
+	// developmentOnly("org.springframework.boot:spring-boot-devtools") // ⚠️ COMMENTED OUT - Gây ClassCastException với DynamoDB
 	annotationProcessor("org.projectlombok:lombok")
 
 	// Spring Cloud Config
 	implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
+	
+	// RabbitMQ for message queue
+	implementation("org.springframework.boot:spring-boot-starter-amqp")
 
-	// AWS SDK dependencies (đồng bộ version 2.29.43)
+	// AWS SDK (v2)
 	implementation("software.amazon.awssdk:s3:2.29.43")
 	implementation("software.amazon.awssdk:dynamodb:2.29.43")
 	implementation("software.amazon.awssdk:dynamodb-enhanced:2.29.43")
 	implementation("software.amazon.awssdk:cognitoidentityprovider:2.29.43")
-	implementation("software.amazon.awssdk:core:2.29.43")
 	implementation("software.amazon.awssdk:sns:2.29.43")
-	implementation("software.amazon.awssdk:url-connection-client:2.29.43")
-	implementation("software.amazon.awssdk:http-client-spi:2.29.43")
 
-	// Spring Data DynamoDB
-	implementation("com.github.derjust:spring-data-dynamodb:5.1.0")
-
-	// dotenv
-	implementation("me.paulschwarz:spring-dotenv:4.0.0") // Spring integration
-	implementation("io.github.cdimascio:java-dotenv:5.2.2") // Java standalone dotenv
+	// Spring Data DynamoDB (fork mới nhất, thay cho derjust)
+	implementation("io.github.cdimascio:java-dotenv:5.2.2")
 
 	// Jackson
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
@@ -60,6 +54,9 @@ dependencies {
 	// Test
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+
+
 
 }
 

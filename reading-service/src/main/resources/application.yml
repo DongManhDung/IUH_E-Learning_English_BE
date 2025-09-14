@@ -2,4 +2,41 @@ spring:
   application:
     name: reading-service
   config:
-    import: "configserver:http://localhost:8888"
+    import: "optional:configserver:http://localhost:8888"
+#  cloud:
+#    config:
+#      enabled: false
+#      import-check:
+#        enabled: false
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+    virtual-host: /
+    connection-timeout: 5000
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000
+        max-attempts: 3
+
+#server:
+#  port: 8081
+
+# RabbitMQ Configuration - Khớp với progress-tracking-service
+app:
+  rabbitmq:
+    exchange: learning.exchange
+    queue:
+      reading: reading.queue
+    routing-key:
+      reading: learning.reading
+
+logging:
+  level:
+    com.fit.readingservice: DEBUG
+    org.springframework.amqp: DEBUG
+    root: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

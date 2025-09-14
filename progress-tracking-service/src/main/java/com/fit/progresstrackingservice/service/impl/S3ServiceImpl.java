@@ -1,7 +1,5 @@
 package com.fit.progresstrackingservice.service.impl;
 
-import com.amazonaws.services.s3.model.CannedAccessControlList;
-
 import com.fit.progresstrackingservice.service.S3Service;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.http.HttpStatus;
@@ -13,14 +11,13 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Service
 public class S3ServiceImpl implements S3Service {
-    private final Dotenv dotenv = Dotenv.load();
+    private final Dotenv dotenv=Dotenv.configure().directory("C:\\HOCTAP\\KLTN\\BE-KLTN\\iuh_e-learning_english_be\\progress-tracking-service").load();
     private final S3Client s3Client;
     private final String bucketName = dotenv.get("aws.s3.bucketName");
     private final String region = dotenv.get("aws.region");
@@ -87,7 +84,7 @@ public class S3ServiceImpl implements S3Service {
                     .bucket(bucketName)
                     .key(s3Key)
                     .contentType(file.getContentType())
-                    .acl(String.valueOf(CannedAccessControlList.PublicRead)) // Cấp quyền công khai nếu muốn
+                    .acl(ObjectCannedACL.PUBLIC_READ) // Cấp quyền công khai nếu muốn
                     .build();
 
             // Upload file lên S3
@@ -128,7 +125,7 @@ public class S3ServiceImpl implements S3Service {
                     .bucket(bucketName)
                     .key(s3Key)
                     .contentType(file.getContentType())
-                    .acl(String.valueOf(CannedAccessControlList.PublicRead)) // Cấp quyền công khai nếu muốn
+                    .acl(ObjectCannedACL.PUBLIC_READ) // Cấp quyền công khai nếu muốn
                     .build();
 
             // Upload file lên S3
