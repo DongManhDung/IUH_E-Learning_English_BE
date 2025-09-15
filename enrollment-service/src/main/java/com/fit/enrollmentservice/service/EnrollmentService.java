@@ -2,9 +2,13 @@ package com.fit.enrollmentservice.service;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
 import com.fit.enrollmentservice.constant.PaymentMethod;
+import com.fit.enrollmentservice.dto.courseManagement.CourseContentDTO;
+import com.fit.enrollmentservice.dto.courseManagement.CourseDTO;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
+import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
+import com.fit.enrollmentservice.feign.CourseManagementClient;
 import com.fit.enrollmentservice.repository.EnrollmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,11 +17,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
+    private final CourseManagementClient courseManagementClient;
 
     // Tạo mới một enrollment cho user và course
     public Enrollment createEnrollment(UUID userId, UUID courseId, String courseName, String description, String courseThumbnail,
@@ -87,4 +93,28 @@ public class EnrollmentService {
     public List<Enrollment> getAllEnrollments() {
         return enrollmentRepository.findAll();
     }
+
+    // Lấy nội dung của khóa học mà người dùng đã mua
+    public List<EnrollmentWithCourseResponse> getMyCourses(UUID userId) {
+        List<Enrollment> enrollments = enrollmentRepository.findByUserId(userId);
+
+        return enrollments.stream().map(enrollment -> {
+            CourseDTO course = courseManagementClient.getCourseById(enrollment.getCourseId());
+            List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+            return EnrollmentWithCourseResponse.builder()
+                    .enrollmentId(enrollment.getId())
+                    .courseId(course.getId())
+                    .title(course.getTitle())
+                    .description(course.getDescription())
+                    .thumbnailUrl(course.getThumbnailUrl())
+                    .duration(course.getDuration())
+                    .level(course.getLevel().name())
+                    .currency(course.getCurrency())
+                    .enrolledAt(enrollment.getEnrolledAt())
+                    .contents(contents)
+                    .build();
+        }).collect(Collectors.toList());
+    }
+
 }

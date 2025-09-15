@@ -4,6 +4,7 @@ import com.fit.enrollmentservice.constant.EnrollmentStatus;
 import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
+import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
 import com.fit.enrollmentservice.service.EnrollmentService;
 import lombok.RequiredArgsConstructor;
@@ -73,5 +74,11 @@ public class EnrollmentController {
     @GetMapping("/all")
     public ResponseEntity<List<Enrollment>> getAllEnrollments() {
         return ResponseEntity.ok(enrollmentService.getAllEnrollments());
+    }
+
+    // Lấy nội dung của khóa học mà người dùng đã mua
+    @GetMapping("/my-courses/{userId}")
+    public List<EnrollmentWithCourseResponse> getMyCourses(@PathVariable("userId") UUID userId) {
+        return enrollmentService.getMyCourses(userId);
     }
 }
