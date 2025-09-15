@@ -1,5 +1,6 @@
 package com.fit.enrollmentservice.dto.courseManagement;
 
+import com.fit.enrollmentservice.constant.ExerciseType;
 import com.fit.enrollmentservice.constant.courseManagement.CourseContentType;
 import lombok.*;
 
@@ -14,4 +15,5 @@ public class CourseContentDTO {
     private String contentDataJson;
     private boolean isPreview;
     private Integer orderIndex;
+    private ExerciseType exerciseType;
 }

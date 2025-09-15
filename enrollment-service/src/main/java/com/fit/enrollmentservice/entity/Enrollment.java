@@ -76,5 +76,6 @@ public class Enrollment {
     @Column(name = "feedback", length = 1000)
     private String feedback;
 
-
+    @Column(columnDefinition = "TEXT")
+    private String completedContentIdsJson;
 }

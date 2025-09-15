@@ -2,6 +2,7 @@ package com.fit.enrollmentservice.controller;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
 import com.fit.enrollmentservice.constant.PaymentMethod;
+import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
@@ -10,6 +11,7 @@ import com.fit.enrollmentservice.service.EnrollmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -80,5 +82,41 @@ public class EnrollmentController {
     @GetMapping("/my-courses/{userId}")
     public List<EnrollmentWithCourseResponse> getMyCourses(@PathVariable("userId") UUID userId) {
         return enrollmentService.getMyCourses(userId);
+    }
+
+    // Phần bài tập tương ứng
+    // Bài tập Speaking nếu ExerciseType = RECORD_AND_COMPARE
+    @PostMapping("check-speaking-exercise")
+    public ResponseEntity<SpeakingExerciseResultDTO> checkSpeakingExercise(
+            @RequestParam("enrollmentId") UUID enrollmentId,
+            @RequestParam("contentId") Long contentId,
+            @RequestParam("audioFile") MultipartFile audioFile
+    ) {
+        if (audioFile.isEmpty()) {
+            throw new RuntimeException("File audio không được trống");
+        }
+
+        // Log để theo dõi loại file từ các thiết bị
+        String contentType = audioFile.getContentType();
+        String filename = audioFile.getOriginalFilename();
+        System.out.println("Upload from client => contentType: " + contentType + ", filename: " + filename);
+
+        // Chấp nhận audio/* hoặc video/* (webm, mp4)
+        if (contentType != null && !(contentType.startsWith("audio/") || contentType.startsWith("video/"))) {
+            throw new RuntimeException("Chỉ hỗ trợ file âm thanh/video có audio track");
+        }
+
+        // Validate extension fallback
+        if (filename != null && !(filename.endsWith(".mp3") || filename.endsWith(".wav")
+                || filename.endsWith(".m4a") || filename.endsWith(".aac")
+                || filename.endsWith(".ogg") || filename.endsWith(".webm")
+                || filename.endsWith(".mp4") || filename.endsWith(".3gp")
+                || filename.endsWith(".caf"))) {
+            throw new RuntimeException("Định dạng file không hợp lệ. Hỗ trợ: mp3, wav, m4a, aac, ogg, webm, mp4, 3gp, caf");
+        }
+
+
+        SpeakingExerciseResultDTO result = enrollmentService.checkSpeakingExercise(enrollmentId, contentId, audioFile);
+        return ResponseEntity.ok(result);
     }
 }

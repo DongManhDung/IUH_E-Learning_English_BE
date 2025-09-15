@@ -32,3 +32,6 @@ logging:
 
 enrollment-service:
   course-management-service-url: http://localhost:8008/course-management-service/api/courses
+
+assemblyai:
+  api-key: ${ASSEMBLYAI_API_KEY}

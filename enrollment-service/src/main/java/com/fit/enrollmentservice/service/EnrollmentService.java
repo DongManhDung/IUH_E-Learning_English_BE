@@ -1,22 +1,33 @@
 package com.fit.enrollmentservice.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
+import com.fit.enrollmentservice.constant.ExerciseType;
 import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.courseManagement.CourseContentDTO;
 import com.fit.enrollmentservice.dto.courseManagement.CourseDTO;
+import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
 import com.fit.enrollmentservice.feign.CourseManagementClient;
 import com.fit.enrollmentservice.repository.EnrollmentRepository;
+import com.fit.enrollmentservice.service.exercises.AssemblyAIClient;
+import com.ibm.icu.text.RuleBasedNumberFormat;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.text.similarity.JaroWinklerSimilarity;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,6 +35,8 @@ import java.util.stream.Collectors;
 public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseManagementClient courseManagementClient;
+    private final AssemblyAIClient assemblyAIClient;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Tạo mới một enrollment cho user và course
     public Enrollment createEnrollment(UUID userId, UUID courseId, String courseName, String description, String courseThumbnail,
@@ -102,6 +115,18 @@ public class EnrollmentService {
             CourseDTO course = courseManagementClient.getCourseById(enrollment.getCourseId());
             List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
 
+            // Map sang DTO mới có exerciseType
+            List<CourseContentDTO> mappedContents = contents.stream()
+                    .map(c -> new CourseContentDTO(
+                            c.getId(),
+                            c.getContentType(),
+                            c.getContentDataJson(),
+                            c.isPreview(),
+                            c.getOrderIndex(),
+                            ExerciseType.fromContentType(c.getContentType().name())
+                    ))
+                    .toList();
+
             return EnrollmentWithCourseResponse.builder()
                     .enrollmentId(enrollment.getId())
                     .courseId(course.getId())
@@ -112,9 +137,116 @@ public class EnrollmentService {
                     .level(course.getLevel().name())
                     .currency(course.getCurrency())
                     .enrolledAt(enrollment.getEnrolledAt())
-                    .contents(contents)
+                    .contents(mappedContents)
                     .build();
         }).collect(Collectors.toList());
+    }
+
+
+    // Phần bài tập tương ứng
+    // Bài tập Speaking nếu ExerciseType = RECORD_AND_COMPARE
+    public SpeakingExerciseResultDTO checkSpeakingExercise(UUID enrollmentId, Long contentId, MultipartFile audioFile) {
+        // Lấy enrollment
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+
+        // Lấy tất cả nội dung khóa học
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+        // Tìm bài học tương ứng
+        CourseContentDTO content = contents.stream()
+                .filter(c -> c.getId().equals(contentId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Course content not found"));
+
+        // Kiểm tra loại bài tập
+        String exerciseType = "RECORD_AND_COMPARE";
+        if (!"RECORD_AND_COMPARE".equals(exerciseType)) {
+            throw new RuntimeException("Unsupported exercise type: " + exerciseType);
+        }
+
+        try {
+            // Transcribe audio
+            String transcript = assemblyAIClient.transcribe(audioFile);
+
+            // Lấy đáp án từ contentDataJson
+            JsonNode root = objectMapper.readTree(content.getContentDataJson());
+            JsonNode exercises = root.get("exercises");
+            if (exercises == null || exercises.size() == 0) {
+                throw new RuntimeException("No exercise found in contentDataJson");
+            }
+            String expectedAnswer = exercises.get(0).get("answer").asText();
+
+            // So sánh transcript với đáp án
+            LevenshteinDistance levenshtein = new LevenshteinDistance();
+            String normalizedTranscript = normalizeText(transcript);
+            String normalizedExpected = normalizeText(expectedAnswer);
+
+            int distance = levenshtein.apply(normalizedTranscript, normalizedExpected);
+            int maxLen = Math.max(normalizedTranscript.length(), normalizedExpected.length());
+            double score = (1.0 - ((double) distance / maxLen)) * 100;
+            score = Math.max(0, Math.min(100, score));
+
+            // Quản lý content đã hoàn thành chỉ khi score >= 70
+            if (score >= 70.0) {
+                Set<Long> completedContentIds = new HashSet<>();
+                if (enrollment.getCompletedContentIdsJson() != null && !enrollment.getCompletedContentIdsJson().isEmpty()) {
+                    completedContentIds = new ObjectMapper()
+                            .readValue(enrollment.getCompletedContentIdsJson(), new TypeReference<Set<Long>>() {});
+                }
+
+                boolean firstTimeCompleting = completedContentIds.add(contentId);
+
+                // Cập nhật progressPercentage nếu là lần đầu làm content này
+                if (firstTimeCompleting) {
+                    int totalContents = contents.size();
+                    int completedCount = completedContentIds.size();
+                    int progressPercentage = (int) Math.round((completedCount * 100.0) / totalContents);
+                    enrollment.setProgressPercentage(progressPercentage);
+
+                    // Lưu lại content đã hoàn thành
+                    enrollment.setCompletedContentIdsJson(new ObjectMapper().writeValueAsString(completedContentIds));
+                    enrollmentRepository.save(enrollment);
+                }
+            }
+
+
+            // Trả về DTO
+            return SpeakingExerciseResultDTO.builder()
+                    .transcript(transcript)
+                    .score(score)
+                    .contentId(contentId)
+                    .expectedAnswer(expectedAnswer)
+                    .exerciseType(exerciseType)
+                    .progressPercentage(enrollment.getProgressPercentage())
+                    .build();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error checking speaking exercise", e);
+        }
+    }
+
+    // Hàm chuẩn hóa text để so sánh (loại bỏ dấu câu, chuẩn hóa khoảng trắng, chữ thường, chuyển số thành chữ)
+    private String normalizeText(String text) {
+        RuleBasedNumberFormat formatter = new RuleBasedNumberFormat(Locale.ENGLISH, RuleBasedNumberFormat.SPELLOUT);
+
+        // regex tìm tất cả số trong text
+        Pattern pattern = Pattern.compile("\\d+");
+        Matcher matcher = pattern.matcher(text);
+        StringBuffer sb = new StringBuffer();
+
+        while (matcher.find()) {
+            long number = Long.parseLong(matcher.group());
+            String word = formatter.format(number);
+            matcher.appendReplacement(sb, word);
+        }
+        matcher.appendTail(sb);
+
+        // chuẩn hóa chữ thường, bỏ dấu câu, khoảng trắng
+        return sb.toString().toLowerCase()
+                .replaceAll("[^a-z\\s]", "")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
 }
