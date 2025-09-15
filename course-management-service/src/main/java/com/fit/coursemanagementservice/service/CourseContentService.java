@@ -12,6 +12,7 @@ import com.fit.coursemanagementservice.repository.CourseRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -93,8 +94,10 @@ public class CourseContentService {
         header.createCell(2).setCellValue("IsPreview");
         header.createCell(3).setCellValue("Title");
         header.createCell(4).setCellValue("Question");
-        header.createCell(5).setCellValue("Answer");
-        header.createCell(6).setCellValue("AudioUrl");
+        header.createCell(5).setCellValue("Options");
+        header.createCell(6).setCellValue("Answer");
+        header.createCell(7).setCellValue("AudioUrl");
+        header.createCell(8).setCellValue("ImageUrl");
 
         // Dòng hướng dẫn (Row 1)
         Row guide = sheet.createRow(1);
@@ -103,15 +106,23 @@ public class CourseContentService {
         guide.createCell(2).setCellValue("Có cho xem trước không? Chỉ nhập true/false");
         guide.createCell(3).setCellValue("Tiêu đề bài học (ví dụ: Lesson 1: Greetings)");
         guide.createCell(4).setCellValue("Câu hỏi (ví dụ: What is your name?)");
-        guide.createCell(5).setCellValue("Đáp án (ví dụ: My name is Ton.)");
-        guide.createCell(6).setCellValue("Link audio (nếu có)");
+        guide.createCell(5).setCellValue("Các lựa chọn (ví dụ: insist; that; attend; tomorrow) - Chỉ dành cho contentType = READING");
+        guide.createCell(6).setCellValue("Đáp án (ví dụ: My name is Ton.)");
+        guide.createCell(7).setCellValue("Link audio (nếu có)");
+        guide.createCell(8).setCellValue("Link hình ảnh (nếu có)");
 
         // Style cho dòng hướng dẫn
         CellStyle guideStyle = workbook.createCellStyle();
         guideStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
         guideStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
-        for (int i = 0; i <= 7; i++) {
+        // Tô màu cảnh báo cho cột Options
+        CellStyle warningStyle = workbook.createCellStyle();
+        warningStyle.setFillForegroundColor(IndexedColors.ROSE.getIndex());
+        warningStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        guide.getCell(5).setCellStyle(warningStyle);
+
+        for (int i = 0; i <= 9; i++) {
             Cell cell = guide.getCell(i);
             if (cell == null) {
                 cell = guide.createCell(i);
@@ -123,8 +134,31 @@ public class CourseContentService {
         sheet.createFreezePane(0, 2);
 
         // Tự động điều chỉnh kích thước cột
-        for (int i = 0; i <= 7; i++) {
+        for (int i = 0; i <= 9; i++) {
             sheet.autoSizeColumn(i);
+        }
+
+        // Thêm Data Validation cho ContentType
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+        CellRangeAddressList contentTypeRange = new CellRangeAddressList(2, 1000, 1, 1); // Cột B
+        DataValidationConstraint contentTypeConstraint = validationHelper.createExplicitListConstraint(
+                new String[]{"SPEAKING", "LISTENING", "READING", "WRITING", "PRATICING"}
+        );
+        DataValidation contentTypeValidation = validationHelper.createValidation(contentTypeConstraint, contentTypeRange);
+        contentTypeValidation.setSuppressDropDownArrow(true);
+        contentTypeValidation.setShowErrorBox(true);
+        sheet.addValidationData(contentTypeValidation);
+
+        // Ràng buộc cho cột Options: chỉ cho nhập nếu ContentType = READING
+        // Công thức: =OR(B3="READING", F3="")
+        for (int row = 2; row <= 1000; row++) {
+            String formula = String.format("OR($B%d=\"READING\", ISBLANK($F%d))", row + 1, row + 1);
+            CellRangeAddressList optionsRange = new CellRangeAddressList(row, row, 5, 5);
+            DataValidationConstraint optionsConstraint = validationHelper.createCustomConstraint(formula);
+            DataValidation optionsValidation = validationHelper.createValidation(optionsConstraint, optionsRange);
+            optionsValidation.setShowErrorBox(true);
+            optionsValidation.createErrorBox("Lỗi nhập liệu", "Chỉ được nhập Options nếu ContentType là READING.");
+            sheet.addValidationData(optionsValidation);
         }
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -160,13 +194,24 @@ public class CourseContentService {
             boolean isPreview = getBooleanCell(row, 2);
             String title = getStringCell(row, 3);
             String question = getStringCell(row, 4);
-            String answer = getStringCell(row, 5);
-            String audioUrl = getStringCell(row, 6);
+            String options = getStringCell(row, 5);
+            String answer = getStringCell(row, 6);
+            String audioUrl = getStringCell(row, 7);
+            String imageUrl = getStringCell(row, 8);
 
             // Map vào contentDataJson
             String contentDataJson = String.format(
-                    "{\"lessonId\":null,\"title\":\"%s\",\"exercises\":[{\"question\":\"%s\",\"answer\":\"%s\"}],\"audioUrl\":\"%s\"}",
-                    title, question, answer, audioUrl
+                    """
+                    {
+                        "title": "%s",
+                        "question": "%s",
+                        "options": "%s",
+                        "answer": "%s",
+                        "audioUrl": "%s",
+                        "imageUrl": "%s"
+                    }
+                    """,
+                    title, question, options, answer, audioUrl, imageUrl
             );
 
             CourseContent content = CourseContent.builder()
