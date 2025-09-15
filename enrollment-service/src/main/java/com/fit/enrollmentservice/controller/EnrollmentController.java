@@ -79,9 +79,9 @@ public class EnrollmentController {
     }
 
     // Lấy nội dung của khóa học mà người dùng đã mua
-    @GetMapping("/my-courses/{userId}")
-    public List<EnrollmentWithCourseResponse> getMyCourses(@PathVariable("userId") UUID userId) {
-        return enrollmentService.getMyCourses(userId);
+    @GetMapping("/my-courses/{userId}/{courseId}")
+    public EnrollmentWithCourseResponse getMyCourse(@PathVariable("userId") UUID userId, @PathVariable("courseId") UUID courseId) {
+        return enrollmentService.getMyCourses(userId, courseId);
     }
 
     // Phần bài tập tương ứng

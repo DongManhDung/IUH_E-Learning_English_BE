@@ -108,38 +108,36 @@ public class EnrollmentService {
     }
 
     // Lấy nội dung của khóa học mà người dùng đã mua
-    public List<EnrollmentWithCourseResponse> getMyCourses(UUID userId) {
-        List<Enrollment> enrollments = enrollmentRepository.findByUserId(userId);
+    public EnrollmentWithCourseResponse getMyCourses(UUID userId, UUID courseId) {
+        Enrollment enrollment = enrollmentRepository.findByUserIdAndCourseId(userId, courseId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
 
-        return enrollments.stream().map(enrollment -> {
-            CourseDTO course = courseManagementClient.getCourseById(enrollment.getCourseId());
-            List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+        CourseDTO course = courseManagementClient.getCourseById(courseId);
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(courseId);
 
-            // Map sang DTO mới có exerciseType
-            List<CourseContentDTO> mappedContents = contents.stream()
-                    .map(c -> new CourseContentDTO(
-                            c.getId(),
-                            c.getContentType(),
-                            c.getContentDataJson(),
-                            c.isPreview(),
-                            c.getOrderIndex(),
-                            ExerciseType.fromContentType(c.getContentType().name())
-                    ))
-                    .toList();
+        List<CourseContentDTO> mappedContents = contents.stream()
+                .map(c -> new CourseContentDTO(
+                        c.getId(),
+                        c.getContentType(),
+                        c.getContentDataJson(),
+                        c.isPreview(),
+                        c.getOrderIndex(),
+                        ExerciseType.fromContentType(c.getContentType().name())
+                ))
+                .toList();
 
-            return EnrollmentWithCourseResponse.builder()
-                    .enrollmentId(enrollment.getId())
-                    .courseId(course.getId())
-                    .title(course.getTitle())
-                    .description(course.getDescription())
-                    .thumbnailUrl(course.getThumbnailUrl())
-                    .duration(course.getDuration())
-                    .level(course.getLevel().name())
-                    .currency(course.getCurrency())
-                    .enrolledAt(enrollment.getEnrolledAt())
-                    .contents(mappedContents)
-                    .build();
-        }).collect(Collectors.toList());
+        return EnrollmentWithCourseResponse.builder()
+                .enrollmentId(enrollment.getId())
+                .courseId(course.getId())
+                .title(course.getTitle())
+                .description(course.getDescription())
+                .thumbnailUrl(course.getThumbnailUrl())
+                .duration(course.getDuration())
+                .level(course.getLevel().name())
+                .currency(course.getCurrency())
+                .enrolledAt(enrollment.getEnrolledAt())
+                .contents(mappedContents)
+                .build();
     }
 
 
@@ -171,11 +169,11 @@ public class EnrollmentService {
 
             // Lấy đáp án từ contentDataJson
             JsonNode root = objectMapper.readTree(content.getContentDataJson());
-            JsonNode exercises = root.get("exercises");
-            if (exercises == null || exercises.size() == 0) {
-                throw new RuntimeException("No exercise found in contentDataJson");
+            JsonNode answerNode = root.get("answer");
+            if (answerNode == null || answerNode.asText().isEmpty()) {
+                throw new RuntimeException("No answer found in contentDataJson");
             }
-            String expectedAnswer = exercises.get(0).get("answer").asText();
+            String expectedAnswer = answerNode.asText();
 
             // So sánh transcript với đáp án
             LevenshteinDistance levenshtein = new LevenshteinDistance();
