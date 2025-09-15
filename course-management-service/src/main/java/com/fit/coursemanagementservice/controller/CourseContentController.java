@@ -6,10 +6,19 @@ import com.fit.coursemanagementservice.constant.ContentType;
 import com.fit.coursemanagementservice.dto.request.CourseContentRequest;
 import com.fit.coursemanagementservice.entity.CourseContent;
 import com.fit.coursemanagementservice.service.CourseContentService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -102,5 +111,19 @@ public class CourseContentController {
         }
 
         return ResponseEntity.ok(content);
+    }
+
+    // Tải excel mẫu
+    @GetMapping("/content/download-excel-template/{courseId}")
+    public void downloadTemplate(@PathVariable UUID courseId, HttpServletResponse response) throws IOException {
+        courseContentService.generateTemplate(courseId, response);
+    }
+
+    // Nhập file excel
+    @PostMapping("/content/upload-excel/{courseId}")
+    public List<com.fit.coursemanagementservice.entity.CourseContent> importContents(
+            @PathVariable UUID courseId,
+            @RequestParam("file") MultipartFile file) throws IOException {
+        return courseContentService.importContents(courseId, file);
     }
 }
