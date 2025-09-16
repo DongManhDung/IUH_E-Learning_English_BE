@@ -2,6 +2,7 @@ package com.fit.enrollmentservice.controller;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
 import com.fit.enrollmentservice.constant.PaymentMethod;
+import com.fit.enrollmentservice.dto.exercise.ListeningExerciseResultDTO;
 import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
@@ -88,6 +89,7 @@ public class EnrollmentController {
     // Bài tập Speaking nếu ExerciseType = RECORD_AND_COMPARE
     @PostMapping("check-speaking-exercise")
     public ResponseEntity<SpeakingExerciseResultDTO> checkSpeakingExercise(
+            @RequestParam("userId") UUID userId,
             @RequestParam("enrollmentId") UUID enrollmentId,
             @RequestParam("contentId") Long contentId,
             @RequestParam("audioFile") MultipartFile audioFile
@@ -116,7 +118,20 @@ public class EnrollmentController {
         }
 
 
-        SpeakingExerciseResultDTO result = enrollmentService.checkSpeakingExercise(enrollmentId, contentId, audioFile);
+        SpeakingExerciseResultDTO result = enrollmentService.checkSpeakingExercise(userId, enrollmentId, contentId, audioFile);
         return ResponseEntity.ok(result);
     }
+
+    // Bài tập Listening nếu ExerciseType = FILL_IN_BLANK_AUDIO
+    @PostMapping("check-listening-exercise")
+    public ResponseEntity<ListeningExerciseResultDTO> checkSpeakingExercise(
+            @RequestParam("userId") UUID userId,
+            @RequestParam("enrollmentId") UUID enrollmentId,
+            @RequestParam("contentId") Long contentId,
+            @RequestParam("userAnswer") String userAnswer
+    ){
+        ListeningExerciseResultDTO result = enrollmentService.checkListeningExercise(userId, enrollmentId, contentId, userAnswer);
+        return ResponseEntity.ok(result);
+    }
+
 }

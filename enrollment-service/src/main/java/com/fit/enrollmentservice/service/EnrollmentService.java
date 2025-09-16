@@ -8,6 +8,7 @@ import com.fit.enrollmentservice.constant.ExerciseType;
 import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.courseManagement.CourseContentDTO;
 import com.fit.enrollmentservice.dto.courseManagement.CourseDTO;
+import com.fit.enrollmentservice.dto.exercise.ListeningExerciseResultDTO;
 import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
@@ -143,10 +144,10 @@ public class EnrollmentService {
 
     // Phần bài tập tương ứng
     // Bài tập Speaking nếu ExerciseType = RECORD_AND_COMPARE
-    public SpeakingExerciseResultDTO checkSpeakingExercise(UUID enrollmentId, Long contentId, MultipartFile audioFile) {
+    public SpeakingExerciseResultDTO checkSpeakingExercise(UUID userId, UUID enrollmentId, Long contentId, MultipartFile audioFile) {
         // Lấy enrollment
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+        Enrollment enrollment = enrollmentRepository.findByIdAndUserId(enrollmentId, userId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found for user"));
 
         // Lấy tất cả nội dung khóa học
         List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
@@ -158,10 +159,10 @@ public class EnrollmentService {
                 .orElseThrow(() -> new RuntimeException("Course content not found"));
 
         // Kiểm tra loại bài tập
-        String exerciseType = "RECORD_AND_COMPARE";
-        if (!"RECORD_AND_COMPARE".equals(exerciseType)) {
-            throw new RuntimeException("Unsupported exercise type: " + exerciseType);
-        }
+//        String exerciseType = "RECORD_AND_COMPARE";
+//        if (!"RECORD_AND_COMPARE".equals(exerciseType)) {
+//            throw new RuntimeException("Unsupported exercise type: " + exerciseType);
+//        }
 
         try {
             // Transcribe audio
@@ -215,7 +216,7 @@ public class EnrollmentService {
                     .score(score)
                     .contentId(contentId)
                     .expectedAnswer(expectedAnswer)
-                    .exerciseType(exerciseType)
+//                    .exerciseType(exerciseType)
                     .progressPercentage(enrollment.getProgressPercentage())
                     .build();
 
@@ -246,5 +247,75 @@ public class EnrollmentService {
                 .replaceAll("\\s+", " ")
                 .trim();
     }
+
+    // Bài tập Listening nếu ExerciseType = FILL_IN_BLANK_AUDIO
+    public ListeningExerciseResultDTO checkListeningExercise(UUID userId, UUID enrollmentId, Long contentId, String userAnswer) {
+        // Lấy enrollment
+        Enrollment enrollment = enrollmentRepository.findByIdAndUserId(enrollmentId, userId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found for user"));
+
+        // Lấy tất cả nội dung khóa học
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+        // Tìm content tương ứng
+        CourseContentDTO content = contents.stream()
+                .filter(c -> c.getId().equals(contentId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Course content not found"));
+        System.out.println(content);
+
+
+        // Kiểm tra exerciseType
+//        String exerciseType = "FILL_IN_BLANK_AUDIO";
+//        if (!exerciseType.equals(content.getExerciseType())) {
+//            throw new RuntimeException("Unsupported exercise type: " + content.getExerciseType());
+//        }
+
+        try {
+            // Lấy đáp án đúng từ contentDataJson
+            JsonNode root = objectMapper.readTree(content.getContentDataJson());
+            String expectedAnswer = root.get("answer").asText().trim().toUpperCase(); // A/B/C/D
+            String userAns = userAnswer.trim().toUpperCase();
+
+            // So sánh
+            double score = expectedAnswer.equals(userAns) ? 100.0 : 0.0;
+
+            // Cập nhật completedContentIdsJson
+            Set<Long> completedContentIds;
+            if (enrollment.getCompletedContentIdsJson() == null || enrollment.getCompletedContentIdsJson().isEmpty()) {
+                completedContentIds = new HashSet<>();
+            } else {
+                completedContentIds = objectMapper.readValue(enrollment.getCompletedContentIdsJson(), new TypeReference<Set<Long>>() {});
+            }
+
+            if (!completedContentIds.contains(contentId)) {
+                completedContentIds.add(contentId);
+
+                // Cập nhật progressPercentage
+                int totalContents = contents.size();
+                int newProgress = (int) Math.round((completedContentIds.size() * 100.0) / totalContents);
+                enrollment.setProgressPercentage(newProgress);
+
+                // Lưu completedContentIdsJson
+                enrollment.setCompletedContentIdsJson(objectMapper.writeValueAsString(completedContentIds));
+                enrollmentRepository.save(enrollment);
+            }
+
+            // Trả về DTO
+            return ListeningExerciseResultDTO.builder()
+                    .contentId(contentId)
+//                    .exerciseType(exerciseType)
+                    .score(score)
+                    .progressPercentage(enrollment.getProgressPercentage())
+                    .audioUrl(root.get("audioUrl").asText())
+                    .expectedAnswer(expectedAnswer)
+                    .build();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error checking listening exercise", e);
+        }
+    }
+
+
 
 }
