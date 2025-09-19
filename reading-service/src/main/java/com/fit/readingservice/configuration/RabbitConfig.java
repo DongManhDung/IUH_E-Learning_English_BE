@@ -26,18 +26,18 @@ public class RabbitConfig {
     private String readingDlqName;
     
     /**
-     * 🏗️ Tạo TopicExchange DURABLE để gửi message progress
+     *  Tạo TopicExchange DURABLE để gửi message progress
      * Khớp với progress-tracking-service: learning.exchange
      */
     @Bean
     public TopicExchange learningExchange() {
         return ExchangeBuilder.topicExchange(learningExchange)
-                .durable(true)  // ✅ Exchange tồn tại sau restart
+                .durable(true)
                 .build();
     }
     
     /**
-     * 📦 Tạo DURABLE Queue cho reading messages
+     * Tạo DURABLE Queue cho reading messages
      * Queue sẽ tồn tại và giữ messages kể cả khi RabbitMQ restart
      */
     @Bean
@@ -50,7 +50,7 @@ public class RabbitConfig {
     }
     
     /**
-     * ☠️ Dead Letter Queue để handle failed messages
+     * Dead Letter Queue để handle failed messages
      */
     @Bean
     public Queue readingDeadLetterQueue() {
@@ -59,7 +59,7 @@ public class RabbitConfig {
     }
     
     /**
-     * 🔗 Binding: Kết nối Exchange với Reading Queue
+     * Binding: Kết nối Exchange với Reading Queue
      * Messages với routing key "learning.reading" sẽ vào reading.queue
      */
     @Bean
@@ -71,7 +71,7 @@ public class RabbitConfig {
     }
     
     /**
-     * 🔗 Binding: Kết nối Exchange với Dead Letter Queue
+     * Binding: Kết nối Exchange với Dead Letter Queue
      * Messages failed sẽ vào reading.dlq
      */
     @Bean
@@ -83,7 +83,7 @@ public class RabbitConfig {
     }
     
     /**
-     * ⚙️ Cấu hình RabbitTemplate với JSON message converter và reliability
+     * Cấu hình RabbitTemplate với JSON message converter và reliability
      */
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory) {
@@ -92,18 +92,18 @@ public class RabbitConfig {
         rabbitTemplate.setExchange(learningExchange); // Set default exchange
         rabbitTemplate.setRoutingKey(readingRoutingKey); // Set default routing key
         
-        // ✅ Enable publisher confirms and returns for reliability
+        //  Enable publisher confirms and returns for reliability
         rabbitTemplate.setMandatory(true);
         rabbitTemplate.setConfirmCallback((correlationData, ack, cause) -> {
             if (ack) {
-                System.out.println("✅ Message confirmed by broker");
+                System.out.println("Message confirmed by broker");
             } else {
-                System.err.println("❌ Message rejected by broker: " + cause);
+                System.err.println("Message rejected by broker: " + cause);
             }
         });
         
         rabbitTemplate.setReturnsCallback(returned -> {
-            System.err.println("⚠️ Message returned - No queue bound for routing key: " + 
+            System.err.println("Message returned - No queue bound for routing key: " +
                 returned.getMessage().getMessageProperties().getReceivedRoutingKey());
         });
         
@@ -111,7 +111,7 @@ public class RabbitConfig {
     }
     
     /**
-     * 📄 JSON Message Converter để serialize/deserialize object
+     * JSON Message Converter để serialize/deserialize object
      * Với proper datetime handling
      */
     @Bean

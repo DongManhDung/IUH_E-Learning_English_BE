@@ -35,32 +35,27 @@ public class ProgressMessageListener {
     @RabbitListener(queues = "reading.queue")
     public void handleReadingProgress(@Payload ReadingProgressMessage message) {
         
-        log.info("📨 Received reading progress message via @Payload");
-        
+
         // Null check for message
         if (message == null) {
-            log.warn("⚠️ Received null reading progress message");
+
             return;
         }
         
         try {
-            log.info("📊 Processing reading progress - UserID: {}, TestID: {}, SectionID: {}", 
-                     message.getUserId(), message.getTestId(), message.getSectionId());
-            
+
             // Convert message to entity using ProgressMapper
             ReadingSession session = progressMapper.toReadingSession(message);
             
             if (session == null) {
-                log.error("❌ Failed to map message to ReadingSession");
                 return;
             }
             
             // Save to DynamoDB
              readingSessionRepository.save(session);
-            log.info("✅ Successfully saved reading session: {}", session.getSessionId());
-            
+
         } catch (Exception e) {
-            log.error("❌ Error processing reading progress message", e);
+            log.error(" Error processing reading progress message", e);
             // Don't rethrow - this would cause message rejection
         }
     }
@@ -71,55 +66,44 @@ public class ProgressMessageListener {
         log.info("📨 Received listening progress message");
         
         if (message == null) {
-            log.warn("⚠️ Received null listening progress message");
             return;
         }
         
         try {
-            log.info("📊 Processing listening progress - UserID: {}, TestID: {}", 
-                     message.getUserId(), message.getTestId());
-            
+
             ListeningSession session = progressMapper.toListeningSession(message);
             
             if (session == null) {
-                log.error("❌ Failed to map message to ListeningSession");
-                return;
+                  return;
             }
             
              listeningSessionRepository.save(session);
-            log.info("✅ Successfully saved listening session: {}", session.getSessionId());
-            
+
         } catch (Exception e) {
-            log.error("❌ Error processing listening progress message", e);
+            log.error(" Error processing listening progress message", e);
         }
     }
 
     @RabbitListener(queues = "practicing.queue")
     public void handlePracticingProgress(@Payload PracticingProgressMessage message) {
         
-        log.info("📨 Received practicing progress message");
-        
+
         if (message == null) {
-            log.warn("⚠️ Received null practicing progress message");
+            log.warn(" Received null practicing progress message");
             return;
         }
         
         try {
-            log.info("📊 Processing practicing progress - UserID: {}, ActivityID: {}", 
-                     message.getUserId(), message.getActivityId());
-            
-            PracticingSession session = progressMapper.toPracticingSession(message);
+             PracticingSession session = progressMapper.toPracticingSession(message);
             
             if (session == null) {
-                log.error("❌ Failed to map message to PracticingSession");
-                return;
+                 return;
             }
             
             practicingSessionRepository.save(session);
-            log.info("✅ Successfully saved practicing session: {}", session.getSessionId());
-            
+
         } catch (Exception e) {
-            log.error("❌ Error processing practicing progress message", e);
+         log.error(" Error processing practicing progress message", e);
         }
     }
 
@@ -128,9 +112,9 @@ public class ProgressMessageListener {
         try {
             log.info("Received speaking progress message: {}", message);
             // TODO: Implement speaking progress handling when speaking service is ready
-            log.info("✅ Speaking progress handling - TODO");
+            log.info("Speaking progress handling - TODO");
         } catch (Exception e) {
-            log.error("❌ Failed to process speaking progress message", e);
+            log.error(" Failed to process speaking progress message", e);
         }
     }
 
@@ -139,9 +123,9 @@ public class ProgressMessageListener {
         try {
             log.info("Received writing progress message: {}", message);
             // TODO: Implement writing progress handling when writing service is ready
-            log.info("✅ Writing progress handling - TODO");
+            log.info(" Writing progress handling - TODO");
         } catch (Exception e) {
-            log.error("❌ Failed to process writing progress message", e);
+            log.error(" Failed to process writing progress message", e);
         }
     }
     

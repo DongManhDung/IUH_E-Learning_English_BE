@@ -3,3 +3,14 @@ spring:
     name: listening-service
   config:
     import: "configserver:http://localhost:8888"
+#  cloud:
+#    config:
+#      enabled: false
+
+app:
+  rabbitmq:
+    exchange: learning.exchange
+    queue:
+      listening: listening.queue
+    routing-key:
+      listening: learning.listening

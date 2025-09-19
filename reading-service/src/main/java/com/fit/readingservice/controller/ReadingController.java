@@ -28,9 +28,7 @@ public class ReadingController {
             @PathVariable Long itemId,
             @PathVariable Long questionId,
             @RequestParam Long userId) {
-        
-        log.info("Starting section {} item {} question {} for user {}", 
-                sectionId, itemId, questionId, userId);
+
         Object question = readingService.startSectionWithQuestion(userId, sectionId, itemId, questionId);
         return ResponseEntity.ok(question);
     }
@@ -110,28 +108,7 @@ public class ReadingController {
         return ResponseEntity.ok(result);
     }
     
-    /**
-     * Lấy thông tin question cụ thể trong item
-     */
-    // @GetMapping("/sections/{sectionId}/items/{itemId}/questions/{questionId}")
-    // public ResponseEntity<Object> getQuestion(
-    //         @PathVariable Long sectionId,
-    //         @PathVariable Long itemId,
-    //         @PathVariable Long questionId) {
-        
-    //     log.info("Getting question {} from section {} item {}", questionId, sectionId, itemId);
-    //     Object question = readingService.getQuestionById(sectionId, itemId, questionId);
-    //     return ResponseEntity.ok(question);
-    // }
-    
-    /**
-     * Lấy thông tin section
-     */
-    // @GetMapping("/sections/{sectionId}")
-    // public ResponseEntity<Section> getSection(@PathVariable Long sectionId) {
-    //     Section section = readingService.getSectionById(sectionId);
-    //     return ResponseEntity.ok(section);
-    // }
+
     
     
 }

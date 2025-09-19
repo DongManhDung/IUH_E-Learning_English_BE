@@ -20,6 +20,7 @@ public class RabbitMQConfig {
     public static final String READING_QUEUE = "reading.queue";
     public static final String WRITING_QUEUE = "writing.queue";
     public static final String PRACTICING_QUEUE = "practicing.queue";
+    public static final String USER_QUEUE = "user.progress.queue";
 
     // Dead Letter Queues
     public static final String READING_DLQ = "reading.dlq";
@@ -30,6 +31,7 @@ public class RabbitMQConfig {
     public static final String READING_ROUTING_KEY = "learning.reading";
     public static final String WRITING_ROUTING_KEY = "learning.writing";
     public static final String PRACTICING_ROUTING_KEY = "learning.practicing";
+    public static final String USER_ROUTING_KEY = "learning.user";
 
     // Exchange (topic để định tuyến theo routing key)
     @Bean
@@ -85,6 +87,13 @@ public class RabbitMQConfig {
                 .build();
     }
 
+    @Bean
+    public Queue userProgressQueue() {
+        return QueueBuilder.durable(USER_QUEUE)
+                .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
+                .build();
+    }
+
     // Dead Letter Queue for reading
     @Bean
     public Queue readingDeadLetterQueue() {
@@ -115,6 +124,11 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingPracticing(Queue practicingQueue, TopicExchange progressExchange) {
         return BindingBuilder.bind(practicingQueue).to(progressExchange).with(PRACTICING_ROUTING_KEY);
+    }
+
+    @Bean
+    public Binding bindingUserProgress(Queue userProgressQueue, TopicExchange progressExchange) {
+        return BindingBuilder.bind(userProgressQueue).to(progressExchange).with(USER_ROUTING_KEY);
     }
 
     // Binding cho Dead Letter Queue

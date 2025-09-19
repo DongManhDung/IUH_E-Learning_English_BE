@@ -17,8 +17,8 @@ public class ReadingProgressDto {
     private Long userId;
     private Long testId;
     private Long sectionId;
-    private Long itemId; // ✅ Main field, not deprecated
-    private Long questionId; // ✅ Thêm questionId để track câu hỏi cụ thể
+    private Long itemId; // Main field, not deprecated
+    private Long questionId; // Thêm questionId để track câu hỏi cụ thể
     private String sectionType; // "part1", "part2", "part3", "part4", "part5", "part6", "part7"
     private LocalDateTime startTime;
     private LocalDateTime endTime;
@@ -31,7 +31,7 @@ public class ReadingProgressDto {
     private Boolean isCompleted;
     private List<UserAnswerDto> answers;
     
-    // ✅ Additional fields for full compatibility with JSON message
+    // Additional fields for full compatibility with JSON message
     private Long timeSpent; // Duplicate of timeSpentSeconds for compatibility
     private String status; // STARTED, IN_PROGRESS, COMPLETED
     private LocalDateTime completedAt; // Same as endTime for compatibility

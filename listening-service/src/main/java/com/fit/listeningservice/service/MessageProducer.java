@@ -1,10 +1,12 @@
 package com.fit.listeningservice.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fit.listeningservice.configuration.RabbitConfig;
 import com.fit.listeningservice.dto.ListeningProgressDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,27 +15,29 @@ import org.springframework.stereotype.Service;
 public class MessageProducer {
     
     private final RabbitTemplate rabbitTemplate;
-    
-    @Value("${rabbitmq.exchange.progress:progress.exchange}")
-    private String progressExchange;
-    
-    @Value("${rabbitmq.routing-key.listening:progress.listening}")
-    private String listeningRoutingKey;
+    private final ObjectMapper objectMapper;
     
     /**
      * Gửi thông tin tiến độ listening đến progress-tracking-service
      */
     public void sendListeningProgress(ListeningProgressDto progressData) {
         try {
-            log.info("Sending listening progress for user: {} conversation: {} status: {}", 
-                progressData.getUserId(), progressData.getConversationId(), progressData.getStatus());
+
+            String jsonMessage = objectMapper.writeValueAsString(progressData);
+
             
-            rabbitTemplate.convertAndSend(progressExchange, listeningRoutingKey, progressData);
+            rabbitTemplate.convertAndSend(
+                RabbitConfig.LEARNING_EXCHANGE, 
+                RabbitConfig.LISTENING_ROUTING_KEY, 
+                progressData
+            );
             
-            log.info("Listening progress sent successfully to exchange: {} with routing key: {}", 
-                progressExchange, listeningRoutingKey);
+
+                
+        } catch (JsonProcessingException e) {
+            log.error(" Failed to serialize listening progress message", e);
         } catch (Exception e) {
-            log.error("Failed to send listening progress for user: {} conversation: {} - Error: {}", 
+            log.error(" Failed to send listening progress for user: {} conversation: {} - Error: {}",
                 progressData.getUserId(), progressData.getConversationId(), e.getMessage(), e);
         }
     }
@@ -49,9 +53,9 @@ public class MessageProducer {
                 .partName(partName)
                 .status("STARTED")
                 .startTime(java.time.LocalDateTime.now())
-                .serviceType("LISTENING")
                 .build();
                 
+        log.info("🟢 Sending conversation started message for user: {} conversation: {}", userId, conversationId);
         sendListeningProgress(progressData);
     }
     
@@ -61,6 +65,9 @@ public class MessageProducer {
     public void sendConversationCompleted(ListeningProgressDto progressData) {
         progressData.setStatus("COMPLETED");
         progressData.setCompletedAt(java.time.LocalDateTime.now());
+        
+        log.info("🟠 Sending conversation completed message for user: {} conversation: {}", 
+            progressData.getUserId(), progressData.getConversationId());
         sendListeningProgress(progressData);
     }
     
@@ -75,9 +82,9 @@ public class MessageProducer {
                 .partName(partName)
                 .status("STARTED")
                 .startTime(java.time.LocalDateTime.now())
-                .serviceType("LISTENING")
                 .build();
-                
+        
+        log.info("🟢 Sending test started message for user: {} test: {}", userId, testId);        
         sendListeningProgress(progressData);
     }
     
@@ -87,6 +94,9 @@ public class MessageProducer {
     public void sendTestCompleted(ListeningProgressDto progressData) {
         progressData.setStatus("COMPLETED");
         progressData.setCompletedAt(java.time.LocalDateTime.now());
+        
+        log.info("🟠 Sending test completed message for user: {} test: {}", 
+            progressData.getUserId(), progressData.getTestId());
         sendListeningProgress(progressData);
     }
 }

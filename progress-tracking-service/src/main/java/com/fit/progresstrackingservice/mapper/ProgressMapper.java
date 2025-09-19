@@ -39,12 +39,12 @@ public class ProgressMapper {
             session.setCompleted(message.getIsCompleted());
             session.setCreatedAt(LocalDateTime.now());
             
-            // ✅ Log itemId và questionId để debug
+            //  Log itemId và questionId để debug
             if (message.getItemId() != null) {
-                log.debug("✅ Processing progress with itemId: {}", message.getItemId());
+                log.debug(" Processing progress with itemId: {}", message.getItemId());
             }
             if (message.getQuestionId() != null) {
-                log.debug("✅ Processing progress with questionId: {}", message.getQuestionId());
+                log.debug(" Processing progress with questionId: {}", message.getQuestionId());
             }
             
             // Convert UserAnswerDto list to simple string list
@@ -58,11 +58,10 @@ public class ProgressMapper {
                 session.setUserAnswers(answers);
             }
             
-            log.debug("✅ Mapped ReadingProgressMessage to ReadingSession: {} with itemId: {} questionId: {}", 
-                session.getSessionId(), message.getItemId(), message.getQuestionId());
+
             
         } catch (Exception e) {
-            log.error("❌ Error mapping ReadingProgressMessage to ReadingSession", e);
+            log.error(" Error mapping ReadingProgressMessage to ReadingSession", e);
             // Create minimal session to prevent total failure
             session.setUserId("error");
             session.setSessionId(generateSessionId("reading", 0L, 0L));
@@ -74,12 +73,11 @@ public class ProgressMapper {
     
     // Method nhận generic object (backward compatibility)
     public ReadingSession toReadingSession(Object messageDto) {
-        log.info("🔍 Processing object type: {}", messageDto != null ? messageDto.getClass().getSimpleName() : "null");
-        
+
         if (messageDto instanceof ReadingProgressMessage) {
             return toReadingSession((ReadingProgressMessage) messageDto);
         } else {
-            log.warn("⚠️ Unknown message type, creating minimal session");
+
             ReadingSession session = new ReadingSession();
             session.setUserId("unknown");
             session.setSessionId(generateSessionId("reading", 0L, 0L));

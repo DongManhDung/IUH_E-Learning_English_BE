@@ -106,13 +106,13 @@ public class ReadingService {
             log.info("Found item: {} - {}", item.getId());
         }
         
-        // ✅ Validate questionIds trong userAnswers có tồn tại trong item/section không
+
         if (item != null && item.getQuestions() != null) {
             // Kiểm tra với questions trong item cụ thể
             validateQuestionIds(userAnswers, item.getQuestions(), "item " + itemId);
         }
         
-        log.info("✅ All questionIds validated successfully");
+
         
         // Tính toán kết quả dựa trên item hoặc section
         int totalQuestions = item != null ? getTotalQuestionsForItem(item) : getTotalQuestions(section);
@@ -125,8 +125,8 @@ public class ReadingService {
                 .userId(userId)
                 .testId(1L) // Default test ID
                 .sectionId(sectionId)
-                .itemId(itemId) // ✅ Thêm itemId
-                .questionId(null) // ✅ Thêm questionId (null for section/item completion)
+                .itemId(itemId) //  Thêm itemId
+                .questionId(null) //  Thêm questionId (null for section/item completion)
                 .sectionType(section.getType().name())
                 .startTime(LocalDateTime.now().minusSeconds(timeSpentSeconds)) // Tính ngược từ thời gian hiện tại
                 .endTime(LocalDateTime.now())
@@ -192,29 +192,28 @@ public class ReadingService {
         
         for (UserAnswer userAnswer : userAnswers) {
             try {
-                // ✅ Lấy question theo ID từ item
+
                 Question question = questionRepository.findQuestionByIdAndItemId(userAnswer.getQuestionId(), item.getId());
                 
-                // ✅ So sánh đáp án
+
                 if (question.getCorrectAnswer().equals(userAnswer.getSelectedAnswer())) {
                     correctCount++;
-                    log.debug("✅ Question {}: User answer '{}' is CORRECT", 
+                    log.debug(" Question {}: User answer '{}' is CORRECT",
                         userAnswer.getQuestionId(), userAnswer.getSelectedAnswer());
                 } else {
-                    log.debug("❌ Question {}: User answer '{}' is WRONG (correct: '{}')", 
+                    log.debug(" Question {}: User answer '{}' is WRONG (correct: '{}')",
                         userAnswer.getQuestionId(), 
                         userAnswer.getSelectedAnswer(), 
                         question.getCorrectAnswer());
                 }
                 
             } catch (Exception e) {
-                log.error("❌ Error processing question {}: {}", userAnswer.getQuestionId(), e.getMessage());
+                log.error(" Error processing question {}: {}", userAnswer.getQuestionId(), e.getMessage());
                 // Continue với question tiếp theo thay vì fail toàn bộ
             }
         }
         
-        log.info("📊 Calculated correct answers: {}/{} for item {}", correctCount, userAnswers.size(), item.getId());
-        return correctCount;
+              return correctCount;
     }
     
     /**
@@ -234,7 +233,7 @@ public class ReadingService {
         
         for (UserAnswer answer : userAnswers) {
             try {
-                // ✅ Lấy question theo ID từ item
+                //  Lấy question theo ID từ item
                 Question question = questionRepository.findQuestionByIdAndItemId(answer.getQuestionId(), item.getId());
                 String correctAnswer = question.getCorrectAnswer();
                 boolean isCorrect = correctAnswer.equals(answer.getSelectedAnswer());
@@ -248,13 +247,10 @@ public class ReadingService {
                 
                 result.add(dto);
                 
-                log.debug("✅ Converted answer for question {}: {} -> {}", 
-                    answer.getQuestionId(), answer.getSelectedAnswer(), isCorrect ? "CORRECT" : "WRONG");
-                    
+
             } catch (Exception e) {
-                log.error("❌ Error converting answer for question {}: {}", answer.getQuestionId(), e.getMessage());
-                
-                // ✅ Tạo fallback DTO với thông tin có sẵn
+
+                //  Tạo fallback DTO với thông tin có sẵn
                 com.fit.readingservice.dto.UserAnswerDto fallbackDto = new com.fit.readingservice.dto.UserAnswerDto(
                     answer.getQuestionId().intValue(),
                     answer.getSelectedAnswer(),
@@ -266,9 +262,7 @@ public class ReadingService {
             }
         }
         
-        log.info("📊 Converted {}/{} user answers to DTOs for item {}", 
-            result.size(), userAnswers.size(), item.getId());
-            
+
         return result;
     }
     
@@ -361,7 +355,7 @@ public class ReadingService {
         
         log.info("Section {} item {} question {} started for user {}", sectionId, itemId, questionId, userId);
         
-        // ✅ Trả về chỉ question cụ thể thay vì toàn bộ section
+
         return selectedQuestion;
     }
     
@@ -399,7 +393,7 @@ public class ReadingService {
                 .testId(1L)
                 .sectionId(sectionId)
                 .itemId(itemId)
-                .questionId(questionId) // ✅ Set specific questionId
+                .questionId(questionId) //  Set specific questionId
                 .sectionType(section.getType().name())
                 .startTime(LocalDateTime.now().minusSeconds(timeSpentSeconds))
                 .endTime(LocalDateTime.now())
