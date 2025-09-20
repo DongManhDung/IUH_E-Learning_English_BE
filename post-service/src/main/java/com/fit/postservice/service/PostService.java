@@ -4,13 +4,17 @@ import com.fit.postservice.constant.PostCategory;
 import com.fit.postservice.constant.PostLevel;
 import com.fit.postservice.dto.EnumDTO;
 import com.fit.postservice.dto.PostDTO;
+import com.fit.postservice.dto.SectionDTO;
+import com.fit.postservice.dto.response.PostDetailResponseDTO;
 import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
 import com.fit.postservice.repository.PostRepository;
+import com.fit.postservice.repository.SectionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -22,6 +26,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PostService {
     private final PostRepository postRepository;
+    private final SectionRepository sectionRepository;
 
     // Hiển thị tất cả bài viết
     public List<Post> getAllPosts() {
@@ -123,5 +128,36 @@ public class PostService {
                 pageResult.getTotalPages(),
                 pageResult.isLast()
         );
+    }
+
+    // Hiển thị chi tiết 1 bài viết
+    public PostDetailResponseDTO getPostDetail(UUID postId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        List<SectionDTO> sections = sectionRepository.findByPost_Id(postId)
+                .stream()
+                .map(section -> SectionDTO.builder()
+                        .headingLevel(section.getHeadingLevel())
+                        .title(section.getTitle())
+                        .content(section.getContent())
+                        .exampleSentences(section.getExampleSentences())
+                        .mediaUrl(section.getMediaUrl())
+                        .build())
+                .collect(Collectors.toList());
+
+        return PostDetailResponseDTO.builder()
+                .title(post.getTitle())
+                .thumbnailUrl(post.getThumbnailUrl())
+                .metaDescription(post.getMetaDescription())
+                .excerpt(post.getExcerpt())
+                .youtubeUrl(post.getYoutubeUrl())
+                .category(post.getCategory())
+                .level(post.getLevel())
+                .seoTitle(post.getSeoTitle())
+                .keywords(post.getKeywords())
+                .readingTime(post.getReadingTime())
+                .sections(sections)
+                .build();
     }
 }

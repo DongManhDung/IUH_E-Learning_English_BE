@@ -2,6 +2,7 @@ package com.fit.postservice.controller;
 
 import com.fit.postservice.dto.EnumDTO;
 import com.fit.postservice.dto.PostDTO;
+import com.fit.postservice.dto.response.PostDetailResponseDTO;
 import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
 import com.fit.postservice.service.PostService;
@@ -81,5 +82,11 @@ public class PostController {
         );
 
         return ResponseEntity.ok(postService.searchByKeyword(keyword, pageable));
+    }
+
+    // Hiển thị chi tiết 1 bài viết
+    @GetMapping("/get-post-detail/{id}")
+    public ResponseEntity<PostDetailResponseDTO> getPostDetail(@PathVariable("id") UUID id) {
+        return ResponseEntity.ok(postService.getPostDetail(id));
     }
 }
