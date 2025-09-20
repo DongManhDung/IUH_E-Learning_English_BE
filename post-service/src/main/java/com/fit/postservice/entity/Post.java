@@ -37,7 +37,7 @@ public class Post {
     @Column(name = "meta_description", nullable = false)
     private String metaDescription; // Giới thiệu sơ lược
 
-    @Column(name = "excerpt")
+    @Column(name = "excerpt", columnDefinition = "TEXT")
     private String excerpt; // Nội dung tóm tắt
 
     @Column(name = "author_id", nullable = false)

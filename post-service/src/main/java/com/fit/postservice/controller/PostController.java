@@ -108,4 +108,11 @@ public class PostController {
 
         return ResponseEntity.ok(response);
     }
+
+    // Hàm tính readingTime cho postId
+    @PutMapping("/update-reading-time/{postId}")
+    public ResponseEntity<String> updateReadingTime(@PathVariable("postId") UUID postId) {
+        int minutes = postService.updateReadingTime(postId);
+        return ResponseEntity.ok("Updated reading time: " + minutes + " minutes");
+    }
 }

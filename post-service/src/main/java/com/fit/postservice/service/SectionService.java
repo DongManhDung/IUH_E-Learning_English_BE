@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 public class SectionService {
     private final SectionRepository sectionRepository;
     private final PostRepository postRepository;
+    private final PostService postService;
 
     // Tạo mới Section
     public SectionDTO createSection(SectionDTO dto) {
@@ -34,6 +35,9 @@ public class SectionService {
 
         Section saved = sectionRepository.save(section);
         dto.setSectionId(saved.getSectionId());
+
+        // Gọi updateReadingTime sau khi tạo Section
+        postService.updateReadingTime(post.getId());
         return dto;
     }
 
@@ -60,12 +64,24 @@ public class SectionService {
         section.setExampleSentences(dto.getExampleSentences());
         section.setMediaUrl(dto.getMediaUrl());
 
-        return toDTO(sectionRepository.save(section));
+        Section updated = sectionRepository.save(section);
+
+        // Gọi updateReadingTime sau khi cập nhật Section
+        postService.updateReadingTime(section.getPost().getId());
+
+        return toDTO(updated);
     }
 
     // Xoá Section
     public void deleteSection(UUID id) {
-        sectionRepository.deleteById(id);
+        Section section = sectionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Section not found"));
+
+        UUID postId = section.getPost().getId();
+        sectionRepository.delete(section);
+
+        // Gọi updateReadingTime sau khi xoá Section
+        postService.updateReadingTime(postId);
     }
 
     // Chuyển đổi Entity sang DTO

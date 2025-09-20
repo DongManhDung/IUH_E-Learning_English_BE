@@ -9,6 +9,7 @@ import com.fit.postservice.dto.response.PostDetailResponseDTO;
 import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
 import com.fit.postservice.entity.PostLike;
+import com.fit.postservice.entity.Section;
 import com.fit.postservice.repository.PostLikeRepository;
 import com.fit.postservice.repository.PostRepository;
 import com.fit.postservice.repository.SectionRepository;
@@ -49,7 +50,13 @@ public class PostService {
         post.setUpdatedAt(LocalDateTime.now());
         post.setViewCount(0);
         post.setLikeCount(0);
-        return postRepository.save(post);
+
+        Post saved = postRepository.save(post);
+
+        // Gọi updateReadingTime sau khi tạo Post
+        updateReadingTime(saved.getId());
+
+        return saved;
     }
 
     // Cập nhật bài viết
@@ -68,7 +75,12 @@ public class PostService {
         existing.setKeywords(updated.getKeywords());
         existing.setReadingTime(updated.getReadingTime());
         existing.setUpdatedAt(LocalDateTime.now());
-        return postRepository.save(existing);
+        Post saved = postRepository.save(existing);
+
+        // Gọi updateReadingTime sau khi cập nhật Post
+        updateReadingTime(saved.getId());
+
+        return saved;
     }
 
     // Xoá bài viết
@@ -206,5 +218,49 @@ public class PostService {
 
         postRepository.save(post);
         return post.getLikeCount();
+    }
+
+    // Hàm tính thời gian đọc ước tính dựa trên số từ trong bài viết (quy ước mặc định 200 từ/phút)
+    // Hàm tính số từ
+    private int countWords(String text) {
+        if (text == null || text.isEmpty()) return 0;
+        return text.trim().split("\\s+").length;
+    }
+    // Hàm tính readingTime cho postId
+    @Transactional
+    public int updateReadingTime(UUID postId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        List<Section> sections = sectionRepository.findByPost_Id(postId);
+
+        int totalWords = 0;
+        for (Section section : sections) {
+            // Cộng số từ trong title, content và exampleSentences của từng section
+            totalWords += countWords(section.getTitle());
+            totalWords += countWords(section.getContent());
+            totalWords += section.getExampleSentences().stream()
+                    .mapToInt(this::countWords)
+                    .sum();
+        }
+
+        // Cộng thêm số từ bởi post
+        totalWords += countWords(post.getTitle());
+        totalWords += countWords(post.getMetaDescription());
+        totalWords += countWords(post.getExcerpt());
+        totalWords += countWords(post.getSeoTitle());
+        if (post.getKeywords() != null) {
+            totalWords += post.getKeywords().stream()
+                    .mapToInt(this::countWords)
+                    .sum();
+        }
+
+        // Tính số phút đọc ước tính, làm tròn lên và cập nhật vào post
+        int minutes = (int) Math.ceil((double) totalWords / 200.0);
+
+        post.setReadingTime(minutes);
+        postRepository.save(post);
+
+        return minutes;
     }
 }
