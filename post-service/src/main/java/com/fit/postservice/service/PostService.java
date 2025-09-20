@@ -8,6 +8,8 @@ import com.fit.postservice.dto.SectionDTO;
 import com.fit.postservice.dto.response.PostDetailResponseDTO;
 import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
+import com.fit.postservice.entity.PostLike;
+import com.fit.postservice.repository.PostLikeRepository;
 import com.fit.postservice.repository.PostRepository;
 import com.fit.postservice.repository.SectionRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
 public class PostService {
     private final PostRepository postRepository;
     private final SectionRepository sectionRepository;
+    private final PostLikeRepository postLikeRepository;
 
     // Hiển thị tất cả bài viết
     public List<Post> getAllPosts() {
@@ -135,6 +139,10 @@ public class PostService {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
+        // Tự động tăng view count khi user mở bài viết để xem
+        post.setViewCount(post.getViewCount() + 1);
+        postRepository.save(post);
+
         List<SectionDTO> sections = sectionRepository.findByPost_Id(postId)
                 .stream()
                 .map(section -> SectionDTO.builder()
@@ -148,6 +156,7 @@ public class PostService {
 
         return PostDetailResponseDTO.builder()
                 .title(post.getTitle())
+                .slug(post.getSlug())
                 .thumbnailUrl(post.getThumbnailUrl())
                 .metaDescription(post.getMetaDescription())
                 .excerpt(post.getExcerpt())
@@ -157,7 +166,45 @@ public class PostService {
                 .seoTitle(post.getSeoTitle())
                 .keywords(post.getKeywords())
                 .readingTime(post.getReadingTime())
+                .viewCount(post.getViewCount())
+                .likeCount(post.getLikeCount())
+                .createdAt(post.getCreatedAt())
+                .updatedAt(post.getUpdatedAt())
                 .sections(sections)
                 .build();
+    }
+
+    // Hàm like cho bài viết
+    @Transactional
+    public int toggleLike(UUID postId, UUID userId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        // Trường hợp 1 Guest chưa login
+        if (userId == null) {
+            post.setLikeCount(post.getLikeCount() + 1);
+            postRepository.save(post);
+            return post.getLikeCount();
+        }
+
+        // Trường hợp 2 User đã login vào hệ thống
+        Optional<PostLike> existingLike = postLikeRepository.findByUserIdAndPost_Id(userId, postId);
+
+        if (existingLike.isPresent()) {
+            // Unlike
+            postLikeRepository.delete(existingLike.get());
+            post.setLikeCount(Math.max(0, post.getLikeCount() - 1));
+        } else {
+            // Like
+            PostLike newLike = new PostLike();
+            newLike.setUserId(userId);
+            newLike.setPost(post);
+            postLikeRepository.save(newLike);
+
+            post.setLikeCount(post.getLikeCount() + 1);
+        }
+
+        postRepository.save(post);
+        return post.getLikeCount();
     }
 }

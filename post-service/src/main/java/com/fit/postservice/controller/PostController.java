@@ -14,7 +14,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -88,5 +90,22 @@ public class PostController {
     @GetMapping("/get-post-detail/{id}")
     public ResponseEntity<PostDetailResponseDTO> getPostDetail(@PathVariable("id") UUID id) {
         return ResponseEntity.ok(postService.getPostDetail(id));
+    }
+
+    // Hàm like cho bài viết
+    @PostMapping("/like/{postId}")
+    public ResponseEntity<Map<String, Object>> toggleLike(
+            @PathVariable UUID postId,
+            @RequestParam(required = false) UUID userId // nếu null => Guest
+    ) {
+        int updatedLikeCount = postService.toggleLike(postId, userId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("postId", postId);
+        response.put("userId", userId != null ? userId : "GUEST");
+        response.put("likeCount", updatedLikeCount);
+        response.put("status", "success");
+
+        return ResponseEntity.ok(response);
     }
 }

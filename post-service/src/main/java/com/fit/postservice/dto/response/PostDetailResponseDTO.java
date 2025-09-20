@@ -18,6 +18,7 @@ import java.util.UUID;
 @Builder
 public class PostDetailResponseDTO {
     private String title;
+    private String slug;
     private String thumbnailUrl;
     private String metaDescription;
     private String excerpt;
@@ -27,5 +28,9 @@ public class PostDetailResponseDTO {
     private String seoTitle;
     private List<String> keywords;
     private int readingTime;
+    private int viewCount;
+    private int likeCount;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private List<SectionDTO> sections;
 }
