@@ -2,8 +2,7 @@ package com.fit.enrollmentservice.controller;
 
 import com.fit.enrollmentservice.constant.EnrollmentStatus;
 import com.fit.enrollmentservice.constant.PaymentMethod;
-import com.fit.enrollmentservice.dto.exercise.ListeningExerciseResultDTO;
-import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
+import com.fit.enrollmentservice.dto.exercise.*;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
@@ -134,4 +133,37 @@ public class EnrollmentController {
         return ResponseEntity.ok(result);
     }
 
+    // Bài tập Reading nếu ExerciseType = READING_COMPREHENSION
+    @PostMapping("check-reading-exercise")
+    public ResponseEntity<ReadingExerciseResultDTO> checkReadingExercise(
+            @RequestParam("userId") UUID userId,
+            @RequestParam("enrollmentId") UUID enrollmentId,
+            @RequestParam("contentId") Long contentId,
+            @RequestParam("userAnswer") String userAnswer
+    ){
+        ReadingExerciseResultDTO result = enrollmentService.checkReadingExercise(userId, enrollmentId, contentId, userAnswer);
+        return ResponseEntity.ok(result);
+    }
+
+    // Bài tập Writing nếu ExerciseType = SHORT_ESSAY
+    @PostMapping("check-writing-exercise")
+    public ResponseEntity<WritingExerciseResultDTO> checkWritingExercise(
+            @RequestParam("userId") UUID userId,
+            @RequestParam("enrollmentId") UUID enrollmentId,
+            @RequestParam("contentId") Long contentId,
+            @RequestBody String userEssay
+    ){
+        WritingExerciseResultDTO result = enrollmentService.checkWritingExercise(userId, enrollmentId, contentId, userEssay);
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("check-praticing-exercise")
+    public ResponseEntity<PracticingExerciseResultDTO> checkPraticingExercise(
+            @RequestParam("userId") UUID userId,
+            @RequestParam("enrollmentId") UUID enrollmentId,
+            @RequestParam("contentId") Long contentId
+    ){
+        PracticingExerciseResultDTO result = enrollmentService.completePracticingExercise(userId, enrollmentId, contentId);
+        return ResponseEntity.ok(result);
+    }
 }

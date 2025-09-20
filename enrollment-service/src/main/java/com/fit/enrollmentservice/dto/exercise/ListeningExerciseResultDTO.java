@@ -11,7 +11,6 @@ import lombok.*;
 @Builder
 public class ListeningExerciseResultDTO {
     private Long contentId;
-    private String exerciseType;
     private String transcript;
     private String expectedAnswer;
     private String userAnswer;

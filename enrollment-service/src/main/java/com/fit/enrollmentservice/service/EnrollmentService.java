@@ -8,15 +8,16 @@ import com.fit.enrollmentservice.constant.ExerciseType;
 import com.fit.enrollmentservice.constant.PaymentMethod;
 import com.fit.enrollmentservice.dto.courseManagement.CourseContentDTO;
 import com.fit.enrollmentservice.dto.courseManagement.CourseDTO;
-import com.fit.enrollmentservice.dto.exercise.ListeningExerciseResultDTO;
-import com.fit.enrollmentservice.dto.exercise.SpeakingExerciseResultDTO;
+import com.fit.enrollmentservice.dto.exercise.*;
 import com.fit.enrollmentservice.dto.request.EnrollRequest;
+import com.fit.enrollmentservice.dto.response.AiScoreResult;
 import com.fit.enrollmentservice.dto.response.EnrollResponse;
 import com.fit.enrollmentservice.dto.response.EnrollmentWithCourseResponse;
 import com.fit.enrollmentservice.entity.Enrollment;
 import com.fit.enrollmentservice.feign.CourseManagementClient;
 import com.fit.enrollmentservice.repository.EnrollmentRepository;
 import com.fit.enrollmentservice.service.exercises.AssemblyAIClient;
+import com.fit.enrollmentservice.service.exercises.OpenAIClient;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.text.similarity.JaroWinklerSimilarity;
@@ -37,6 +38,7 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseManagementClient courseManagementClient;
     private final AssemblyAIClient assemblyAIClient;
+    private final OpenAIClient openAiClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Tạo mới một enrollment cho user và course
@@ -158,12 +160,6 @@ public class EnrollmentService {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Course content not found"));
 
-        // Kiểm tra loại bài tập
-//        String exerciseType = "RECORD_AND_COMPARE";
-//        if (!"RECORD_AND_COMPARE".equals(exerciseType)) {
-//            throw new RuntimeException("Unsupported exercise type: " + exerciseType);
-//        }
-
         try {
             // Transcribe audio
             String transcript = assemblyAIClient.transcribe(audioFile);
@@ -216,7 +212,6 @@ public class EnrollmentService {
                     .score(score)
                     .contentId(contentId)
                     .expectedAnswer(expectedAnswer)
-//                    .exerciseType(exerciseType)
                     .progressPercentage(enrollment.getProgressPercentage())
                     .build();
 
@@ -264,17 +259,10 @@ public class EnrollmentService {
                 .orElseThrow(() -> new RuntimeException("Course content not found"));
         System.out.println(content);
 
-
-        // Kiểm tra exerciseType
-//        String exerciseType = "FILL_IN_BLANK_AUDIO";
-//        if (!exerciseType.equals(content.getExerciseType())) {
-//            throw new RuntimeException("Unsupported exercise type: " + content.getExerciseType());
-//        }
-
         try {
             // Lấy đáp án đúng từ contentDataJson
             JsonNode root = objectMapper.readTree(content.getContentDataJson());
-            String expectedAnswer = root.get("answer").asText().trim().toUpperCase(); // A/B/C/D
+            String expectedAnswer = root.get("answer").asText().trim().toUpperCase();
             String userAns = userAnswer.trim().toUpperCase();
 
             // So sánh
@@ -288,7 +276,7 @@ public class EnrollmentService {
                 completedContentIds = objectMapper.readValue(enrollment.getCompletedContentIdsJson(), new TypeReference<Set<Long>>() {});
             }
 
-            if (!completedContentIds.contains(contentId)) {
+            if (score == 100.0 && !completedContentIds.contains(contentId)) {
                 completedContentIds.add(contentId);
 
                 // Cập nhật progressPercentage
@@ -304,10 +292,10 @@ public class EnrollmentService {
             // Trả về DTO
             return ListeningExerciseResultDTO.builder()
                     .contentId(contentId)
-//                    .exerciseType(exerciseType)
                     .score(score)
                     .progressPercentage(enrollment.getProgressPercentage())
                     .audioUrl(root.get("audioUrl").asText())
+                    .userAnswer(userAns)
                     .expectedAnswer(expectedAnswer)
                     .build();
 
@@ -316,6 +304,179 @@ public class EnrollmentService {
         }
     }
 
+    // Bài tập Reading nếu ExerciseType = READING_COMPREHENSION
+    public ReadingExerciseResultDTO checkReadingExercise(UUID userId ,UUID enrollmentId, Long contentId, String userAnswer) {
+        // Lấy enrollment
+        Enrollment enrollment = enrollmentRepository.findByIdAndUserId(enrollmentId, userId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found for user"));
 
+        // Lấy tất cả nội dung khóa học
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+        // Tìm content tương ứng
+        CourseContentDTO content = contents.stream()
+                .filter(c -> c.getId().equals(contentId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Course content not found"));
+
+        try {
+            // Lấy đáp án đúng từ contentDataJson
+            JsonNode root = objectMapper.readTree(content.getContentDataJson());
+            String expectedAnswer = root.get("answer").asText().trim().toUpperCase();
+            String userAns = userAnswer.trim().toUpperCase();
+
+            // So sánh đúng/sai
+            double score = expectedAnswer.equalsIgnoreCase(userAns) ? 100.0 : 0.0;
+
+            // Cập nhật completedContentIdsJson
+            Set<Long> completedContentIds;
+            if (enrollment.getCompletedContentIdsJson() == null || enrollment.getCompletedContentIdsJson().isEmpty()) {
+                completedContentIds = new HashSet<>();
+            } else {
+                completedContentIds = objectMapper.readValue(
+                        enrollment.getCompletedContentIdsJson(),
+                        new TypeReference<Set<Long>>() {}
+                );
+            }
+
+            if (score == 100.0 && !completedContentIds.contains(contentId)) {
+                completedContentIds.add(contentId);
+
+                // Cập nhật progressPercentage
+                int totalContents = contents.size();
+                int newProgress = (int) Math.round((completedContentIds.size() * 100.0) / totalContents);
+                enrollment.setProgressPercentage(newProgress);
+
+                // Lưu completedContentIdsJson
+                enrollment.setCompletedContentIdsJson(objectMapper.writeValueAsString(completedContentIds));
+                enrollmentRepository.save(enrollment);
+            }
+
+            // Trả về DTO
+            return ReadingExerciseResultDTO.builder()
+                    .contentId(contentId)
+                    .score(score)
+                    .progressPercentage(enrollment.getProgressPercentage())
+                    .question(root.has("question") ? root.get("question").asText() : "")
+                    .options(root.has("options") ? root.get("options").asText() : "")
+                    .expectedAnswer(expectedAnswer)
+                    .userAnswer(userAns)
+                    .build();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error checking reading exercise", e);
+        }
+    }
+
+    // Bài tập Writing nếu ExerciseType = SHORT_ESSAY
+    public WritingExerciseResultDTO checkWritingExercise(UUID userId, UUID enrollmentId, Long contentId, String userEssay) {
+        Enrollment enrollment = enrollmentRepository.findByIdAndUserId(enrollmentId, userId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found for user"));
+
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+        CourseContentDTO content = contents.stream()
+                .filter(c -> c.getId().equals(contentId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Course content not found"));
+
+        try {
+            JsonNode root = objectMapper.readTree(content.getContentDataJson());
+            String question = root.has("question") ? root.get("question").asText() : "";
+            String imageUrl = root.has("imageUrl") ? root.get("imageUrl").asText() : null;
+
+            // gọi OpenAI để chấm
+            AiScoreResult aiResult = openAiClient.scoreEssay(userEssay, question, imageUrl, 100.0);
+            double score = aiResult.getScore();
+            String feedback = aiResult.getFeedback();
+
+            // Tạo ngưỡng để pass
+            double threshold = 70.0;
+
+            Set<Long> completedContentIds;
+            if (enrollment.getCompletedContentIdsJson() == null || enrollment.getCompletedContentIdsJson().isEmpty()) {
+                completedContentIds = new HashSet<>();
+            } else {
+                completedContentIds = objectMapper.readValue(
+                        enrollment.getCompletedContentIdsJson(),
+                        new TypeReference<Set<Long>>() {}
+                );
+            }
+
+            if (score >= threshold && !completedContentIds.contains(contentId)) {
+                completedContentIds.add(contentId);
+                int totalContents = contents.size();
+                int newProgress = (int) Math.round((completedContentIds.size() * 100.0) / totalContents);
+                enrollment.setProgressPercentage(newProgress);
+                enrollment.setCompletedContentIdsJson(objectMapper.writeValueAsString(completedContentIds));
+                enrollmentRepository.save(enrollment);
+            }
+
+            return WritingExerciseResultDTO.builder()
+                    .contentId(contentId)
+                    .question(root.has("question") ? root.get("question").asText() : "")
+                    .score(score)
+                    .progressPercentage(enrollment.getProgressPercentage())
+                    .userContent(userEssay)
+                    .imageUrl(root.has("imageUrl") ? root.get("imageUrl").asText() : "")
+                    .feedback(feedback)
+                    .build();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error checking writing exercise", e);
+        }
+    }
+
+    // Bài tập PRATICING nếu ExerciseType = QUIZ_MIXED
+    public PracticingExerciseResultDTO completePracticingExercise(UUID userId,UUID enrollmentId, Long contentId) {
+        Enrollment enrollment = enrollmentRepository.findByIdAndUserId(enrollmentId, userId)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found for user"));
+
+        // Lấy tất cả nội dung khóa học
+        List<CourseContentDTO> contents = courseManagementClient.getAllContents(enrollment.getCourseId());
+
+        // Tìm content tương ứng
+        CourseContentDTO content = contents.stream()
+                .filter(c -> c.getId().equals(contentId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Course content not found"));
+
+        try {
+            // Lấy danh sách completedContentIdsJson
+            Set<Long> completedContentIds;
+            if (enrollment.getCompletedContentIdsJson() == null || enrollment.getCompletedContentIdsJson().isEmpty()) {
+                completedContentIds = new HashSet<>();
+            } else {
+                completedContentIds = objectMapper.readValue(
+                        enrollment.getCompletedContentIdsJson(),
+                        new TypeReference<Set<Long>>() {}
+                );
+            }
+
+            // Nếu chưa hoàn thành thì thêm vào
+            if (!completedContentIds.contains(contentId)) {
+                completedContentIds.add(contentId);
+
+                // Tính lại progress
+                int totalContents = contents.size();
+                int newProgress = (int) Math.round((completedContentIds.size() * 100.0) / totalContents);
+                enrollment.setProgressPercentage(newProgress);
+
+                // Lưu JSON
+                enrollment.setCompletedContentIdsJson(objectMapper.writeValueAsString(completedContentIds));
+                enrollmentRepository.save(enrollment);
+            }
+
+            // Trả về kết quả
+            return PracticingExerciseResultDTO.builder()
+                    .contentId(contentId)
+                    .progressPercentage(enrollment.getProgressPercentage())
+                    .audioUrl(objectMapper.readTree(content.getContentDataJson()).get("audioUrl").asText())
+                    .message("Practice completed successfully")
+                    .build();
+        } catch (Exception e) {
+            throw new RuntimeException("Error completing practicing exercise", e);
+        }
+    }
 
 }

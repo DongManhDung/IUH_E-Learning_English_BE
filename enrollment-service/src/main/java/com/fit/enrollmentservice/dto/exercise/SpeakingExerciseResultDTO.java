@@ -16,6 +16,5 @@ public class SpeakingExerciseResultDTO {
     private double score;
     private Long contentId;
     private String expectedAnswer;
-    private String exerciseType;
     private Integer progressPercentage;
 }
