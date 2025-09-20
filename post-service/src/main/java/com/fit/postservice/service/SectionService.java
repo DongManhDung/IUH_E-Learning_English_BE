@@ -18,6 +18,7 @@ public class SectionService {
     private final SectionRepository sectionRepository;
     private final PostRepository postRepository;
 
+    // Tạo mới Section
     public SectionDTO createSection(SectionDTO dto) {
         Post post = postRepository.findById(dto.getPostId())
                 .orElseThrow(() -> new RuntimeException("Post not found"));
@@ -36,15 +37,18 @@ public class SectionService {
         return dto;
     }
 
+    // Lấy tất cả Section theo Post ID
     public List<SectionDTO> getSectionsByPostId(UUID postId) {
         return sectionRepository.findByPost_Id(postId).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    // Lấy Section theo ID
     public SectionDTO getSection(UUID id) {
         return sectionRepository.findById(id).map(this::toDTO)
                 .orElseThrow(() -> new RuntimeException("Section not found"));
     }
 
+    // Cập nhật Section
     public SectionDTO updateSection(UUID id, SectionDTO dto) {
         Section section = sectionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Section not found"));
@@ -59,10 +63,12 @@ public class SectionService {
         return toDTO(sectionRepository.save(section));
     }
 
+    // Xoá Section
     public void deleteSection(UUID id) {
         sectionRepository.deleteById(id);
     }
 
+    // Chuyển đổi Entity sang DTO
     private SectionDTO toDTO(Section section) {
         return new SectionDTO(
                 section.getSectionId(),
