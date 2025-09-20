@@ -39,6 +39,8 @@ dependencies {
 
     // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
     implementation("com.fasterxml.jackson.core:jackson-databind")
+
+    implementation("org.apache.poi:poi-ooxml:5.2.5")
 }
 
 tasks.withType<Test> {

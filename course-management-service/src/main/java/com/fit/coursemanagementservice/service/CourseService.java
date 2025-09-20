@@ -12,15 +12,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
 public class CourseService {
     private final CourseRepository courseRepository;
-    private final CourseContentRepository contentRepository;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+
 
     // Tạo mới một khóa học
     public Course createCourse(Course course) {
@@ -72,54 +71,6 @@ public class CourseService {
         }).orElse(false);
     }
 
-    // Thêm CourseContent vào Course
-    public CourseContent addCourseContent(UUID courseId, CourseContent content) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
-        content.setCourse(course);
-        return contentRepository.save(content);
-    }
-
-    // Lấy danh sách Content
-    public List<CourseContent> getAllContents(UUID courseId) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
-        return contentRepository.findByCourseOrderByOrderIndexAsc(course);
-    }
-
-    // Lấy Content theo ID
-    public CourseContent getContentById(Long contentId) {
-        return contentRepository.findById(contentId)
-                .orElseThrow(() -> new RuntimeException("Content not found"));
-    }
-
-    // Cập nhật Content
-    public CourseContent updateContent(Long contentId, CourseContentRequest request) throws JsonProcessingException {
-        CourseContent content = contentRepository.findById(contentId)
-                .orElseThrow(() -> new RuntimeException("Content not found"));
-
-        content.setContentType(request.getContentType());
-        content.setContentDataJson(objectMapper.writeValueAsString(request.getContentDataJson()));
-        content.setPreview(request.isPreview());
-        content.setOrderIndex(request.getOrderIndex());
-
-        return contentRepository.save(content);
-    }
-
-    // Xóa Content
-    public void deleteContent(Long contentId) {
-        CourseContent content = contentRepository.findById(contentId)
-                .orElseThrow(() -> new RuntimeException("Content not found"));
-        contentRepository.delete(content);
-    }
-
-    // Xem trước dữ liệu trong 1 Course theo ID
-    public List<CourseContent> getPreviewContents(UUID courseId) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
-        return contentRepository.findByCourseAndIsPreviewTrueOrderByOrderIndexAsc(course);
-    }
-
     // Tìm kiếm khóa học theo keyword mô tả
     public List<Course> searchCourses(String keyword) {
         return courseRepository.searchAllCoursesByKeyword(keyword);
@@ -157,4 +108,6 @@ public class CourseService {
     public List<Course> searchPublishedCourses(String keyword) {
         return courseRepository.searchPublishedCoursesByKeyword(CourseStatus.PUBLISHED, keyword);
     }
+
+
 }

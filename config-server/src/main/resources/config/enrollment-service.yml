@@ -14,3 +14,30 @@ spring:
 
 server:
   port: 8012
+
+feign:
+  hystrix:
+    enabled: true
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 5000
+        loggerLevel: full
+
+logging:
+  level:
+    com.fit.paymentservice.service: DEBUG
+    feign: DEBUG
+
+enrollment-service:
+  course-management-service-url: http://localhost:8008/course-management-service/api/courses
+
+assemblyai:
+  api-key: ${ASSEMBLYAI_API_KEY}
+
+openai:
+  api-key: ${OPENAI_API_KEY}
+  api-url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  timeout-ms: 30000
