@@ -1,5 +1,6 @@
 package com.fit.paymentservice.client;
 
+import com.fit.paymentservice.constant.PaymentMethod;
 import com.fit.paymentservice.dto.request.EnrollRequest;
 import com.fit.paymentservice.dto.response.EnrollResponse;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -22,5 +23,7 @@ public interface EnrollmentClient {
                           @RequestParam BigDecimal coursePrice,
                           @RequestParam UUID paymentId,
                           @RequestParam BigDecimal amountPaid,
-                          @RequestParam String currency);
+                          @RequestParam String currency,
+                          @RequestParam PaymentMethod paymentMethod
+    );
 }
