@@ -3,9 +3,13 @@ package com.fit.postservice.service;
 import com.fit.postservice.constant.PostCategory;
 import com.fit.postservice.constant.PostLevel;
 import com.fit.postservice.dto.EnumDTO;
+import com.fit.postservice.dto.PostDTO;
+import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
 import com.fit.postservice.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -82,5 +86,42 @@ public class PostService {
         return Arrays.stream(PostLevel.values())
                 .map(level -> new EnumDTO(level.name(), formatLabel(level.name())))
                 .collect(Collectors.toList());
+    }
+
+    // Tìm kiếm bài viết theo từ khóa gồm (title, keyword và category)
+    public SearchResponseDTO<PostDTO> searchByKeyword(String keyword, Pageable pageable) {
+        Page<Post> pageResult = postRepository.searchByKeyword(keyword, pageable);
+
+        List<PostDTO> content = pageResult.getContent().stream()
+                .map(post -> PostDTO.builder()
+                        .id(post.getId())
+                        .title(post.getTitle())
+                        .slug(post.getSlug())
+                        .thumbnailUrl(post.getThumbnailUrl())
+                        .metaDescription(post.getMetaDescription())
+                        .excerpt(post.getExcerpt())
+                        .authorId(post.getAuthorId())
+                        .youtubeUrl(post.getYoutubeUrl())
+                        .category(post.getCategory())
+                        .level(post.getLevel())
+                        .createdAt(post.getCreatedAt())
+                        .updatedAt(post.getUpdatedAt())
+                        .viewCount(post.getViewCount())
+                        .likeCount(post.getLikeCount())
+                        .seoTitle(post.getSeoTitle())
+                        .keywords(post.getKeywords())
+                        .readingTime(post.getReadingTime())
+                        .build()
+                )
+                .toList();
+
+        return new SearchResponseDTO<>(
+                content,
+                pageResult.getNumber(),
+                pageResult.getSize(),
+                pageResult.getTotalElements(),
+                pageResult.getTotalPages(),
+                pageResult.isLast()
+        );
     }
 }

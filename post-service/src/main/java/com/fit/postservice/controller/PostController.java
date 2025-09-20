@@ -1,9 +1,15 @@
 package com.fit.postservice.controller;
 
 import com.fit.postservice.dto.EnumDTO;
+import com.fit.postservice.dto.PostDTO;
+import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
 import com.fit.postservice.service.PostService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,8 +58,28 @@ public class PostController {
         return ResponseEntity.ok(postService.getAllPostCategories());
     }
 
+    // Lấy tất cả Post Level
     @GetMapping("/get-all-post-levels")
     public ResponseEntity<List<EnumDTO>> getPostLevels() {
         return ResponseEntity.ok(postService.getAllPostLevels());
+    }
+
+    // Tìm kiếm bài viết theo từ khóa gồm (title, keyword và category)
+    @GetMapping("/search-posts-by-keyword")
+    public ResponseEntity<SearchResponseDTO<PostDTO>> searchPosts(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
+    ) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending()
+                        : Sort.by(sortBy).descending()
+        );
+
+        return ResponseEntity.ok(postService.searchByKeyword(keyword, pageable));
     }
 }
