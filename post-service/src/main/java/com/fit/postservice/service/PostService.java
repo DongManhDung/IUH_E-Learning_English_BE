@@ -1,10 +1,12 @@
 package com.fit.postservice.service;
 
+import com.fit.postservice.client.OpenAIClient;
 import com.fit.postservice.constant.PostCategory;
 import com.fit.postservice.constant.PostLevel;
 import com.fit.postservice.dto.EnumDTO;
 import com.fit.postservice.dto.PostDTO;
 import com.fit.postservice.dto.SectionDTO;
+import com.fit.postservice.dto.SeoResultDTO;
 import com.fit.postservice.dto.response.PostDetailResponseDTO;
 import com.fit.postservice.dto.response.SearchResponseDTO;
 import com.fit.postservice.entity.Post;
@@ -32,6 +34,7 @@ public class PostService {
     private final PostRepository postRepository;
     private final SectionRepository sectionRepository;
     private final PostLikeRepository postLikeRepository;
+    private final OpenAIClient openAIClient;
 
     // Hiển thị tất cả bài viết
     public List<Post> getAllPosts() {
@@ -50,6 +53,13 @@ public class PostService {
         post.setUpdatedAt(LocalDateTime.now());
         post.setViewCount(0);
         post.setLikeCount(0);
+
+        // Tự động tạo SEO title và keywords nếu không có
+        if (post.getSeoTitle() == null || post.getSeoTitle().isBlank()) {
+            SeoResultDTO seo = openAIClient.generateSeo(post.getTitle(), post.getMetaDescription());
+            post.setSeoTitle(seo.getSeoTitle());
+            post.setKeywords(seo.getKeywords());
+        }
 
         Post saved = postRepository.save(post);
 
