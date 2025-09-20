@@ -15,6 +15,7 @@ import com.fit.postservice.entity.Section;
 import com.fit.postservice.repository.PostLikeRepository;
 import com.fit.postservice.repository.PostRepository;
 import com.fit.postservice.repository.SectionRepository;
+import com.fit.postservice.util.SlugUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -61,6 +62,11 @@ public class PostService {
             post.setKeywords(seo.getKeywords());
         }
 
+        // Tự động tạo slug nếu chưa có
+        if (post.getSlug() == null || post.getSlug().isBlank()) {
+            post.setSlug(SlugUtil.generateSlug(post.getTitle()));
+        }
+
         Post saved = postRepository.save(post);
 
         // Gọi updateReadingTime sau khi tạo Post
@@ -73,7 +79,11 @@ public class PostService {
     public Post updatePost(UUID id, Post updated) {
         Post existing = getPostById(id);
         existing.setTitle(updated.getTitle());
-        existing.setSlug(updated.getSlug());
+        existing.setSlug(
+                (updated.getSlug() == null || updated.getSlug().isBlank())
+                        ? SlugUtil.generateSlug(updated.getTitle())
+                        : updated.getSlug()
+        );
         existing.setThumbnailUrl(updated.getThumbnailUrl());
         existing.setMetaDescription(updated.getMetaDescription());
         existing.setExcerpt(updated.getExcerpt());

@@ -44,6 +44,9 @@ dependencies {
     // Spring Dotenv for .env file support
     // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
     implementation("me.paulschwarz:spring-dotenv:4.0.0")
+
+    // https://mvnrepository.com/artifact/com.ibm.icu/icu4j
+    implementation("com.ibm.icu:icu4j:77.1")
 }
 
 tasks.withType<Test> {
