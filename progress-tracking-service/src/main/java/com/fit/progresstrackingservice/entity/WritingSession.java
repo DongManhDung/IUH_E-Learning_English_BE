@@ -1,23 +1,35 @@
 package com.fit.progresstrackingservice.entity;
 
+import lombok.Data;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 
 import java.time.LocalDateTime;
-
+@Data
 @DynamoDbBean
 public class WritingSession {
     private Long id;
     private String userId;
-    private Long topicId;
-    private double pronunciationScore;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Long writingId;
+    private String status;
+    private LocalDateTime startTime;
+    private LocalDateTime completedAt;
+    private LocalDateTime endTime;
+    private String userContent; // Nội dung bài viết của user
+    private Long timeSpentSeconds; // Thời gian viết (giây)
 
-    public WritingSession() {
-    }
+    // Kết quả đánh giá
+    private Long grammaticalAccuracy; // Điểm ngữ pháp
+    private String rewrittenContent; // Nội dung đã được sửa lỗi
+    private String strengths; // Điểm mạnh
+    private String weaknesses; // Điểm yếu
+    private Double totalScore; // Tổng điểm
+    private String commentEval; // Nhận xét đánh giá
+
+    private Boolean isCompleted; // Đã hoàn thành chưa
+    private Double completionPercentage; // Phần trăm hoàn thành
 
     @DynamoDbPartitionKey
     @DynamoDbAttribute("id")
@@ -28,29 +40,5 @@ public class WritingSession {
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
 
-    @DynamoDbAttribute("topicId")
-    public Long getTopicId() { return topicId; }
-    public void setTopicId(Long topicId) { this.topicId = topicId; }
-
-    @DynamoDbAttribute("pronunciationScore")
-    public double getPronunciationScore() { return pronunciationScore; }
-    public void setPronunciationScore(double pronunciationScore) { this.pronunciationScore = pronunciationScore; }
-
-    @DynamoDbAttribute("createdAt")
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    @DynamoDbAttribute("updatedAt")
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-
-    @Override
-    public String toString() {
-        return "WritingSession{" +
-                "userId='" + userId + '\'' +
-                ", topicId=" + topicId +
-                ", pronunciationScore=" + pronunciationScore +
-                '}';
-    }
 }
 

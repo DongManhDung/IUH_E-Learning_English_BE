@@ -1,4 +1,37 @@
-:conversationId));
+package com.fit.listeningservice.service;
+
+import com.fit.listeningservice.dto.ListeningProgressDto;
+import com.fit.listeningservice.dto.UserAnswer;
+import com.fit.listeningservice.entity.Conversation;
+import com.fit.listeningservice.entity.Test;
+import com.fit.listeningservice.entity.Question;
+import com.fit.listeningservice.repository.ConversationRepository;
+import com.fit.listeningservice.repository.TestRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ListeningService {
+
+    private final ConversationRepository conversationRepository;
+    private final TestRepository testRepository;
+    private final MessageProducer messageProducer;
+
+    /**
+     * Bắt đầu một conversation listening
+     */
+    public Conversation startConversation(Long userId, Long conversationId) {
+        log.info("User {} starting conversation {}", userId, conversationId);
+
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new RuntimeException("Conversation not found with id: " + conversationId));
+
         
         // Gửi message bắt đầu conversation
         messageProducer.sendConversationStarted(
