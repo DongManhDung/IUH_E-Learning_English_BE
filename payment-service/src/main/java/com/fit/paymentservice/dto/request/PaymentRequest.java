@@ -21,4 +21,5 @@ public class PaymentRequest {
     private String redirectUrl;
     private String ipAddress;
     private String txnRef;
+    private String orderId;
 }

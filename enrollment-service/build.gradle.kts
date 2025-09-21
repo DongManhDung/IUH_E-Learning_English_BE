@@ -36,6 +36,30 @@ dependencies {
 
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-config
     implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
+
+    // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-openfeign
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign:4.2.2")
+
+    // Spring WebFlux WebClient cho AssemblyAI API
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-webflux
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
+    // Spring Dotenv for .env file support
+    // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
+    implementation("me.paulschwarz:spring-dotenv:4.0.0")
+
+    // Apache Commons Text (optional, so sánh fuzzy từ)
+    // https://mvnrepository.com/artifact/org.apache.commons/commons-text
+    implementation("org.apache.commons:commons-text:1.14.0")
+
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-json
+    implementation("org.springframework.boot:spring-boot-starter-json:3.5.5")
+
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-validation
+    implementation("org.springframework.boot:spring-boot-starter-validation:3.5.5")
+
+    // https://mvnrepository.com/artifact/com.ibm.icu/icu4j
+    implementation("com.ibm.icu:icu4j:77.1")
 }
 
 tasks.withType<Test> {

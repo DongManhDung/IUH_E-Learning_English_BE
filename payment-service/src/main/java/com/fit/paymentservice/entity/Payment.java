@@ -52,4 +52,7 @@ public class Payment {
 
     @Column(unique = true, name = "txn_ref")
     private String txnRef;
+
+    @Column(name = "order_id", unique = true)
+    private String orderId;
 }
