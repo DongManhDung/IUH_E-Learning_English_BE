@@ -55,7 +55,7 @@ public class SpeakingSessionService {
                 existing.setIsCompleted(session.getIsCompleted());
                 existing.setCompletedAt(session.getCompletedAt());
                 existing.setPronunciationScore(session.getPronunciationScore());
-                existing.setAccuracyPercent(session.getAccuracyPercent());
+                existing.setPronunciationScore(session.getPronunciationScore());
                 existing.setDifficulty(session.getDifficulty());
                 
                 log.info("Cập nhật speaking session có sẵn: {}", session.getId());
@@ -96,21 +96,7 @@ public class SpeakingSessionService {
         }
     }
     
-    /**
-     * Lấy sessions của user trong khoảng thời gian
-     * Quan trọng để tạo báo cáo tiến độ theo thời gian
-     */
-    public List<SpeakingSession> getSessionsByUserAndDateRange(Long userId, 
-                                                              LocalDateTime startDate, 
-                                                              LocalDateTime endDate) {
-        try {
-            return speakingSessionRepository.findByUserIdAndCompletedAtBetween(userId, startDate, endDate);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy speaking sessions theo thời gian cho user {}: {}", 
-                     userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu theo thời gian", e);
-        }
-    }
+
     
     /**
      * Lấy sessions theo topic để theo dõi tiến độ từng chủ đề
@@ -138,12 +124,12 @@ public class SpeakingSessionService {
             }
             
             double totalAccuracy = sessions.stream()
-                    .filter(session -> session.getAccuracyPercent() != null)
-                    .mapToDouble(SpeakingSession::getAccuracyPercent)
+                    .filter(session -> session.getPronunciationScore() != null)
+                    .mapToDouble(SpeakingSession::getPronunciationScore)
                     .sum();
                     
             long validSessions = sessions.stream()
-                    .filter(session -> session.getAccuracyPercent() != null)
+                    .filter(session -> session.getPronunciationScore() != null)
                     .count();
                     
             return validSessions > 0 ? totalAccuracy / validSessions : 0.0;
@@ -203,8 +189,8 @@ public class SpeakingSessionService {
         try {
             List<SpeakingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
-                    .filter(session -> session.getAccuracyPercent() != null)
-                    .mapToDouble(SpeakingSession::getAccuracyPercent)
+                    .filter(session -> session.getPronunciationScore() != null)
+                    .mapToDouble(SpeakingSession::getPronunciationScore)
                     .max()
                     .orElse(0.0);
         } catch (Exception e) {
@@ -213,19 +199,8 @@ public class SpeakingSessionService {
         }
     }
     
-    /**
-     * Lấy sessions gần đây nhất
-     * Hiển thị hoạt động speaking gần đây
-     */
-    public List<SpeakingSession> getRecentSessions(Long userId, int limit) {
-        try {
-            return speakingSessionRepository.findTopByUserIdOrderByCompletedAtDesc(userId, limit);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy speaking session gần đây cho user {}: {}", userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu session gần đây", e);
-        }
-    }
-    
+
+
     /**
      * Phân tích xu hướng cải thiện speaking theo thời gian
      * Quan trọng để đưa ra feedback động lực cho user
@@ -235,7 +210,7 @@ public class SpeakingSessionService {
             LocalDateTime endDate = LocalDateTime.now();
             LocalDateTime startDate = endDate.minusDays(days);
             
-            List<SpeakingSession> recentSessions = getSessionsByUserAndDateRange(userId, startDate, endDate);
+            List<SpeakingSession> recentSessions = speakingSessionRepository.findCompletedSessionsByDateRange(userId, startDate, endDate);
             
             if (recentSessions.size() < 2) {
                 return 0.0;
@@ -246,15 +221,15 @@ public class SpeakingSessionService {
             
             double firstHalfAvg = recentSessions.stream()
                     .limit(midPoint)
-                    .filter(session -> session.getAccuracyPercent() != null)
-                    .mapToDouble(SpeakingSession::getAccuracyPercent)
+                    .filter(session -> session.getPronunciationScore() != null)
+                    .mapToDouble(SpeakingSession::getPronunciationScore)
                     .average()
                     .orElse(0.0);
                     
             double secondHalfAvg = recentSessions.stream()
                     .skip(midPoint)
-                    .filter(session -> session.getAccuracyPercent() != null)
-                    .mapToDouble(SpeakingSession::getAccuracyPercent)
+                    .filter(session -> session.getPronunciationScore() != null)
+                    .mapToDouble(SpeakingSession::getPronunciationScore)
                     .average()
                     .orElse(0.0);
                     
@@ -264,7 +239,24 @@ public class SpeakingSessionService {
             return 0.0;
         }
     }
-    
+    public List<SpeakingSession> getRecentSessions(Long userId,int limit) {
+        LocalDateTime  now = LocalDateTime.now();
+        LocalDateTime end= now.minusDays(limit);
+        try{
+            return speakingSessionRepository.findCompletedSessionsByDateRange(userId, now, end);
+
+        }catch (Exception e){
+            throw new RuntimeException("no found session recents",e);
+        }
+    }
+
+    public List<SpeakingSession> getSessionsByUserAndDateRange(Long userId, LocalDateTime start,LocalDateTime end){
+        try{
+            return speakingSessionRepository.findByUserIdAndCompletedAtBetween(userId, start, end);
+        }catch (Exception e){
+            throw new RuntimeException("khong the lqay du lieu",e);
+        }
+    }
     /**
      * Xóa speaking session
      */

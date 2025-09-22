@@ -47,15 +47,5 @@ public class DailyGoalResponse {
     private String motivationalMessage;
     private String nextRecommendation; // gợi ý activity tiếp theo
     
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class SkillGoalProgress {
-        private String skillName; // listening, speaking, writing, reading, practicing
-        private Integer targetMinutes; // mục tiêu thời gian cho skill này
-        private Integer completedMinutes; // thời gian đã học
-        private Double completionRate; // % hoàn thành
-        private Boolean isCompleted; // đã hoàn thành mục tiêu skill này?
-    }
+
 }

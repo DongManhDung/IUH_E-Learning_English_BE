@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @DynamoDbBean
 public class WritingSession {
     private Long id;
-    private String userId;
+    private Long userId;
     private Long writingId;
     private String status;
     private LocalDateTime startTime;
@@ -37,8 +37,8 @@ public class WritingSession {
     public void setId(Long id) { this.id = id; }
 
     @DynamoDbAttribute("userId")
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
 
 }
 

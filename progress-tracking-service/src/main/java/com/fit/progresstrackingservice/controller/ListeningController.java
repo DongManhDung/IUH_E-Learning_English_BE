@@ -2,6 +2,7 @@ package com.fit.progresstrackingservice.controller;
 
 import com.fit.progresstrackingservice.dto.ListeningSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
+import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
 import com.fit.progresstrackingservice.entity.ListeningSession;
 import com.fit.progresstrackingservice.service.ListeningSessionService;
 import lombok.RequiredArgsConstructor;
@@ -85,12 +86,10 @@ public class ListeningController {
     @GetMapping("/user/{userId}/date-range")
     public ResponseEntity<ApiResponse<List<ListeningSessionDTO>>> getSessionsByDateRange(
             @PathVariable Long userId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+            @RequestParam(defaultValue = "10") int limit) {
         
         try {
-            List<ListeningSession> sessions = listeningSessionService
-                    .getSessionsByUserAndDateRange(userId, startDate, endDate);
+            List<ListeningSession> sessions = listeningSessionService.getUserIdDateRecent(userId,limit);
                     
             List<ListeningSessionDTO> sessionDTOs = sessions.stream()
                     .map(this::convertToDTO)
@@ -106,37 +105,14 @@ public class ListeningController {
         }
     }
     
-    /**
-     * Lấy sessions gần đây nhất của user
-     * GET /progress-tracking/api/listening/user/{userId}/recent
-     */
-    @GetMapping("/user/{userId}/recent")
-    public ResponseEntity<ApiResponse<List<ListeningSessionDTO>>> getRecentSessions(
-            @PathVariable Long userId,
-            @RequestParam(defaultValue = "10") int limit) {
-        
-        try {
-            List<ListeningSession> sessions = listeningSessionService.getRecentSessions(userId, limit);
-            List<ListeningSessionDTO> sessionDTOs = sessions.stream()
-                    .map(this::convertToDTO)
-                    .collect(Collectors.toList());
-            
-            return ResponseEntity.ok(ApiResponse.success(sessionDTOs, 
-                    "Lấy listening sessions gần đây thành công"));
-                    
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy recent listening sessions: {}", e.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(ApiResponse.error("Không thể lấy dữ liệu sessions gần đây"));
-        }
-    }
+
     
     /**
      * Lấy thống kê listening của user
      * GET /progress-tracking/api/listening/user/{userId}/stats
      */
     @GetMapping("/user/{userId}/stats")
-    public ResponseEntity<ApiResponse<ListeningStatsDTO>> getListeningStats(
+    public ResponseEntity<ApiResponse<AnalyticStatsDTO>> getListeningStats(
             @PathVariable Long userId) {
         
         try {
@@ -146,12 +122,12 @@ public class ListeningController {
             Long completedTests = listeningSessionService.countCompletedTests(userId);
             Double highestScore = listeningSessionService.getHighestScore(userId);
             
-            ListeningStatsDTO stats = ListeningStatsDTO.builder()
+            AnalyticStatsDTO stats = AnalyticStatsDTO.builder()
                     .userId(userId)
                     .averageAccuracy(avgAccuracy)
-                    .totalStudyTimeSeconds(totalTime)
-                    .completedTestCount(completedTests)
-                    .highestScore(highestScore)
+                    .totalTimeSeconds(totalTime)
+                    .completedCount(completedTests)
+                    .highestAccuracy(highestScore)
                     .build();
             
             return ResponseEntity.ok(ApiResponse.success(stats, 
@@ -196,7 +172,7 @@ public class ListeningController {
      */
     private ListeningSessionDTO convertToDTO(ListeningSession session) {
         return ListeningSessionDTO.builder()
-                .id(session.getId())
+                .Id(session.getId())
                 .userId(session.getUserId())
                 .conversationId(session.getConversationId())
                 .testId(session.getTestId())
@@ -214,18 +190,5 @@ public class ListeningController {
                 .build();
     }
     
-    /**
-     * DTO cho thống kê listening
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class ListeningStatsDTO {
-        private Long userId;
-        private Double averageAccuracy; // độ chính xác trung bình
-        private Long totalStudyTimeSeconds; // tổng thời gian học
-        private Long completedTestCount; // số test hoàn thành
-        private Double highestScore; // điểm cao nhất
-    }
+
 }

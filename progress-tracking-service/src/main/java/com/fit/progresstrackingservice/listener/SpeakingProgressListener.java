@@ -2,7 +2,10 @@ package com.fit.progresstrackingservice.listener;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.SpeakingProgressDto;
+import com.fit.progresstrackingservice.dto.ResultDialogueDTO;
+//import com.fit.progresstrackingservice.dto.SpeakingProgressDto;
+import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
+import com.fit.progresstrackingservice.entity.ResultDialogueSpeaking;
 import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.service.SpeakingSessionService;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +25,8 @@ public class SpeakingProgressListener {
     private final SpeakingSessionService speakingSessionService;
     private final ObjectMapper objectMapper;
     
-    @RabbitListener(queues = RabbitConfig.SPEAKING_PROGRESS_QUEUE)
-    public void handleSpeakingProgress(SpeakingProgressDto progressDto) {
+    @RabbitListener(queues = RabbitConfig.SPEAKING_QUEUE)
+    public void handleSpeakingProgress(SpeakingSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ speaking cho userId: {}, topicId: {}, dialogueId: {}", 
                 progressDto.getUserId(), progressDto.getTopicId(), progressDto.getDialogueId());
@@ -45,12 +48,12 @@ public class SpeakingProgressListener {
     /**
      * Chuyển đổi SpeakingProgressDto thành SpeakingSession entity
      */
-    private SpeakingSession convertToEntity(SpeakingProgressDto dto) {
+    private SpeakingSession convertToEntity(SpeakingSessionDTO dto) {
         SpeakingSession session = new SpeakingSession();
         
         // Tạo unique ID từ userId, topicId và dialogueId
         session.setId(generateSessionId(dto.getUserId(), dto.getTopicId(), dto.getDialogueId()));
-        session.setUserId(String.valueOf(dto.getUserId()));
+        session.setUserId(dto.getUserId());
         session.setTopicId(dto.getTopicId());
         session.setDialogueId(dto.getDialogueId());
         session.setStatus(dto.getStatus());
@@ -60,12 +63,17 @@ public class SpeakingProgressListener {
         session.setCompletedAt(dto.getCompletedAt());
         
         // Xử lý kết quả dialogue nếu có
-        if (dto.getResultDiagues() != null) {
+        if (dto.getResultDialogueDTO() != null) {
             // Convert ResultDialogueDTO to ResultDialogueSpeaking entity
-            // session.setResultDialogueSpeaking(convertResultDialogue(dto.getResultDiagues()));
-            
-            // Tính điểm pronunciation từ accuracy percent
-            session.setPronunciationScore(dto.getResultDiagues().getAccuracyPercent());
+           ResultDialogueSpeaking resultDialogueDTO = new ResultDialogueSpeaking();
+            resultDialogueDTO.setDialogueId(dto.getDialogueId());
+            resultDialogueDTO.setExpectedAnswer(dto.getResultDialogueDTO().getExpectedAnswer());
+            resultDialogueDTO.setQuestionText(dto.getResultDialogueDTO().getQuestionText());
+            resultDialogueDTO.setQuestionAudioUrl(dto.getResultDialogueDTO().getQuestionAudioUrl());
+            resultDialogueDTO.setUserTranscript(dto.getResultDialogueDTO().getUserTranscript());
+            resultDialogueDTO.setAccuracyPercent(dto.getResultDialogueDTO().getAccuracyPercent());
+            resultDialogueDTO.setFeedback(dto.getResultDialogueDTO().getFeedback());
+            session.setResultDialogueSpeaking(resultDialogueDTO);
         }
         
         return session;

@@ -1,5 +1,7 @@
 package com.fit.progresstrackingservice.entity;
 
+import lombok.Builder;
+import lombok.Data;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
@@ -11,7 +13,7 @@ import java.util.List;
 @DynamoDbBean
 public class ListeningSession {
     private Long Id;
-    private Long userId;s
+    private Long userId;
     private Long conversationId;
     private Long testId;
     private String partName;
@@ -42,15 +44,6 @@ public class ListeningSession {
     }
 
 
-    @DynamoDbSortKey
-    @DynamoDbAttribute("userId")
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 }
 
 

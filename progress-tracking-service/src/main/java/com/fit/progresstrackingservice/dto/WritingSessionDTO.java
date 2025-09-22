@@ -20,32 +20,22 @@ public class WritingSessionDTO {
     private Long id;
     private Long userId;
     private Long writingId;
-    private String writingType; // essay, email, story, report...
-    private String topic; // chủ đề bài viết
-    private Integer wordCount; // số từ trong bài viết
-    private Long timeSpent; // thời gian viết (giây)
-    
-    // Điểm số từ AI evaluation
-    private Double grammarScore;
-    private Double vocabularyScore;
-    private Double organizationScore;
-    private Double overallScore;
-    
-    private String status; // STARTED, SUBMITTED, EVALUATED, COMPLETED
-    private Boolean isCompleted;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private String status;
     private LocalDateTime startTime;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime submittedAt;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime evaluatedAt;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime completedAt;
-    
-    // Feedback từ AI (không trả về nội dung bài viết gốc để bảo mật)
-    private String feedback;
+    private LocalDateTime endTime;
+    private String userContent; // Nội dung bài viết của user
+    private Long timeSpentSeconds; // Thời gian viết (giây)
+
+    // Kết quả đánh giá
+    private Long grammaticalAccuracy; // Điểm ngữ pháp
+    private String rewrittenContent; // Nội dung đã được sửa lỗi
+    private String strengths; // Điểm mạnh
+    private String weaknesses; // Điểm yếu
+    private Double totalScore; // Tổng điểm
+    private String commentEval; // Nhận xét đánh giá
+
+    private Boolean isCompleted; // Đã hoàn thành chưa
+    private Double completionPercentage; // Phần trăm hoàn thành
+
 }

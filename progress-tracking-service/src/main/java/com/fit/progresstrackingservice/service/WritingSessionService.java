@@ -1,9 +1,13 @@
 package com.fit.progresstrackingservice.service;
 
+import com.fit.progresstrackingservice.dto.response.ApiResponse;
+import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
+import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import com.fit.progresstrackingservice.repository.WritingSessionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -51,15 +55,18 @@ public class WritingSessionService {
             if (existingSession.isPresent()) {
                 // Cập nhật session hiện tại
                 WritingSession existing = existingSession.get();
-                existing.setScore(session.getScore());
+                existing.setCommentEval(session.getCommentEval());
                 existing.setIsCompleted(session.getIsCompleted());
                 existing.setCompletedAt(session.getCompletedAt());
-                existing.setWordCount(session.getWordCount());
-                existing.setWritingTime(session.getWritingTime());
-                existing.setDifficultyLevel(session.getDifficultyLevel());
-                existing.setGrammarScore(session.getGrammarScore());
-                existing.setVocabularyScore(session.getVocabularyScore());
-                existing.setStructureScore(session.getStructureScore());
+                existing.setStatus(session.getStatus());
+                existing.setStrengths(session.getStrengths());
+                existing.setGrammaticalAccuracy(session.getGrammaticalAccuracy());
+                existing.setCompletedAt(session.getCompletedAt());
+                existing.setIsCompleted(session.getIsCompleted());
+                existing.setWeaknesses(session.getWeaknesses());
+                existing.setTotalScore(session.getTotalScore());
+                existing.setRewrittenContent(session.getRewrittenContent());
+
                 
                 log.info("Cập nhật writing session có sẵn: {}", session.getId());
                 return writingSessionRepository.save(existing);
@@ -103,86 +110,19 @@ public class WritingSessionService {
      * Lấy sessions trong khoảng thời gian
      * Quan trọng để tạo báo cáo tiến độ writing theo thời gian
      */
-    public List<WritingSession> getSessionsByUserAndDateRange(Long userId, 
+    public List<WritingSession> getSessionsByUserAndDateRange(Long userId,
                                                              LocalDateTime startDate, 
                                                              LocalDateTime endDate) {
         try {
-            return writingSessionRepository.findByUserIdAndCompletedAtBetween(userId, startDate, endDate);
+            return writingSessionRepository.findCompletedSessionsByDateRange(userId, startDate, endDate);
         } catch (Exception e) {
             log.error("Lỗi khi lấy writing sessions theo thời gian cho user {}: {}", 
                      userId, e.getMessage());
             throw new RuntimeException("Không thể lấy dữ liệu theo thời gian", e);
         }
     }
-    
-    /**
-     * Lấy sessions theo writing type để phân tích kỹ năng
-     * Giúp xác định user mạnh ở loại writing nào (essay, email, story...)
-     */
-    public List<WritingSession> getSessionsByUserAndType(Long userId, String writingType) {
-        try {
-            return writingSessionRepository.findByUserIdAndWritingType(userId, writingType);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy writing sessions theo type cho user {}: {}", 
-                     userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu theo writing type", e);
-        }
-    }
-    
-    /**
-     * Tính điểm grammar trung bình
-     * Quan trọng để đánh giá kỹ năng ngữ pháp trong writing
-     */
-    public Double calculateAverageGrammarScore(Long userId) {
-        try {
-            List<WritingSession> sessions = getSessionsByUserId(userId);
-            if (sessions.isEmpty()) {
-                return 0.0;
-            }
-            
-            double totalScore = sessions.stream()
-                    .filter(session -> session.getGrammarScore() != null)
-                    .mapToDouble(WritingSession::getGrammarScore)
-                    .sum();
-                    
-            long validSessions = sessions.stream()
-                    .filter(session -> session.getGrammarScore() != null)
-                    .count();
-                    
-            return validSessions > 0 ? totalScore / validSessions : 0.0;
-        } catch (Exception e) {
-            log.error("Lỗi khi tính điểm grammar trung bình cho user {}: {}", userId, e.getMessage());
-            return 0.0;
-        }
-    }
-    
-    /**
-     * Tính điểm vocabulary trung bình
-     * Đánh giá khả năng sử dụng từ vựng trong writing
-     */
-    public Double calculateAverageVocabularyScore(Long userId) {
-        try {
-            List<WritingSession> sessions = getSessionsByUserId(userId);
-            if (sessions.isEmpty()) {
-                return 0.0;
-            }
-            
-            double totalScore = sessions.stream()
-                    .filter(session -> session.getVocabularyScore() != null)
-                    .mapToDouble(WritingSession::getVocabularyScore)
-                    .sum();
-                    
-            long validSessions = sessions.stream()
-                    .filter(session -> session.getVocabularyScore() != null)
-                    .count();
-                    
-            return validSessions > 0 ? totalScore / validSessions : 0.0;
-        } catch (Exception e) {
-            log.error("Lỗi khi tính điểm vocabulary trung bình cho user {}: {}", userId, e.getMessage());
-            return 0.0;
-        }
-    }
-    
+
+
     /**
      * Tính điểm tổng thể trung bình
      * Đánh giá tổng quan kỹ năng writing
@@ -195,12 +135,12 @@ public class WritingSessionService {
             }
             
             double totalScore = sessions.stream()
-                    .filter(session -> session.getOverallScore() != null)
-                    .mapToDouble(WritingSession::getOverallScore)
+                    .filter(session -> session.getTotalScore() != null)
+                    .mapToDouble(WritingSession::getTotalScore)
                     .sum();
                     
             long validSessions = sessions.stream()
-                    .filter(session -> session.getOverallScore() != null)
+                    .filter(session -> session.getTotalScore() != null)
                     .count();
                     
             return validSessions > 0 ? totalScore / validSessions : 0.0;
@@ -226,22 +166,7 @@ public class WritingSessionService {
         }
     }
     
-    /**
-     * Tính tổng số từ đã viết
-     * Theo dõi output và volume của user trong writing
-     */
-    public Long calculateTotalWordsWritten(Long userId) {
-        try {
-            List<WritingSession> sessions = getSessionsByUserId(userId);
-            return sessions.stream()
-                    .filter(session -> session.getWordCount() != null)
-                    .mapToLong(WritingSession::getWordCount)
-                    .sum();
-        } catch (Exception e) {
-            log.error("Lỗi khi tính tổng số từ viết cho user {}: {}", userId, e.getMessage());
-            return 0L;
-        }
-    }
+
     
     /**
      * Tính tổng thời gian viết
@@ -251,8 +176,8 @@ public class WritingSessionService {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
-                    .filter(session -> session.getTimeSpent() != null)
-                    .mapToLong(WritingSession::getTimeSpent)
+                    .filter(session -> session.getTimeSpentSeconds() != null)
+                    .mapToLong(WritingSession::getTimeSpentSeconds)
                     .sum();
         } catch (Exception e) {
             log.error("Lỗi khi tính tổng thời gian viết cho user {}: {}", userId, e.getMessage());
@@ -267,8 +192,8 @@ public class WritingSessionService {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
-                    .filter(session -> session.getOverallScore() != null)
-                    .mapToDouble(WritingSession::getOverallScore)
+                    .filter(session -> session.getTotalScore() != null)
+                    .mapToDouble(WritingSession::getTotalScore)
                     .max()
                     .orElse(0.0);
         } catch (Exception e) {
@@ -276,19 +201,9 @@ public class WritingSessionService {
             return 0.0;
         }
     }
-    
-    /**
-     * Lấy sessions gần đây nhất
-     */
-    public List<WritingSession> getRecentSessions(Long userId, int limit) {
-        try {
-            return writingSessionRepository.findTopByUserIdOrderByCompletedAtDesc(userId, limit);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy writing session gần đây cho user {}: {}", userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu session gần đây", e);
-        }
-    }
-    
+
+
+
     /**
      * Phân tích xu hướng cải thiện writing theo thời gian
      * Quan trọng để đưa ra feedback và động lực cho user
@@ -306,18 +221,18 @@ public class WritingSessionService {
             
             // So sánh điểm trung bình nửa đầu và nửa cuối
             int midPoint = recentSessions.size() / 2;
-            
+
             double firstHalfAvg = recentSessions.stream()
                     .limit(midPoint)
-                    .filter(session -> session.getOverallScore() != null)
-                    .mapToDouble(WritingSession::getOverallScore)
+                    .filter(session -> session.getTotalScore() != null)
+                    .mapToDouble(WritingSession::getTotalScore)
                     .average()
                     .orElse(0.0);
                     
             double secondHalfAvg = recentSessions.stream()
                     .skip(midPoint)
-                    .filter(session -> session.getOverallScore() != null)
-                    .mapToDouble(WritingSession::getOverallScore)
+                    .filter(session -> session.getTotalScore() != null)
+                    .mapToDouble(WritingSession::getTotalScore)
                     .average()
                     .orElse(0.0);
                     
@@ -345,4 +260,30 @@ public class WritingSessionService {
             return false;
         }
     }
+    public AnalyticStatsDTO getUserStats(Long userId) {
+        try {
+            // Tính toán các thống kê
+            Double avgAccuracy = calculateAverageOverallScore(userId);
+            Long completedDialogues = countCompletedWritings(userId);
+            Long totalTime = calculateTotalWritingTime(userId);
+            Double highestAccuracy = getHighestOverallScore(userId);
+            Double improvementTrend = calculateWritingImprovementTrend(userId,30);
+
+            AnalyticStatsDTO stats = AnalyticStatsDTO.builder()
+                    .userId(userId)
+                    .averageAccuracy(avgAccuracy)
+                    .completedCount(completedDialogues)
+                    .totalTimeSeconds(totalTime)
+                    .highestAccuracy(highestAccuracy)
+                    .improvementTrend(improvementTrend)
+                    .build();
+
+            return stats;
+
+        } catch (Exception e) {
+            log.error("Lỗi khi lấy thống kê writing cho user {}: {}", userId, e.getMessage());
+            throw new RuntimeException("Not found stats with writing",e);
+        }
+    }
+
 }

@@ -8,7 +8,6 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 @Data
 @DynamoDbBean
 public class UserPracticeAnswer {
-    private Long activityId;
     private Integer questionNumber;
     private String questionText;
     private String userAnswer;
@@ -17,14 +16,5 @@ public class UserPracticeAnswer {
     private String questionType; // "multiple_choice", "fill_blank", "true_false", etc.
     private Double timeSpentSeconds;
 
-    @DynamoDbPartitionKey
-    @DynamoDbAttribute("activityId")
 
-    public Long getActivityId() {
-        return activityId;
-    }
-
-    public void setActivityId(Long activityId) {
-        this.activityId = activityId;
-    }
 }

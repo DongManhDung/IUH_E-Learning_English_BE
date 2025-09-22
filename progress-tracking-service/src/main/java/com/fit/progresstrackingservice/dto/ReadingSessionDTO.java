@@ -1,12 +1,14 @@
 package com.fit.progresstrackingservice.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fit.progresstrackingservice.entity.UserAnswerReading;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO để truyền thông tin session reading qua API
@@ -19,29 +21,25 @@ import java.time.LocalDateTime;
 public class ReadingSessionDTO {
     private Long id;
     private Long userId;
-    private Long passageId;
-    private String title; // tiêu đề bài đọc
-    private String genre; // thể loại: news, story, academic...
-    private String difficulty; // easy, medium, hard
-    private Integer wordCount; // số từ trong passage
-    private Long timeSpent; // thời gian đọc (giây)
-    private Double readingSpeed; // words per minute
-    
-    // Kết quả comprehension questions
+    private Long testId;
+    private Long sectionId;
+    private Long itemId; // Main field, not deprecated
+    private Long questionId; // Thêm questionId để track câu hỏi cụ thể
+    private String sectionType; // "part1", "part2", "part3", "part4", "part5", "part6", "part7"
+    private LocalDateTime startTime;
+    private LocalDateTime endTime;
     private Integer totalQuestions;
     private Integer correctAnswers;
-    private Double accuracyPercent;
-    private Double comprehensionScore;
-    
-    private String status; // STARTED, COMPLETED
+    private Double accuracy;
+    private Integer completionPercentage;
+    private Long timeSpentSeconds;
+    private String difficulty;
     private Boolean isCompleted;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime startTime;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime completedAt;
-    
-    // Thông tin phản hồi (không trả về nội dung passage để tiết kiệm bandwidth)
-    private String feedback;
+    private List<UserAnswerDto> answers;
+
+    // Additional fields for full compatibility with JSON message
+    private Long timeSpent; // Duplicate of timeSpentSeconds for compatibility
+    private String status; // STARTED, IN_PROGRESS, COMPLETED
+    private LocalDateTime completedAt; // Same as endTime for compatibility
+
 }

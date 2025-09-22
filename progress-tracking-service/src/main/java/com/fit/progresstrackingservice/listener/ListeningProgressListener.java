@@ -1,7 +1,7 @@
 package com.fit.progresstrackingservice.listener;
 
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.ListeningProgressDto;
+import com.fit.progresstrackingservice.dto.ListeningSessionDTO;
 import com.fit.progresstrackingservice.entity.ListeningSession;
 import com.fit.progresstrackingservice.service.ListeningSessionService;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +20,8 @@ public class ListeningProgressListener {
     
     private final ListeningSessionService listeningSessionService;
     
-    @RabbitListener(queues = RabbitConfig.LISTENING_PROGRESS_QUEUE)
-    public void handleListeningProgress(ListeningProgressDto progressDto) {
+    @RabbitListener(queues = RabbitConfig.LISTENING_QUEUE)
+    public void handleListeningProgress(ListeningSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ listening cho userId: {}, conversationId: {}, testId: {}", 
                 progressDto.getUserId(), progressDto.getConversationId(), progressDto.getTestId());
@@ -42,7 +42,7 @@ public class ListeningProgressListener {
     /**
      * Chuyển đổi ListeningProgressDto thành ListeningSession entity
      */
-    private ListeningSession convertToEntity(ListeningProgressDto dto) {
+    private ListeningSession convertToEntity(ListeningSessionDTO dto) {
         ListeningSession session = new ListeningSession();
         
         // Tạo unique ID

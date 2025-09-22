@@ -1,13 +1,22 @@
 package com.fit.progresstrackingservice.listener;
 
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.ReadingProgressDto;
+
+import com.fit.progresstrackingservice.dto.ReadingSessionDTO;
+import com.fit.progresstrackingservice.dto.UserAnswerDto;
 import com.fit.progresstrackingservice.entity.ReadingSession;
+import com.fit.progresstrackingservice.entity.UserAnswerReading;
 import com.fit.progresstrackingservice.service.ReadingSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Listener để nhận message tiến độ reading từ reading-service
@@ -20,8 +29,8 @@ public class ReadingProgressListener {
     
     private final ReadingSessionService readingSessionService;
     
-    @RabbitListener(queues = RabbitConfig.READING_PROGRESS_QUEUE)
-    public void handleReadingProgress(ReadingProgressDto progressDto) {
+    @RabbitListener(queues = RabbitConfig.READING_QUEUE)
+    public void handleReadingProgress(ReadingSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ reading cho userId: {}, testId: {}", 
                 progressDto.getUserId(), progressDto.getTestId());
@@ -42,14 +51,14 @@ public class ReadingProgressListener {
     /**
      * Chuyển đổi ReadingProgressDto thành ReadingSession entity
      */
-    private ReadingSession convertToEntity(ReadingProgressDto dto) {
+    private ReadingSession convertToEntity(ReadingSessionDTO dto) {
         ReadingSession session = new ReadingSession();
         
         // Tạo unique ID
         session.setId(generateSessionId(dto.getUserId(), dto.getTestId()));
-        session.setUserId(String.valueOf(dto.getUserId()));
-        session.setSessionId(dto.getSessionId());
-        session.setTestId(String.valueOf(dto.getTestId()));
+        session.setUserId(dto.getUserId());
+        session.setSectionId(dto.getSectionId());
+        session.setTestId(dto.getTestId());
         session.setSectionId(dto.getSectionId());
         session.setQuestionId(dto.getQuestionId());
         session.setItemId(dto.getItemId());
@@ -68,16 +77,34 @@ public class ReadingProgressListener {
         session.setTimeSpentSeconds(dto.getTimeSpentSeconds());
         session.setTimeSpent(dto.getTimeSpent());
         session.setDifficulty(dto.getDifficulty());
-        
-        // Xử lý câu trả lời của user
-        if (dto.getUserAnswers() != null) {
-            session.setUserAnswers(dto.getUserAnswers());
+
+        if (dto.getAnswers() != null && !dto.getAnswers().isEmpty()) {
+            // Lọc bỏ answers null
+            List<UserAnswerDto> validAnswers = Optional.ofNullable(dto.getAnswers())
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .filter(Objects::nonNull) // viết gọn thay vì answer -> answer != null
+                    .toList(); // Java 16+
+
+            if (!validAnswers.isEmpty()) {
+                // Convert từ DTO sang entity
+                List<UserAnswerReading> answerReadings = validAnswers.stream()
+                        .map(a -> {
+                            UserAnswerReading entity = new UserAnswerReading();
+                            entity.setUserAnswer(a.getUserAnswer()); // gán field cần thiết
+                            entity.setCorrectAnswer(a.getCorrectAnswer()); // ví dụ có correctAnswer
+                            entity.setIsCorrect(a.getIsCorrect());
+                            entity.setQuestionNumber(a.getQuestionNumber());
+                            return entity;
+                        })
+                        .toList();
+
+                // Gắn vào session
+                session.setAnswers(answerReadings);
+            }
         }
-        
-        // Set timestamps
-        session.setCreatedAt(dto.getCreatedAt() != null ? dto.getCreatedAt() : session.getStartTime());
-        session.setUpdatedAt(dto.getUpdatedAt() != null ? dto.getUpdatedAt() : session.getCompletedAt());
-        
+
+
         return session;
     }
     

@@ -3,16 +3,20 @@ package com.fit.progresstrackingservice.repository;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import software.amazon.awssdk.core.pagination.sync.SdkIterable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.enhanced.dynamodb.model.Page;
+import software.amazon.awssdk.enhanced.dynamodb.model.PageIterable;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * Repository cho WritingSession tối ưu hiệu suất với DynamoDB
@@ -23,7 +27,7 @@ import java.util.stream.Collectors;
 public class WritingSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "writing_sessions";
+    private static final String TABLE_NAME = "WritingSession";
     
     private DynamoDbTable<WritingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(WritingSession.class));
@@ -50,31 +54,41 @@ public class WritingSessionRepository {
     /**
      * Tìm tất cả sessions của một user sử dụng GSI
      */
-    public List<WritingSession> findByUserId(String userId) {
-        return getTable().index("userId-index")
-            .query(QueryConditional.keyEqualTo(Key.builder()
-                .partitionValue(userId)
-                .build()))
-            .items()
-            .stream()
-            .collect(Collectors.toList());
+    public List<WritingSession> findByUserId(Long userId) {
+       return getTable().scan()
+               .items()
+               .stream()
+               .filter(se -> se.getUserId() != null && se.getUserId().equals(userId))
+               .collect(Collectors.toList());
     }
-    
+
+
+
     /**
      * Tìm sessions theo writingId
      */
-    public List<WritingSession> findByUserIdAndWritingId(String userId, Long writingId) {
+    public List<WritingSession> findByUserIdAndWritingId(Long userId, Long writingId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getWritingId() != null && session.getWritingId().equals(writingId))
             .collect(Collectors.toList());
     }
+    public List<WritingSession> findByUserIdAndCompletedAtBetween(Long userId, Long writingId, LocalDateTime start, LocalDateTime end) {
+        return findByUserId(userId)
+                .stream()
+                .filter(session -> session.getWritingId() != null && session.getWritingId().equals(writingId))
+                .filter(session -> session.getCompletedAt() != null)
+                .filter(session -> !session.getCompletedAt().isBefore(start) 
+                    && !session.getCompletedAt().isAfter(end))
+                .collect(Collectors.toList());
+    }
+
     
     /**
      * Tìm sessions hoàn thành trong khoảng thời gian
      */
     public List<WritingSession> findCompletedSessionsByDateRange(
-            String userId, LocalDateTime startDate, LocalDateTime endDate) {
+            Long userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -87,7 +101,7 @@ public class WritingSessionRepository {
     /**
      * Tìm sessions theo status
      */
-    public List<WritingSession> findByUserIdAndStatus(String userId, String status) {
+    public List<WritingSession> findByUserIdAndStatus(Long userId, String status) {
         return findByUserId(userId)
             .stream()
             .filter(session -> status.equals(session.getStatus()))
@@ -97,7 +111,7 @@ public class WritingSessionRepository {
     /**
      * Đếm số sessions hoàn thành
      */
-    public long countCompletedSessionsByUserId(String userId) {
+    public long countCompletedSessionsByUserId(Long userId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -107,7 +121,7 @@ public class WritingSessionRepository {
     /**
      * Tính điểm trung bình của user
      */
-    public double getAverageScore(String userId) {
+    public double getAverageScore(Long userId) {
         List<WritingSession> completedSessions = findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -124,7 +138,7 @@ public class WritingSessionRepository {
     /**
      * Tính tổng thời gian viết của user
      */
-    public long getTotalWritingTime(String userId) {
+    public long getTotalWritingTime(Long userId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getTimeSpentSeconds() != null)
@@ -135,7 +149,7 @@ public class WritingSessionRepository {
     /**
      * Lấy sessions gần đây nhất
      */
-    public List<WritingSession> findRecentSessionsByUserId(String userId, int limit) {
+    public List<WritingSession> findRecentSessionsByUserId(Long userId, int limit) {
         return findByUserId(userId)
             .stream()
             .sorted((a, b) -> {
@@ -150,7 +164,7 @@ public class WritingSessionRepository {
     /**
      * Tính phần trăm completion trung bình
      */
-    public double getAverageCompletionPercentage(String userId) {
+    public double getAverageCompletionPercentage(Long userId) {
         List<WritingSession> sessions = findByUserId(userId)
             .stream()
             .filter(session -> session.getCompletionPercentage() != null)
@@ -166,7 +180,7 @@ public class WritingSessionRepository {
     /**
      * Tìm sessions có điểm ngữ pháp cao nhất
      */
-    public List<WritingSession> findTopGrammarSessions(String userId, int limit) {
+    public List<WritingSession> findTopGrammarSessions(Long userId, int limit) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getGrammaticalAccuracy() != null)

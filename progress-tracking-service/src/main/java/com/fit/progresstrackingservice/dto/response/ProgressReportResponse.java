@@ -38,40 +38,7 @@ public class ProgressReportResponse {
     private List<String> recommendations; // danh sách đề xuất cải thiện
     private List<String> achievements; // danh sách thành tích đã đạt được
     
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class ReportSummary {
-        private Integer totalStudyDays; // số ngày học trong kỳ báo cáo
-        private Long totalStudyTimeMinutes; // tổng thời gian học
-        private Long totalSessionsCompleted; // tổng session hoàn thành
-        private Double averageAccuracy; // accuracy trung bình
-        private Double improvementPercentage; // tỉ lệ cải thiện so với kỳ trước
-        private String mostActiveSkill; // skill học nhiều nhất
-        private String mostImprovedSkill; // skill cải thiện nhiều nhất
-    }
-    
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class DailyProgress {
-        @JsonFormat(pattern = "yyyy-MM-dd")
-        private LocalDate date;
-        
-        private Integer studyTimeMinutes;
-        private Integer sessionsCompleted;
-        private Double averageAccuracy;
-        
-        // Breakdown theo skill
-        private Integer listeningMinutes;
-        private Integer speakingMinutes;
-        private Integer writingMinutes;
-        private Integer readingMinutes;
-        private Integer practicingMinutes;
-        
-        // Goal completion status
-        private Boolean dailyGoalAchieved;
-    }
+
+
+
 }

@@ -11,6 +11,7 @@ import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
 public class ReadingSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "reading_sessions";
+    private static final String TABLE_NAME = "ReadingSessions";
     
     private DynamoDbTable<ReadingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(ReadingSession.class));
@@ -47,35 +48,24 @@ public class ReadingSessionRepository {
         return Optional.ofNullable(session);
     }
     
-    /**
-     * Tìm session theo userId và sessionId
-     */
-    public Optional<ReadingSession> findByUserIdAndSessionId(String userId, String sessionId) {
-        Key key = Key.builder()
-                .partitionValue(userId)
-                .sortValue(sessionId)
-                .build();
-        return Optional.ofNullable(getTable().getItem(key));
-    }
+
     
     /**
      * Tìm tất cả session của user
      */
-    public List<ReadingSession> findByUserId(String userId) {
-        Key partitionKey = Key.builder()
-                .partitionValue(userId)
-                .build();
-        
-        return getTable().query(QueryConditional.keyEqualTo(partitionKey))
+    public List<ReadingSession> findByUserId(Long userId) {
+        return getTable().scan()
                 .items()
                 .stream()
+                .filter(session -> Objects.equals(session.getUserId(), userId))
                 .collect(Collectors.toList());
     }
-    
+
+
     /**
      * Tìm session theo userId và testId
      */
-    public List<ReadingSession> findByUserIdAndTestId(String userId, String testId) {
+    public List<ReadingSession> findByUserIdAndTestId(Long userId, Long testId) {
         return findByUserId(userId).stream()
                 .filter(session -> testId.equals(session.getTestId()))
                 .collect(Collectors.toList());
@@ -84,15 +74,15 @@ public class ReadingSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<ReadingSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<ReadingSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
-                .filter(session -> session.getSessionDate() != null)
+                .filter(session -> session.getCompletedAt() != null)
                 .filter(session -> 
-                    session.getSessionDate().isAfter(startDate) && 
-                    session.getSessionDate().isBefore(endDate))
+                    session.getCompletedAt().isAfter(startDate) &&
+                    session.getCompletedAt().isBefore(endDate))
                 .collect(Collectors.toList());
     }
-    
+
     /**
      * Kiểm tra session có tồn tại không
      */

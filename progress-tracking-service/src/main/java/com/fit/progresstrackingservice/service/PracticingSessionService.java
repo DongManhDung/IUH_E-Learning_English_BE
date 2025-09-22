@@ -1,9 +1,11 @@
 package com.fit.progresstrackingservice.service;
 
+import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
 import com.fit.progresstrackingservice.entity.PracticingSession;
 import com.fit.progresstrackingservice.repository.PracticingSessionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -53,13 +55,15 @@ public class PracticingSessionService {
             if (existingSession.isPresent()) {
                 // Cập nhật session hiện tại
                 PracticingSession existing = existingSession.get();
-                existing.setScore(session.getScore());
+                existing.setAccuracy(session.getAccuracy());
                 existing.setIsCompleted(session.getIsCompleted());
-                existing.setCompletedAt(session.getCompletedAt());
+                existing.setEndTime(session.getEndTime());
                 existing.setCorrectAnswers(session.getCorrectAnswers());
                 existing.setTotalQuestions(session.getTotalQuestions());
-                existing.setDifficultyLevel(session.getDifficultyLevel());
-                existing.setTimeSpent(session.getTimeSpent());
+                existing.setDifficulty(session.getDifficulty());
+                existing.setTimeSpentSeconds(session.getTimeSpentSeconds());
+                existing.setCompletionPercentage(session.getCompletionPercentage());
+
                 
                 log.info("Cập nhật practicing session có sẵn: {}", session.getId());
                 return practicingSessionRepository.save(existing);
@@ -106,7 +110,7 @@ public class PracticingSessionService {
                                                                 LocalDateTime startDate, 
                                                                 LocalDateTime endDate) {
         try {
-            return practicingSessionRepository.findByUserIdAndStartTimeBetween(userId, startDate, endDate);
+            return practicingSessionRepository.findByUserIdAndDateRange(userId, startDate, endDate);
         } catch (Exception e) {
             log.error("Lỗi khi lấy practicing sessions theo thời gian cho user {}: {}", 
                      userId, e.getMessage());
@@ -128,20 +132,7 @@ public class PracticingSessionService {
         }
     }
     
-    /**
-     * Lấy sessions theo loại bài tập
-     * Phân tích user làm tốt loại exercise nào
-     */
-    public List<PracticingSession> getSessionsByUserAndExerciseType(Long userId, String exerciseType) {
-        try {
-            return practicingSessionRepository.findByUserIdAndExerciseType(userId, exerciseType);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy practicing sessions theo exercise type cho user {}: {}", 
-                     userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu theo exercise type", e);
-        }
-    }
-    
+
     /**
      * Tính độ chính xác trung bình tổng thể
      * Đánh giá kỹ năng làm bài tập tổng quan
@@ -223,6 +214,15 @@ public class PracticingSessionService {
             return 0L;
         }
     }
+    public List<PracticingSession> getSessionsByUserAndDaterecent(Long userId, int limit){
+        try{
+            LocalDateTime start = LocalDateTime.now();
+            LocalDateTime end=start.plusDays(limit);
+            return practicingSessionRepository.findByUserIdAndDateRange(userId, start, end);
+        }catch (Exception e){
+            throw  new RuntimeException("not found userId with limit: " + limit);
+        }
+    }
     
     /**
      * Đếm số bài tập hoàn thành theo loại hoạt động
@@ -296,18 +296,7 @@ public class PracticingSessionService {
         }
     }
     
-    /**
-     * Lấy sessions gần đây nhất
-     */
-    public List<PracticingSession> getRecentSessions(Long userId, int limit) {
-        try {
-            return practicingSessionRepository.findTopByUserIdOrderByStartTimeDesc(userId, limit);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy practicing session gần đây cho user {}: {}", userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu session gần đây", e);
-        }
-    }
-    
+
     /**
      * Phân tích xu hướng cải thiện theo thời gian
      * Quan trọng để động viên và đưa ra lời khuyên
@@ -379,6 +368,31 @@ public class PracticingSessionService {
         } catch (Exception e) {
             log.error("Lỗi khi xóa practicing session {}: {}", sessionId, e.getMessage());
             return false;
+        }
+    }
+    public AnalyticStatsDTO getUserStats(Long userId) {
+        try {
+            // Tính toán các thống kê
+            Double avgAccuracy = calculateOverallAccuracy(userId);
+            Long completedDialogues = countCompletedExercises(userId);
+            Long totalTime = calculateTotalCorrectAnswers(userId);
+            Double highestAccuracy = getHighestAccuracy(userId);
+            Double improvementTrend = calculateAccuracyTrend(userId,30);
+
+            AnalyticStatsDTO stats = AnalyticStatsDTO.builder()
+                    .userId(userId)
+                    .averageAccuracy(avgAccuracy)
+                    .completedCount(completedDialogues)
+                    .totalTimeSeconds(totalTime)
+                    .highestAccuracy(highestAccuracy)
+                    .improvementTrend(improvementTrend)
+                    .build();
+
+            return stats;
+
+        } catch (Exception e) {
+            log.error("Lỗi khi lấy thống kê writing cho user {}: {}", userId, e.getMessage());
+            throw new RuntimeException("Not found stats with writing",e);
         }
     }
 }

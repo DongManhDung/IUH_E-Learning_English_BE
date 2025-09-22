@@ -1,12 +1,14 @@
 package com.fit.progresstrackingservice.repository;
 
 import com.fit.progresstrackingservice.entity.SpeakingSession;
+import com.fit.progresstrackingservice.entity.WritingSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.enhanced.dynamodb.model.Page;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
 
@@ -24,7 +26,7 @@ import java.util.stream.Collectors;
 public class SpeakingSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "speaking_sessions";
+    private static final String TABLE_NAME = "SpeakingSession";
     
     private DynamoDbTable<SpeakingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(SpeakingSession.class));
@@ -48,24 +50,21 @@ public class SpeakingSessionRepository {
         return Optional.ofNullable(session);
     }
     
-    /**
-     * Tìm tất cả sessions của một user
-     * Sử dụng Global Secondary Index (GSI) để query theo userId
-     */
-    public List<SpeakingSession> findByUserId(String userId) {
-        return getTable().index("userId-index")
-            .query(QueryConditional.keyEqualTo(Key.builder()
-                .partitionValue(userId)
-                .build()))
-            .items()
-            .stream()
-            .collect(Collectors.toList());
+
+    public List<SpeakingSession> findByUserId(Long userId) {
+        return getTable()
+                .scan()
+                .items()
+                .stream()
+                .filter(se -> se.getUserId() != null && se.getUserId().equals(userId))
+                .collect(Collectors.toList());
     }
+
     
     /**
      * Tìm sessions của user theo topicId
      */
-    public List<SpeakingSession> findByUserIdAndTopicId(String userId, Long topicId) {
+    public List<SpeakingSession> findByUserIdAndTopicId(Long userId, Long topicId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getTopicId() != null && session.getTopicId().equals(topicId))
@@ -76,7 +75,7 @@ public class SpeakingSessionRepository {
      * Tìm sessions hoàn thành của user trong khoảng thời gian
      */
     public List<SpeakingSession> findCompletedSessionsByUserIdAndDateRange(
-            String userId, LocalDateTime startDate, LocalDateTime endDate) {
+            Long userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -89,7 +88,7 @@ public class SpeakingSessionRepository {
     /**
      * Tìm sessions theo status
      */
-    public List<SpeakingSession> findByUserIdAndStatus(String userId, String status) {
+    public List<SpeakingSession> findByUserIdAndStatus(Long userId, String status) {
         return findByUserId(userId)
             .stream()
             .filter(session -> status.equals(session.getStatus()))
@@ -99,7 +98,7 @@ public class SpeakingSessionRepository {
     /**
      * Tìm sessions theo difficulty level
      */
-    public List<SpeakingSession> findByUserIdAndDifficulty(String userId, String difficulty) {
+    public List<SpeakingSession> findByUserIdAndDifficulty(Long userId, String difficulty) {
         return findByUserId(userId)
             .stream()
             .filter(session -> difficulty.equals(session.getDifficulty()))
@@ -109,17 +108,36 @@ public class SpeakingSessionRepository {
     /**
      * Đếm số sessions hoàn thành của user
      */
-    public long countCompletedSessionsByUserId(String userId) {
+    public long countCompletedSessionsByUserId(Long userId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
             .count();
     }
-    
+
+    public List<SpeakingSession> findCompletedSessionsByDateRange(
+            Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+        return findByUserId(userId)
+                .stream()
+                .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
+                .filter(session -> session.getCompletedAt() != null)
+                .filter(session -> !session.getCompletedAt().isBefore(startDate)
+                        && !session.getCompletedAt().isAfter(endDate))
+                .collect(Collectors.toList());
+    }
+    public List<SpeakingSession> findByUserIdAndCompletedAtBetween(Long userId, LocalDateTime start, LocalDateTime end) {
+        return findByUserId(userId)
+                .stream()
+                .filter(session -> session.getCompletedAt() != null)
+                .filter(session -> !session.getCompletedAt().isBefore(start)
+                        && !session.getCompletedAt().isAfter(end))
+                .collect(Collectors.toList());
+    }
+
     /**
      * Tính điểm pronunciation trung bình của user
      */
-    public double getAveragePronunciationScore(String userId) {
+    public double getAveragePronunciationScore(Long userId) {
         List<SpeakingSession> completedSessions = findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -136,7 +154,7 @@ public class SpeakingSessionRepository {
     /**
      * Lấy sessions gần đây nhất của user
      */
-    public List<SpeakingSession> findRecentSessionsByUserId(String userId, int limit) {
+    public List<SpeakingSession> findRecentSessionsByUserId(Long userId, int limit) {
         return findByUserId(userId)
             .stream()
             .sorted((a, b) -> {

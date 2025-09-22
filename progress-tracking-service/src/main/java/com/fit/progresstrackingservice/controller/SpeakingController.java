@@ -2,6 +2,7 @@ package com.fit.progresstrackingservice.controller;
 
 import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
+import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
 import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.service.SpeakingSessionService;
 import lombok.RequiredArgsConstructor;
@@ -162,7 +163,7 @@ public class SpeakingController {
      * GET /progress-tracking/api/speaking/user/{userId}/stats
      */
     @GetMapping("/user/{userId}/stats")
-    public ResponseEntity<ApiResponse<SpeakingStatsDTO>> getSpeakingStats(
+    public ResponseEntity<ApiResponse<AnalyticStatsDTO>> getSpeakingStats(
             @PathVariable Long userId) {
         
         try {
@@ -173,11 +174,11 @@ public class SpeakingController {
             Double highestAccuracy = speakingSessionService.getHighestAccuracy(userId);
             Double improvementTrend = speakingSessionService.calculateImprovementTrend(userId, 30);
             
-            SpeakingStatsDTO stats = SpeakingStatsDTO.builder()
+            AnalyticStatsDTO stats = AnalyticStatsDTO.builder()
                     .userId(userId)
                     .averageAccuracy(avgAccuracy)
-                    .completedDialogueCount(completedDialogues)
-                    .totalSpeakingTimeSeconds(totalTime)
+                    .completedCount(completedDialogues)
+                    .totalTimeSeconds(totalTime)
                     .highestAccuracy(highestAccuracy)
                     .improvementTrend(improvementTrend)
                     .build();
@@ -228,28 +229,12 @@ public class SpeakingController {
                 .topicId(session.getTopicId())
                 .dialogueId(session.getDialogueId())
                 .status(session.getStatus())
-                .accuracyPercent(session.getAccuracyPercent())
                 .difficulty(session.getDifficulty())
                 .isCompleted(session.getIsCompleted())
                 .startTime(session.getStartTime())
                 .completedAt(session.getCompletedAt())
-                .feedback(session.getFeedback())
                 .build();
     }
     
-    /**
-     * DTO cho thống kê speaking
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class SpeakingStatsDTO {
-        private Long userId;
-        private Double averageAccuracy; // độ chính xác trung bình
-        private Long completedDialogueCount; // số dialogue hoàn thành
-        private Long totalSpeakingTimeSeconds; // tổng thời gian speaking
-        private Double highestAccuracy; // accuracy cao nhất
-        private Double improvementTrend; // xu hướng cải thiện (30 ngày gần nhất)
-    }
+
 }

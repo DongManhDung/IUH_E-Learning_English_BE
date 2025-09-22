@@ -36,17 +36,6 @@ public class OverallStatsResponse {
     private Integer currentStreak;
     private Integer longestStreak;
     
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class SkillStats {
-        private Long sessionsCompleted;
-        private Long totalTimeSeconds;
-        private Double averageScore;
-        private Double highestScore;
-        private Double improvementRate; // tỉ lệ cải thiện (%)
-        private String strongestArea; // điểm mạnh nhất trong skill này
-        private String weakestArea; // điểm yếu nhất cần cải thiện
-    }
+
+
 }

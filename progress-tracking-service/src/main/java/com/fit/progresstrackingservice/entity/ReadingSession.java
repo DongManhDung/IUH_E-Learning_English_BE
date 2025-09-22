@@ -15,14 +15,13 @@ import java.util.List;
 @DynamoDbBean
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ReadingSession {
-    private Long Id;
-    private String userId;
-    private String sessionId;
-    private String testId;
-    private String sectionId;
-    private String questionId;
-    private String itemId;
-    private String sectionType;
+    private Long id;
+    private Long userId;
+    private Long testId;
+    private Long sectionId;
+    private Long itemId; // Main field, not deprecated
+    private Long questionId; // Thêm questionId để track câu hỏi cụ thể
+    private String sectionType; // "part1", "part2", "part3", "part4", "part5", "part6", "part7"
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private Integer totalQuestions;
@@ -30,39 +29,37 @@ public class ReadingSession {
     private Double accuracy;
     private Integer completionPercentage;
     private Long timeSpentSeconds;
-    private Long timeSpent; // Additional field for compatibility
     private String difficulty;
     private Boolean isCompleted;
-    private String status; // NEW: STARTED, COMPLETED, etc.
-    private LocalDateTime completedAt; // NEW: completion timestamp
-    private List<Answer> answers; // Changed from userAnswers to structured Answer objects
-    private List<String> userAnswers; // Keep for backward compatibility
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private List<UserAnswerReading> answers;
+
+    // Additional fields for full compatibility with JSON message
+    private Long timeSpent; // Duplicate of timeSpentSeconds for compatibility
+    private String status; // STARTED, IN_PROGRESS, COMPLETED
+    private LocalDateTime completedAt; // Same as endTime for compatibility
 
     public ReadingSession() {
     }
 
-
     @DynamoDbPartitionKey
     @DynamoDbAttribute("id")
     public Long getId() {
-        return Id;
+        return id;
     }
+
     public void setId(Long id) {
-        Id = id;
+        this.id = id;
     }
 
     @DynamoDbSortKey
     @DynamoDbAttribute("UserId")
-    public String getUserId() { 
+    public Long getUserId() {
         return userId; 
     }
-    public void setUserId(String userId) { 
+    public void setUserId(Long userId) {
         this.userId = userId; 
     }
-    @DynamoDbTypeConverted(JsonConverter.class)
-    public List<Answer> getAnswers() { return answers; }
+
 
 
 }

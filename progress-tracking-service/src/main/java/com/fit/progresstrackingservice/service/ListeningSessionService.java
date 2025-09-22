@@ -52,11 +52,13 @@ public class ListeningSessionService {
                 // Cập nhật session hiện tại
                 ListeningSession existing = existingSession.get();
                 existing.setScore(session.getScore());
-                existing.setIsCompleted(session.getIsCompleted());
+
                 existing.setCompletedAt(session.getCompletedAt());
                 existing.setCorrectAnswers(session.getCorrectAnswers());
                 existing.setTotalQuestions(session.getTotalQuestions());
-                existing.setDifficulty(session.getDifficulty());
+                existing.setTranscript(session.getTranscript());
+                existing.setStatus(session.getStatus());
+                existing.setAccuracyPercent(session.getAccuracyPercent());
                 
                 log.info("Cập nhật listening session có sẵn: {}", session.getId());
                 return listeningSessionRepository.save(existing);
@@ -104,7 +106,7 @@ public class ListeningSessionService {
                                                                LocalDateTime startDate, 
                                                                LocalDateTime endDate) {
         try {
-            return listeningSessionRepository.findByUserIdAndCompletedAtBetween(userId, startDate, endDate);
+            return listeningSessionRepository.findByUserIdAndDateRange(userId, startDate, endDate);
         } catch (Exception e) {
             log.error("Lỗi khi lấy listening sessions theo thời gian cho user {}: {}", 
                      userId, e.getMessage());
@@ -171,6 +173,17 @@ public class ListeningSessionService {
             return 0L;
         }
     }
+    public List<ListeningSession> getUserIdDateRecent(Long userId, int limit){
+        try{
+            LocalDateTime start= LocalDateTime.now();
+            LocalDateTime end=start.plusDays(limit);
+            return listeningSessionRepository.findByUserIdAndDateRange(userId, start, end);
+
+
+        }catch (Exception e){
+            throw new RuntimeException("not found userId with limit: " + limit);
+        }
+    }
     
     /**
      * Lấy điểm số cao nhất của user
@@ -190,19 +203,7 @@ public class ListeningSessionService {
         }
     }
     
-    /**
-     * Lấy các session gần đây nhất
-     * Dùng để hiển thị hoạt động học tập gần đây
-     */
-    public List<ListeningSession> getRecentSessions(Long userId, int limit) {
-        try {
-            return listeningSessionRepository.findTopByUserIdOrderByCompletedAtDesc(userId, limit);
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy session gần đây cho user {}: {}", userId, e.getMessage());
-            throw new RuntimeException("Không thể lấy dữ liệu session gần đây", e);
-        }
-    }
-    
+
     /**
      * Xóa session listening (soft delete bằng cách đánh dấu status)
      * Quan trọng để duy trì tính toàn vẹn dữ liệu

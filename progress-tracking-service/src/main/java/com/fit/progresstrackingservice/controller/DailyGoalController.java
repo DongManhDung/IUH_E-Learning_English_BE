@@ -2,6 +2,7 @@ package com.fit.progresstrackingservice.controller;
 
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.response.DailyGoalResponse;
+import com.fit.progresstrackingservice.dto.response.SkillGoalProgress;
 import com.fit.progresstrackingservice.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,7 +79,7 @@ public class DailyGoalController {
                                       (currentAccuracy >= accuracyGoal ? 100.0 : currentAccuracy / accuracyGoal * 100)) / 3;
             
             // Tạo skill progress map
-            Map<String, DailyGoalResponse.SkillGoalProgress> skillProgress = createSkillProgress(skillMinutes);
+            Map<String, SkillGoalProgress> skillProgress = createSkillProgress(skillMinutes);
             
             // Tạo motivational message
             String motivationalMessage = generateMotivationalMessage(overallCompletion, goalAchieved);
@@ -170,8 +171,8 @@ public class DailyGoalController {
         // Writing
         long writingSeconds = writingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay)
                 .stream()
-                .filter(session -> session.getTimeSpent() != null)
-                .mapToLong(session -> session.getTimeSpent())
+                .filter(session -> session.getTimeSpentSeconds() != null)
+                .mapToLong(session -> session.getTimeSpentSeconds())
                 .sum();
         skillMinutes.put("writing", (int) (writingSeconds / 60));
         
@@ -231,8 +232,8 @@ public class DailyGoalController {
         // Speaking accuracy
         List<Double> speakingAccuracies = speakingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay)
                 .stream()
-                .filter(session -> session.getAccuracyPercent() != null)
-                .map(session -> session.getAccuracyPercent())
+                .filter(session -> session.getPronunciationScore() != null)
+                .map(session -> session.getPronunciationScore())
                 .collect(java.util.stream.Collectors.toList());
         
         if (!speakingAccuracies.isEmpty()) {
@@ -258,8 +259,8 @@ public class DailyGoalController {
     /**
      * Tạo skill progress map
      */
-    private Map<String, DailyGoalResponse.SkillGoalProgress> createSkillProgress(Map<String, Integer> skillMinutes) {
-        Map<String, DailyGoalResponse.SkillGoalProgress> skillProgress = new HashMap<>();
+    private Map<String, SkillGoalProgress> createSkillProgress(Map<String, Integer> skillMinutes) {
+        Map<String, SkillGoalProgress> skillProgress = new HashMap<>();
         
         // Mục tiêu mỗi skill (có thể customize sau)
         int targetPerSkill = 12; // 12 phút mỗi skill
@@ -271,7 +272,7 @@ public class DailyGoalController {
             double completionRate = Math.min(100.0, (double) minutes / targetPerSkill * 100);
             boolean isCompleted = minutes >= targetPerSkill;
             
-            DailyGoalResponse.SkillGoalProgress progress = DailyGoalResponse.SkillGoalProgress.builder()
+            SkillGoalProgress progress = SkillGoalProgress.builder()
                     .skillName(skill)
                     .targetMinutes(targetPerSkill)
                     .completedMinutes(minutes)
@@ -290,15 +291,15 @@ public class DailyGoalController {
      */
     private String generateMotivationalMessage(double overallCompletion, boolean goalAchieved) {
         if (goalAchieved) {
-            return "Tuyệt vời! Bạn đã hoàn thành tất cả mục tiêu hôm nay! 🎉";
+            return "Tuyệt vời! Bạn đã hoàn thành tất cả mục tiêu hôm nay! ";
         } else if (overallCompletion >= 75) {
-            return "Gần đạt mục tiêu rồi! Cố gắng thêm một chút nữa! 💪";
+            return "Gần đạt mục tiêu rồi! Cố gắng thêm một chút nữa! ";
         } else if (overallCompletion >= 50) {
-            return "Bạn đang trên đường hoàn thành mục tiêu! Tiếp tục nỗ lực! 📚";
+            return "Bạn đang trên đường hoàn thành mục tiêu! Tiếp tục nỗ lực! ";
         } else if (overallCompletion >= 25) {
-            return "Hôm nay mới bắt đầu, hãy dành thêm thời gian học tập! 🌟";
+            return "Hôm nay mới bắt đầu, hãy dành thêm thời gian học tập! ";
         } else {
-            return "Đã đến lúc bắt đầu học rồi! Mỗi phút đều có giá trị! ⏰";
+            return "Đã đến lúc bắt đầu học rồi! Mỗi phút đều có giá trị! ";
         }
     }
     

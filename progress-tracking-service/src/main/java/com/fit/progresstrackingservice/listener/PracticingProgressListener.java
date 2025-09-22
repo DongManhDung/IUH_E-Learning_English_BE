@@ -1,13 +1,22 @@
 package com.fit.progresstrackingservice.listener;
 
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.PracticingProgressDto;
+import com.fit.progresstrackingservice.dto.AnswerPractingDTO;
+
+import com.fit.progresstrackingservice.dto.PracticingSessionDTO;
+
 import com.fit.progresstrackingservice.entity.PracticingSession;
+import com.fit.progresstrackingservice.entity.UserPracticeAnswer;
 import com.fit.progresstrackingservice.service.PracticingSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Listener để nhận message tiến độ practicing từ practicing-service
@@ -20,8 +29,8 @@ public class PracticingProgressListener {
     
     private final PracticingSessionService practicingSessionService;
     
-    @RabbitListener(queues = RabbitConfig.PRACTICING_PROGRESS_QUEUE)
-    public void handlePracticingProgress(PracticingProgressDto progressDto) {
+    @RabbitListener(queues = RabbitConfig.PRACTICING_QUEUE)
+    public void handlePracticingProgress(PracticingSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ practicing cho userId: {}, activityType: {}, activityId: {}", 
                 progressDto.getUserId(), progressDto.getActivityType(), progressDto.getActivityId());
@@ -42,7 +51,7 @@ public class PracticingProgressListener {
     /**
      * Chuyển đổi PracticingProgressDto thành PracticingSession entity
      */
-    private PracticingSession convertToEntity(PracticingProgressDto dto) {
+    private PracticingSession convertToEntity(PracticingSessionDTO dto) {
         PracticingSession session = new PracticingSession();
         
         // Tạo unique ID
@@ -64,8 +73,30 @@ public class PracticingProgressListener {
         session.setDifficulty(dto.getDifficulty());
         
         // Xử lý danh sách câu trả lời của user
-        if (dto.getAnswers() != null) {
-            session.setAnswers(dto.getAnswers());
+        if (dto.getAnswerPractingList() != null && !dto.getAnswerPractingList().isEmpty()) {
+            // Lọc bỏ answers null
+            List<AnswerPractingDTO> validAnswers = Optional.ofNullable(dto.getAnswerPractingList())
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .filter(Objects::nonNull) // viết gọn thay vì answer -> answer != null
+                    .toList(); // Java 16+
+
+            if (!validAnswers.isEmpty()) {
+                // Convert từ DTO sang entity
+                List<UserPracticeAnswer> answerReadings = validAnswers.stream()
+                        .map(a -> {
+                            UserPracticeAnswer entity = new UserPracticeAnswer();
+                            entity.setUserAnswer(a.getUserAnswer()); // gán field cần thiết
+                            entity.setCorrectAnswer(a.getCorrectAnswer()); // ví dụ có correctAnswer
+                            entity.setIsCorrect(a.getIsCorrect());
+                            entity.setQuestionNumber(a.getQuestionNumber());
+                            return entity;
+                        })
+                        .toList();
+
+                // Gắn vào session
+                session.setAnswers(answerReadings);
+            }
         }
         
         return session;

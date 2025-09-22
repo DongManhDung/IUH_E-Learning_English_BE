@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class PracticingSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "practicing_sessions";
+    private static final String TABLE_NAME = "PracticingSession";
     
     private DynamoDbTable<PracticingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(PracticingSession.class));
@@ -50,32 +50,29 @@ public class PracticingSessionRepository {
     /**
      * Tìm session theo userId và sessionId
      */
-    public Optional<PracticingSession> findByUserIdAndSessionId(String userId, String sessionId) {
-        Key key = Key.builder()
-                .partitionValue(userId)
-                .sortValue(sessionId)
-                .build();
-        return Optional.ofNullable(getTable().getItem(key));
+    public List<PracticingSession> findByUserIdAndSessionId(Long userId, Long activityId) {
+      return getTable().scan()
+              .items()
+              .stream()
+              .filter(se->se.getUserId().equals(userId)&& se.getActivityId().equals(activityId))
+              .collect(Collectors.toList());
     }
     
     /**
      * Tìm tất cả session của user
      */
-    public List<PracticingSession> findByUserId(String userId) {
-        Key partitionKey = Key.builder()
-                .partitionValue(userId)
-                .build();
-        
-        return getTable().query(QueryConditional.keyEqualTo(partitionKey))
+    public List<PracticingSession> findByUserId(Long userId) {
+        return getTable().scan()
                 .items()
                 .stream()
+                .filter(se->se.getUserId()!=null && se.getUserId().equals(userId))
                 .collect(Collectors.toList());
     }
     
     /**
      * Tìm session theo userId và activityType
      */
-    public List<PracticingSession> findByUserIdAndActivityType(String userId, String activityType) {
+    public List<PracticingSession> findByUserIdAndActivityType(Long userId, String activityType) {
         return findByUserId(userId).stream()
                 .filter(session -> activityType.equals(session.getActivityType()))
                 .collect(Collectors.toList());
@@ -84,12 +81,12 @@ public class PracticingSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<PracticingSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<PracticingSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
-                .filter(session -> session.getSessionDate() != null)
+                .filter(session -> session.getEndTime() != null)
                 .filter(session -> 
-                    session.getSessionDate().isAfter(startDate) && 
-                    session.getSessionDate().isBefore(endDate))
+                    session.getEndTime().isAfter(startDate) &&
+                    session.getEndTime().isBefore(endDate))
                 .collect(Collectors.toList());
     }
     

@@ -22,16 +22,13 @@ public class SpeakingSessionDTO {
     private Long topicId;
     private Long dialogueId;
     private String status; // STARTED, COMPLETED
-    private Double accuracyPercent; // độ chính xác phát âm
+    private Double pronunciationScore; // độ chính xác phát âm
     private String difficulty; // easy, medium, hard
     private Boolean isCompleted;
-    
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime startTime;
-    
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime completedAt;
-    
-    // Thông tin feedback từ AI (không hiển thị chi tiết transcript)
-    private String feedback;
+    private ResultDialogueDTO resultDialogueDTO;
+
 }

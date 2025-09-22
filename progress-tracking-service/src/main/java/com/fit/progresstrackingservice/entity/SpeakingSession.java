@@ -9,13 +9,13 @@ import java.time.LocalDateTime;
 @DynamoDbBean
 public class SpeakingSession {
     private Long id;
-    private String userId;
+    private Long userId;
     private Long topicId;
     private Long dialogueId;
     private String status;
     private String difficulty;
     private Boolean isCompleted;
-    private double pronunciationScore;
+    private Double pronunciationScore;
     private LocalDateTime startTime;
     private LocalDateTime completedAt;
     private LocalDateTime endTime;
@@ -30,8 +30,8 @@ public class SpeakingSession {
 
     @DynamoDbSortKey
     @DynamoDbAttribute("userId")
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
 
     
 }

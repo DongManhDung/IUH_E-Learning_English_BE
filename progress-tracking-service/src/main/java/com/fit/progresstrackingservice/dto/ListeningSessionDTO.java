@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListeningSessionDTO {
-    private Long id;
+    private Long Id;
     private Long userId;
     private Long conversationId;
     private Long testId;
@@ -27,14 +27,13 @@ public class ListeningSessionDTO {
     private Integer totalQuestions;
     private Integer correctAnswers;
     private Double accuracyPercent;
-    private Long timeSpent; // thời gian học tính bằng giây
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private Long timeSpent; // in seconds
+    //    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
     private LocalDateTime startTime;
-    
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    //    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
     private LocalDateTime completedAt;
-    
     private String status; // STARTED, IN_PROGRESS, COMPLETED
-    private String transcript; // bản transcript của audio (nếu có)
+    private String transcript;
+    
+
 }

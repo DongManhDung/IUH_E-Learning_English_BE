@@ -1,8 +1,11 @@
 package com.fit.progresstrackingservice.controller;
 
+import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
 import com.fit.progresstrackingservice.dto.WritingSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
+import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.entity.WritingSession;
+import com.fit.progresstrackingservice.repository.WritingSessionRepository;
 import com.fit.progresstrackingservice.service.WritingSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,9 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Controller quản lý Writing Session - Tiến độ luyện tập kỹ năng viết
@@ -26,68 +29,10 @@ import java.util.List;
 public class WritingController {
     
     private final WritingSessionService writingSessionService;
+    private final WritingSessionRepository writingSessionRepository;
     
-    /**
-     * Tạo session viết mới
-     */
-    @PostMapping("/sessions")
-    public ResponseEntity<ApiResponse<WritingSession>> createSession(
-            @Valid @RequestBody WritingSessionDTO sessionDTO) {
-        try {
-            log.info("Tạo writing session mới cho user: {}, writingId: {}", 
-                sessionDTO.getUserId(), sessionDTO.getWritingId());
-            
-            WritingSession session = writingSessionService.createSession(sessionDTO);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<WritingSession>builder()
-                    .success(true)
-                    .message("Tạo writing session thành công")
-                    .data(session)
-                    .timestamp(LocalDateTime.now())
-                    .build()
-            );
-        } catch (Exception e) {
-            log.error("Lỗi khi tạo writing session: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.<WritingSession>builder()
-                    .success(false)
-                    .message("Lỗi hệ thống: " + e.getMessage())
-                    .timestamp(LocalDateTime.now())
-                    .build());
-        }
-    }
-    
-    /**
-     * Cập nhật kết quả writing session
-     */
-    @PutMapping("/sessions/{sessionId}")
-    public ResponseEntity<ApiResponse<WritingSession>> updateSession(
-            @PathVariable Long sessionId,
-            @Valid @RequestBody WritingSessionDTO sessionDTO) {
-        try {
-            log.info("Cập nhật writing session: {}", sessionId);
-            
-            WritingSession updatedSession = writingSessionService.updateSession(sessionId, sessionDTO);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<WritingSession>builder()
-                    .success(true)
-                    .message("Cập nhật writing session thành công")
-                    .data(updatedSession)
-                    .timestamp(LocalDateTime.now())
-                    .build()
-            );
-        } catch (Exception e) {
-            log.error("Lỗi khi cập nhật writing session {}: {}", sessionId, e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.<WritingSession>builder()
-                    .success(false)
-                    .message("Lỗi hệ thống: " + e.getMessage())
-                    .timestamp(LocalDateTime.now())
-                    .build());
-        }
-    }
+
+
     
     /**
      * Lấy thông tin chi tiết một writing session
@@ -123,7 +68,7 @@ public class WritingController {
      */
     @GetMapping("/users/{userId}/sessions")
     public ResponseEntity<ApiResponse<List<WritingSession>>> getUserSessions(
-            @PathVariable String userId,
+            @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         try {
@@ -156,11 +101,12 @@ public class WritingController {
      */
     @GetMapping("/writings/{writingId}/sessions")
     public ResponseEntity<ApiResponse<List<WritingSession>>> getSessionsByWritingId(
+            @PathVariable Long userId,
             @PathVariable Long writingId) {
         try {
             log.info("Lấy danh sách sessions cho writing: {}", writingId);
             
-            List<WritingSession> sessions = writingSessionService.getSessionsByWritingId(writingId);
+            List<WritingSession> sessions = writingSessionRepository.findByUserIdAndWritingId(userId,writingId);
             
             return ResponseEntity.ok(
                 ApiResponse.<List<WritingSession>>builder()
@@ -180,48 +126,35 @@ public class WritingController {
                     .build());
         }
     }
-    
-    /**
-     * Hoàn thành writing session
-     */
-    @PutMapping("/sessions/{sessionId}/complete")
-    public ResponseEntity<ApiResponse<WritingSession>> completeSession(
-            @PathVariable Long sessionId,
-            @RequestBody WritingSessionDTO completionData) {
+//    lay thong tin user trong những ngày gần đây
+    @GetMapping("/user/{userId}/recent")
+    public ResponseEntity<ApiResponse<List<WritingSession>>> getByUserRecent(@PathVariable Long userId,
+                                                                             @RequestParam(defaultValue = "10") int limit) {
+
         try {
-            log.info("Hoàn thành writing session: {}", sessionId);
-            
-            WritingSession completedSession = writingSessionService.completeSession(sessionId, completionData);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<WritingSession>builder()
-                    .success(true)
-                    .message("Hoàn thành writing session thành công")
-                    .data(completedSession)
-                    .timestamp(LocalDateTime.now())
-                    .build()
-            );
+            List<WritingSession> sessions = writingSessionRepository.findRecentSessionsByUserId(userId, limit);
+
+
+            return ResponseEntity.ok(ApiResponse.success(sessions,
+                    "Lấy speaking sessions gần đây thành công"));
+
         } catch (Exception e) {
-            log.error("Lỗi khi hoàn thành writing session {}: {}", sessionId, e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.<WritingSession>builder()
-                    .success(false)
-                    .message("Lỗi hệ thống: " + e.getMessage())
-                    .timestamp(LocalDateTime.now())
-                    .build());
+            log.error("Lỗi khi lấy recent speaking sessions: {}", e.getMessage());
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Không thể lấy dữ liệu sessions gần đây"));
         }
     }
-    
+
     /**
      * Lấy thống kê writing của user
      */
     @GetMapping("/users/{userId}/stats")
-    public ResponseEntity<ApiResponse<Object>> getUserWritingStats(@PathVariable String userId) {
+    public ResponseEntity<ApiResponse<Object>> getUserWritingStats(@PathVariable Long userId) {
         try {
             log.info("Lấy thống kê writing cho user: {}", userId);
-            
+
             var stats = writingSessionService.getUserStats(userId);
-            
+
             return ResponseEntity.ok(
                 ApiResponse.builder()
                     .success(true)
@@ -240,32 +173,6 @@ public class WritingController {
                     .build());
         }
     }
-    
-    /**
-     * Xóa writing session
-     */
-    @DeleteMapping("/sessions/{sessionId}")
-    public ResponseEntity<ApiResponse<Void>> deleteSession(@PathVariable Long sessionId) {
-        try {
-            log.info("Xóa writing session: {}", sessionId);
-            
-            writingSessionService.deleteSession(sessionId);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<Void>builder()
-                    .success(true)
-                    .message("Xóa writing session thành công")
-                    .timestamp(LocalDateTime.now())
-                    .build()
-            );
-        } catch (Exception e) {
-            log.error("Lỗi khi xóa writing session {}: {}", sessionId, e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.<Void>builder()
-                    .success(false)
-                    .message("Lỗi hệ thống: " + e.getMessage())
-                    .timestamp(LocalDateTime.now())
-                    .build());
-        }
-    }
+//
+
 }

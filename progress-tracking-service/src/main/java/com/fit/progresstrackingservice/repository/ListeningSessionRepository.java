@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class ListeningSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "listening_sessions";
+    private static final String TABLE_NAME = "ListeningSession";
     
     private DynamoDbTable<ListeningSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(ListeningSession.class));
@@ -47,35 +47,23 @@ public class ListeningSessionRepository {
         return Optional.ofNullable(session);
     }
     
-    /**
-     * Tìm session theo userId và sessionId
-     */
-    public Optional<ListeningSession> findByUserIdAndSessionId(String userId, String sessionId) {
-        Key key = Key.builder()
-                .partitionValue(userId)
-                .sortValue(sessionId)
-                .build();
-        return Optional.ofNullable(getTable().getItem(key));
-    }
+
     
     /**
      * Tìm tất cả session của user
      */
-    public List<ListeningSession> findByUserId(String userId) {
-        Key partitionKey = Key.builder()
-                .partitionValue(userId)
-                .build();
-        
-        return getTable().query(QueryConditional.keyEqualTo(partitionKey))
+    public List<ListeningSession> findByUserId(Long userId) {
+        return getTable().scan()
                 .items()
                 .stream()
+                .filter(se->se.getUserId()!=null && se.getUserId().equals(userId))
                 .collect(Collectors.toList());
     }
     
     /**
      * Tìm session theo userId và testId
      */
-    public List<ListeningSession> findByUserIdAndTestId(String userId, String testId) {
+    public List<ListeningSession> findByUserIdAndTestId(Long userId, Long testId) {
         return findByUserId(userId).stream()
                 .filter(session -> testId.equals(session.getTestId()))
                 .collect(Collectors.toList());
@@ -84,12 +72,12 @@ public class ListeningSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<ListeningSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<ListeningSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
-                .filter(session -> session.getSessionDate() != null)
+                .filter(session -> session.getCompletedAt() != null)
                 .filter(session -> 
-                    session.getSessionDate().isAfter(startDate) && 
-                    session.getSessionDate().isBefore(endDate))
+                    session.getCompletedAt().isAfter(startDate) &&
+                    session.getCompletedAt().isBefore(endDate))
                 .collect(Collectors.toList());
     }
     

@@ -1,7 +1,8 @@
 package com.fit.progresstrackingservice.listener;
 
+
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.WritingProgressDto;
+import com.fit.progresstrackingservice.dto.WritingSessionDTO;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import com.fit.progresstrackingservice.service.WritingSessionService;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,8 @@ public class WritingProgressListener {
     
     private final WritingSessionService writingSessionService;
     
-    @RabbitListener(queues = RabbitConfig.WRITING_PROGRESS_QUEUE)
-    public void handleWritingProgress(WritingProgressDto progressDto) {
+    @RabbitListener(queues = RabbitConfig.WRITING_QUEUE)
+    public void handleWritingProgress(WritingSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ writing cho userId: {}, writingId: {}", 
                 progressDto.getUserId(), progressDto.getWritingId());
@@ -44,19 +45,19 @@ public class WritingProgressListener {
     /**
      * Chuyển đổi WritingProgressDto thành WritingSession entity
      */
-    private WritingSession convertToEntity(WritingProgressDto dto) {
+    private WritingSession convertToEntity(WritingSessionDTO dto) {
         WritingSession session = new WritingSession();
         
         // Tạo unique ID từ userId và writingId
         session.setId(generateSessionId(dto.getUserId(), dto.getWritingId()));
-        session.setUserId(String.valueOf(dto.getUserId()));
+        session.setUserId(dto.getUserId());
         session.setWritingId(dto.getWritingId());
         session.setStatus(dto.getStatus());
         session.setStartTime(dto.getStartTime());
         session.setCompletedAt(dto.getCompletedAt());
-        session.setEndTime(dto.getEndTime());
+        session.setEndTime(dto.getCompletedAt());
         session.setIsCompleted(dto.getIsCompleted());
-        session.setCompletionPercentage(dto.getProgress() != null ? dto.getProgress().doubleValue() : 0.0);
+        session.setCompletionPercentage(dto.getCompletionPercentage() != null ? dto.getCompletionPercentage(): 0.0);
         
         // Xử lý nội dung và kết quả đánh giá
         if (dto.getUserContent() != null) {
@@ -67,16 +68,14 @@ public class WritingProgressListener {
             session.setTimeSpentSeconds(dto.getTimeSpentSeconds());
         }
         
-        // Xử lý kết quả evaluation nếu có
-        if (dto.getEvaluationResult() != null) {
-            var result = dto.getEvaluationResult();
-            session.setGrammaticalAccuracy(result.getGrammaticalAccuracy());
-            session.setRewrittenContent(result.getRewrittenContent());
-            session.setStrengths(result.getStrengths());
-            session.setWeaknesses(result.getWeaknesses());
-            session.setTotalScore(result.getTotalScore());
-            session.setCommentEval(result.getCommentEval());
-        }
+
+            session.setGrammaticalAccuracy(dto.getGrammaticalAccuracy());
+            session.setRewrittenContent(dto.getRewrittenContent());
+            session.setStrengths(dto.getStrengths());
+            session.setWeaknesses(dto.getWeaknesses());
+            session.setTotalScore(dto.getTotalScore());
+            session.setCommentEval(dto.getCommentEval());
+
         
         return session;
     }

@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 /**
  * Response model chuẩn cho tất cả API
  * Đảm bảo tính nhất quán trong format trả về
@@ -18,7 +20,7 @@ public class ApiResponse<T> {
     private String message;
     private T data;
     private String errorCode;
-    private Long timestamp;
+    private LocalDateTime timestamp;
     
     /**
      * Tạo response thành công với dữ liệu
@@ -28,7 +30,7 @@ public class ApiResponse<T> {
                 .success(true)
                 .message(message)
                 .data(data)
-                .timestamp(System.currentTimeMillis())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
     
@@ -39,7 +41,7 @@ public class ApiResponse<T> {
         return ApiResponse.<T>builder()
                 .success(true)
                 .message(message)
-                .timestamp(System.currentTimeMillis())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
     
@@ -51,7 +53,7 @@ public class ApiResponse<T> {
                 .success(false)
                 .message(message)
                 .errorCode(errorCode)
-                .timestamp(System.currentTimeMillis())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
     

@@ -1,6 +1,7 @@
 package com.fit.progresstrackingservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
@@ -33,7 +34,7 @@ public class PracticingSession {
     }
 
     @DynamoDbPartitionKey
-    @DynamoDbAttribute("userId")
+    @DynamoDbAttribute("id")
     public Long getId() {
         return Id;
     }

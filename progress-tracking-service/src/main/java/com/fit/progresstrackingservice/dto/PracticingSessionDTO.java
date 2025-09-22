@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * DTO để truyền thông tin session practicing qua API
@@ -36,4 +38,5 @@ public class PracticingSessionDTO {
     private Long timeSpentSeconds;
     private String difficulty; // "easy", "medium", "hard"
     private Boolean isCompleted;
+    private List<AnswerPractingDTO> answerPractingList= new ArrayList<>();
 }
