@@ -105,7 +105,19 @@ public class WritingSessionService {
             return Optional.empty();
         }
     }
-    
+
+    public  List<WritingSession> getSessionByUseIdAndRecent(Long userId, int limit){
+        try {
+            LocalDateTime end=LocalDateTime.now();
+            LocalDateTime start=LocalDateTime.now().minusDays(limit);
+            return  writingSessionRepository.findCompletedSessionsByDateRange(userId,start,end);
+        }
+        catch (Exception e) {
+            log.error("Lỗi khi lấy writing sessions theo thời gian cho user {}: {}",
+                    userId, e.getMessage());
+            throw new RuntimeException("Không thể lấy dữ liệu theo thời gian", e);
+        }
+    }
     /**
      * Lấy sessions trong khoảng thời gian
      * Quan trọng để tạo báo cáo tiến độ writing theo thời gian
@@ -211,7 +223,7 @@ public class WritingSessionService {
     public Double calculateWritingImprovementTrend(Long userId, int days) {
         try {
             LocalDateTime endDate = LocalDateTime.now();
-            LocalDateTime startDate = endDate.minusDays(days);
+            LocalDateTime startDate = endDate.plusDays(days);
             
             List<WritingSession> recentSessions = getSessionsByUserAndDateRange(userId, startDate, endDate);
             

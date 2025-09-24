@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 public class ReadingSessionRepository {
     
     private final DynamoDbEnhancedClient enhancedClient;
-    private static final String TABLE_NAME = "ReadingSessions";
+    private static final String TABLE_NAME = "ReadingSession";
     
     private DynamoDbTable<ReadingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(ReadingSession.class));

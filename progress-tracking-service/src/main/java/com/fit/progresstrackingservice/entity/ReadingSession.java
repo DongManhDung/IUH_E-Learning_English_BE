@@ -51,7 +51,7 @@ public class ReadingSession {
         this.id = id;
     }
 
-    @DynamoDbSortKey
+
     @DynamoDbAttribute("UserId")
     public Long getUserId() {
         return userId; 

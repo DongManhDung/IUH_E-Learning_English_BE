@@ -24,7 +24,7 @@ public class DailyGoal {
     public void setId(Long id) {
         this.id = id;
     }
-    @DynamoDbSecondaryPartitionKey(indexNames = "userId-index")
+
     @DynamoDbAttribute("userId")
     public String getUserId() {
         return userId;

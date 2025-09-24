@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/writing")
+@RequestMapping("/progress-tracking-service/api/writing")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class WritingController {
@@ -132,7 +132,7 @@ public class WritingController {
                                                                              @RequestParam(defaultValue = "10") int limit) {
 
         try {
-            List<WritingSession> sessions = writingSessionRepository.findRecentSessionsByUserId(userId, limit);
+            List<WritingSession> sessions = writingSessionService.getSessionByUseIdAndRecent(userId, limit);
 
 
             return ResponseEntity.ok(ApiResponse.success(sessions,

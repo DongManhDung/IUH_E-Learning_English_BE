@@ -17,6 +17,7 @@ spring:
     time-zone: UTC
 
 
+
 # RabbitMQ Queue and Exchange Configuration
 rabbitmq:
   exchange:

@@ -27,8 +27,7 @@ public class ListeningSessionService {
      */
     public ListeningSession saveSession(ListeningSession session) {
         try {
-            log.info("Đang lưu listening session cho user: {}, test: {}", 
-                    session.getUserId(), session.getTestId());
+
             return listeningSessionRepository.save(session);
         } catch (Exception e) {
             log.error("Lỗi khi lưu listening session: {}", e.getMessage());

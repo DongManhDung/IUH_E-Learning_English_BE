@@ -28,9 +28,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("org.springframework.boot:spring-boot-starter-websocket")
 	implementation("org.springframework.boot:spring-boot-starter-data-redis")
-	compileOnly("org.projectlombok:lombok")
-	// developmentOnly("org.springframework.boot:spring-boot-devtools") // ⚠️ COMMENTED OUT - Gây ClassCastException với DynamoDB
-	annotationProcessor("org.projectlombok:lombok")
+    compileOnly("org.projectlombok:lombok:1.18.32")
+    annotationProcessor("org.projectlombok:lombok:1.18.32")
 
 	// Spring Cloud Config
 	implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")

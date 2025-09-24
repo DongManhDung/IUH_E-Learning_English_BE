@@ -32,6 +32,8 @@ public class RabbitConfig {
     public Queue listeningQueue() {
         return QueueBuilder.durable(LISTENING_QUEUE)
                 .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
+                .withArgument("x-message-ttl", 3600000) // TTL 1 giờ
+                .withArgument("x-max-length", 1000) // Tối đa 1000 messages
                 .build();
     }
     

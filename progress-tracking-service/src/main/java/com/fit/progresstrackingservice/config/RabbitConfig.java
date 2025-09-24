@@ -26,8 +26,6 @@ public class RabbitConfig {
     public static final String READING_QUEUE = "reading.queue";
     public static final String WRITING_QUEUE = "writing.queue";
     public static final String PRACTICING_QUEUE = "practicing.queue";
-    public static final String USER_QUEUE = "user.progress.queue";
-
     // Dead Letter Queues để xử lý message lỗi
     public static final String READING_DLQ = "reading.dlq";
 
@@ -37,7 +35,7 @@ public class RabbitConfig {
     public static final String READING_ROUTING_KEY = "learning.reading";
     public static final String WRITING_ROUTING_KEY = "learning.writing";
     public static final String PRACTICING_ROUTING_KEY = "learning.practicing";
-    public static final String USER_ROUTING_KEY = "learning.user";
+
     
     // Exchange chính (topic để định tuyến theo routing key)
     @Bean
@@ -70,16 +68,16 @@ public class RabbitConfig {
     public Queue speakingQueue() {
         return QueueBuilder.durable(SPEAKING_QUEUE)
                 .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
-                .withArgument("x-message-ttl", 3600000)
-                .withArgument("x-max-length", 1000)
                 .build();
     }
+//                    .withArgument("x-message-ttl", 3600000)
+//                .withArgument("x-max-length", 1000)
 
     // Queue nhận message từ reading-service với cấu hình đặc biệt
     @Bean
     public Queue readingQueue() {
         return QueueBuilder.durable(READING_QUEUE)
-                .ttl(3600000) // TTL = 1h cho reading messages
+                .withArgument("x-message-ttl", 3600000)
                 .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
                 .withArgument("x-dead-letter-routing-key", "reading.dead")
                 .withArgument("x-max-length", 1000)
@@ -91,8 +89,6 @@ public class RabbitConfig {
     public Queue writingQueue() {
         return QueueBuilder.durable(WRITING_QUEUE)
                 .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
-                .withArgument("x-message-ttl", 3600000)
-                .withArgument("x-max-length", 1000)
                 .build();
     }
 
@@ -101,20 +97,9 @@ public class RabbitConfig {
     public Queue practicingQueue() {
         return QueueBuilder.durable(PRACTICING_QUEUE)
                 .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
-                .withArgument("x-message-ttl", 3600000)
-                .withArgument("x-max-length", 1000)
                 .build();
     }
 
-    // Queue nhận message từ user-service (nếu có)
-    @Bean
-    public Queue userProgressQueue() {
-        return QueueBuilder.durable(USER_QUEUE)
-                .withArgument("x-dead-letter-exchange", DLX_EXCHANGE)
-                .withArgument("x-message-ttl", 3600000)
-                .withArgument("x-max-length", 500)
-                .build();
-    }
 
     // Dead Letter Queue cho reading messages lỗi
     @Bean
@@ -152,11 +137,7 @@ public class RabbitConfig {
         return BindingBuilder.bind(practicingQueue).to(progressExchange).with(PRACTICING_ROUTING_KEY);
     }
 
-    // Binding user progress queue với exchange
-    @Bean
-    public Binding bindingUserProgress(Queue userProgressQueue, TopicExchange progressExchange) {
-        return BindingBuilder.bind(userProgressQueue).to(progressExchange).with(USER_ROUTING_KEY);
-    }
+
 
     // Binding Dead Letter Queue cho reading
     @Bean

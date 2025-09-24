@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/practicing/progress")
+@RequestMapping("/praticing-service/api/practicing/progress")
 @RequiredArgsConstructor
 public class PracticingProgressController {
     
@@ -161,6 +161,26 @@ public class PracticingProgressController {
         return completeActivity(userId, "word", wordId, exerciseType, difficulty);
     }
     
+    @PostMapping("/word/answer")
+    public ResponseEntity<Void> submitWordAnswer(
+            @RequestParam Long userId,
+            @RequestParam Long wordId,
+            @RequestParam String exerciseType,
+            @RequestParam Integer questionNumber,
+            @RequestParam String questionText,
+            @RequestParam String userAnswer,
+            @RequestParam String correctAnswer,
+            @RequestParam Boolean isCorrect,
+            @RequestParam(required = false) String questionType,
+            @RequestParam(required = false, defaultValue = "0.0") Double timeSpentSeconds) {
+
+        practicingProgressService.submitAnswer(
+                userId, "word", wordId, exerciseType, questionNumber,
+                questionText, userAnswer, correctAnswer, isCorrect, questionType, timeSpentSeconds);
+
+        return ResponseEntity.ok().build();
+    }
+
     /**
      * Grammar exercise specific endpoints
      */
@@ -185,6 +205,26 @@ public class PracticingProgressController {
         return completeActivity(userId, "grammar", grammarId, exerciseType, difficulty);
     }
     
+    @PostMapping("/grammar/answer")
+    public ResponseEntity<Void> submitGrammarAnswer(
+            @RequestParam Long userId,
+            @RequestParam Long grammarId,
+            @RequestParam String exerciseType,
+            @RequestParam Integer questionNumber,
+            @RequestParam String questionText,
+            @RequestParam String userAnswer,
+            @RequestParam String correctAnswer,
+            @RequestParam Boolean isCorrect,
+            @RequestParam(required = false) String questionType,
+            @RequestParam(required = false, defaultValue = "0.0") Double timeSpentSeconds) {
+
+        practicingProgressService.submitAnswer(
+                userId, "grammar", grammarId, exerciseType, questionNumber,
+                questionText, userAnswer, correctAnswer, isCorrect, questionType, timeSpentSeconds);
+
+        return ResponseEntity.ok().build();
+    }
+
     /**
      * Sentence exercise specific endpoints
      */
@@ -209,6 +249,26 @@ public class PracticingProgressController {
         return completeActivity(userId, "sentence", sentenceId, exerciseType, difficulty);
     }
     
+    @PostMapping("/sentence/answer")
+    public ResponseEntity<Void> submitSentenceAnswer(
+            @RequestParam Long userId,
+            @RequestParam Long sentenceId,
+            @RequestParam String exerciseType,
+            @RequestParam Integer questionNumber,
+            @RequestParam String questionText,
+            @RequestParam String userAnswer,
+            @RequestParam String correctAnswer,
+            @RequestParam Boolean isCorrect,
+            @RequestParam(required = false) String questionType,
+            @RequestParam(required = false, defaultValue = "0.0") Double timeSpentSeconds) {
+
+        practicingProgressService.submitAnswer(
+                userId, "sentence", sentenceId, exerciseType, questionNumber,
+                questionText, userAnswer, correctAnswer, isCorrect, questionType, timeSpentSeconds);
+
+        return ResponseEntity.ok().build();
+    }
+
     /**
      * Video exercise specific endpoints
      */
@@ -231,5 +291,25 @@ public class PracticingProgressController {
             @RequestParam(required = false, defaultValue = "medium") String difficulty) {
         
         return completeActivity(userId, "video", videoId, exerciseType, difficulty);
+    }
+    
+    @PostMapping("/video/answer")
+    public ResponseEntity<Void> submitVideoAnswer(
+            @RequestParam Long userId,
+            @RequestParam Long videoId,
+            @RequestParam String exerciseType,
+            @RequestParam Integer questionNumber,
+            @RequestParam String questionText,
+            @RequestParam String userAnswer,
+            @RequestParam String correctAnswer,
+            @RequestParam Boolean isCorrect,
+            @RequestParam(required = false) String questionType,
+            @RequestParam(required = false, defaultValue = "0.0") Double timeSpentSeconds) {
+
+        practicingProgressService.submitAnswer(
+                userId, "video", videoId, exerciseType, questionNumber,
+                questionText, userAnswer, correctAnswer, isCorrect, questionType, timeSpentSeconds);
+
+        return ResponseEntity.ok().build();
     }
 }

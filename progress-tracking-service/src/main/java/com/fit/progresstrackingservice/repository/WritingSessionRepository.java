@@ -89,15 +89,23 @@ public class WritingSessionRepository {
      */
     public List<WritingSession> findCompletedSessionsByDateRange(
             Long userId, LocalDateTime startDate, LocalDateTime endDate) {
-        return findByUserId(userId)
-            .stream()
-            .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
-            .filter(session -> session.getCompletedAt() != null)
-            .filter(session -> !session.getCompletedAt().isBefore(startDate) 
-                && !session.getCompletedAt().isAfter(endDate))
-            .collect(Collectors.toList());
+
+        return findByUserId(userId).stream()
+                .filter(session -> Boolean.TRUE.equals(session.getIsCompleted())) // tránh NPE
+                .filter(session -> {
+                    LocalDateTime completedAt = session.getCompletedAt();
+                    if (completedAt == null) return false;
+
+                    // Nếu startDate hoặc endDate null thì bỏ qua điều kiện đó
+                    boolean afterStart = (startDate == null) || !completedAt.isBefore(startDate);
+                    boolean beforeEnd  = (endDate == null)   || !completedAt.isAfter(endDate);
+
+                    return afterStart && beforeEnd;
+                })
+                .collect(Collectors.toList());
     }
-    
+
+
     /**
      * Tìm sessions theo status
      */
@@ -150,6 +158,7 @@ public class WritingSessionRepository {
      * Lấy sessions gần đây nhất
      */
     public List<WritingSession> findRecentSessionsByUserId(Long userId, int limit) {
+
         return findByUserId(userId)
             .stream()
             .sorted((a, b) -> {

@@ -25,10 +25,10 @@ public class PracticingSessionDTO {
     private Long activityId; // ID của activity
     private String exerciseType; // "multiple_choice", "scramble", "matching", "fill_blank"
     
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+//    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime startTime;
     
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+//    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime endTime;
     
     private Integer totalQuestions;
@@ -38,5 +38,5 @@ public class PracticingSessionDTO {
     private Long timeSpentSeconds;
     private String difficulty; // "easy", "medium", "hard"
     private Boolean isCompleted;
-    private List<AnswerPractingDTO> answerPractingList= new ArrayList<>();
+    private List<AnswerPractingDTO> answerPractingList;
 }

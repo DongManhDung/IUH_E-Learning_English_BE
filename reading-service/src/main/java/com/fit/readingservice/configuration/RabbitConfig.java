@@ -45,7 +45,8 @@ public class RabbitConfig {
         return QueueBuilder.durable(readingQueueName)
                 .withArgument("x-message-ttl", 3600000)  // TTL: 1 hour
                 .withArgument("x-dead-letter-exchange", learningExchange)  // DLX setup
-                .withArgument("x-dead-letter-routing-key", "reading.failed")
+                .withArgument("x-dead-letter-routing-key", "reading.dead")
+                .withArgument("x-max-length", 1000)
                 .build();
     }
     

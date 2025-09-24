@@ -25,7 +25,6 @@ public class AIConversation {
         this.id = id;
     }
 
-    @DynamoDbSecondaryPartitionKey(indexNames = "userId-index")
     @DynamoDbAttribute("userId")
     public String getUserId() {
         return userId;
