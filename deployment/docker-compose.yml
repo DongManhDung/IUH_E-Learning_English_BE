@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sapassword
+      POSTGRES_DB: eLearningEnglish
+    ports:
+      - "5432:5432"
+    networks:
+      - iuh-elearning-english-net
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  config-server:
+    build:
+      context: ../config-server
+      dockerfile: Dockerfile
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      - postgres
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8888/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  listening-service:
+    build:
+      context: ../listening-service
+      dockerfile: Dockerfile
+    container_name: listening-service
+    ports:
+      - "8003:8003"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8888/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+networks:
+  iuh-elearning-english-net:
+
+volumes:
+  postgres_data:
