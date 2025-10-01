@@ -37,6 +37,8 @@ dependencies {
 	implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
 
     implementation("org.apache.poi:poi-ooxml:5.2.5")
+    // RabbitMQ for message queue
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
 }
 
 tasks.withType<Test> {

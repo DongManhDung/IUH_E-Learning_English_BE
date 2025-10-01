@@ -174,9 +174,14 @@ public class UserService {
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
     }
-    public UserResponse getUser(String id) {
+    public UserResponse getUser(Long id) {
         return userMapper.toUserResponse(
                 userReponsitory.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED)));
+    }
+    public UserResponse getUserByName(String username) {
+        return userMapper.toUserResponse(
+                userReponsitory.findByUsername(username).orElseThrow(()->new AppException(ErrorCode.USER_NOT_EXISTED))
+        );
     }
     public UserResponse getMyProfile(){
         System.out.println("UserService.getMyProfile() - START");
@@ -196,7 +201,7 @@ public class UserService {
     }
     @Transactional
     @PreAuthorize("isAuthenticated()")
-    public UserResponse updateUser(String userId, UserUpdateRequest request){
+    public UserResponse updateUser(Long userId, UserUpdateRequest request){
         User user=userReponsitory.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         userMapper.updateUser(user,request);
@@ -210,11 +215,11 @@ public class UserService {
         return userMapper.toUserResponse(userReponsitory.save(user));
     }
     @PreAuthorize("hasRole('ADMIN')")
-    public void deleteUser(String userId){
+    public void deleteUser(Long userId){
         userReponsitory.deleteById(userId);
     }
     @Transactional
-    public UserResponse updateUserSelf (String userId, UserUpdateRequest request) {
+    public UserResponse updateUserSelf (Long userId, UserUpdateRequest request) {
         User user = userReponsitory.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         userMapper.updateUser(user, request);
@@ -235,7 +240,7 @@ public class UserService {
     }
     @Transactional
     @PreAuthorize("isAuthenticated()")
-    public UserResponse changePassword(String userId, String oldPassword, String newPassword) {
+    public UserResponse changePassword(Long userId, String oldPassword, String newPassword) {
         User user = userReponsitory.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 

@@ -9,3 +9,4 @@ pdfplumber
 python-docx
 google-genai
 tqdm
+openai

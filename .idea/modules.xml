@@ -10,6 +10,8 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/payment-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/payment-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/post-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/post-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/progress-tracking-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/progress-tracking-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/reading-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/reading-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/speaking-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/speaking-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/user-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/user-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/writing-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/writing-service.main.iml" />

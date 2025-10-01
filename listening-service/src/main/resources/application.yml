@@ -2,9 +2,14 @@ spring:
   application:
     name: listening-service
 
----
-spring:
-  config:
+
+app:
+  rabbitmq:
+    exchange: learning.exchange
+    queue:
+      listening: listening.queue
+    routing-key:
+      listening: learning.listening
     activate:
         on-profile: local
     import: "optional:configserver:http://localhost:8888"
