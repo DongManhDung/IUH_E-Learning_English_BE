@@ -3,17 +3,34 @@ version: "3.9"
 services:
   postgres:
     image: postgres:15
-    container_name: postgres
+    container_name: postgres-elearning-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: sapassword
-      POSTGRES_DB: eLearningEnglish
+    command: ["postgres"]
     ports:
       - "5432:5432"
     networks:
       - iuh-elearning-english-net
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./data/backup:/backup
+    restart: always
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-elearning
+    ports:
+      - "8389:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@elearning.vn
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+      - pgadmin-volume:/var/lib/pgadmin
+    networks:
+      - iuh-elearning-english-net
+    restart: always
+
 
   config-server:
     build:
@@ -58,3 +75,4 @@ networks:
 
 volumes:
   postgres_data:
+  pgadmin-volume:
