@@ -36,6 +36,17 @@ dependencies {
 
     // https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-config
     implementation("org.springframework.cloud:spring-cloud-starter-config:4.3.0")
+
+    // Spring WebFlux WebClient cho AssemblyAI API
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-webflux
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
+    // Spring Dotenv for .env file support
+    // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
+    implementation("me.paulschwarz:spring-dotenv:4.0.0")
+
+    // https://mvnrepository.com/artifact/com.ibm.icu/icu4j
+    implementation("com.ibm.icu:icu4j:77.1")
 }
 
 tasks.withType<Test> {

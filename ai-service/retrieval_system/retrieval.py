@@ -2,6 +2,7 @@ from qdrant_client import QdrantClient
 import yaml
 import os
 from google import genai
+from typing import List, Dict, Any, Optional, Tuple
 
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "../config/config.yaml")
 
@@ -14,43 +15,156 @@ RUNNING_IN_DOCKER = os.getenv("DOCKERIZED", "false").lower() == "true"
 
 # Chọn host phù hợp
 if RUNNING_IN_DOCKER:
-    config["qdrant"]["host"] = "http://qdrant:6333"  # Dùng trong Docker
+    qdrant_host = "http://qdrant:6333"  # Dùng trong Docker
 else:
-    config["qdrant"]["host"] = "http://localhost:6333"  # Dùng trong Local
+    qdrant_host = config["qdrant"]["host"]  # Dùng trong Local
 
 # Kết nối Qdrant
-client = QdrantClient(config["qdrant"]["host"])
-collection_name = config["qdrant"]["collection_name"]
+client = QdrantClient(qdrant_host)
+
+# Collection names
+faq_collection_name = config["qdrant"]["collection_name"]
+course_collection_name = config["qdrant"]["course_collection_name"]
 
 embedding_model_name = config["embedding_model"]["name"]
 
 def get_embedding(text):
-    client = genai.Client(api_key = config["gemini"]["api_key"])
-    result = client.models.embed_content(
-        model=embedding_model_name,
-        contents=text
-    )
-    return list(map(float, result.embeddings[0].values))
-
-def search_answer(query, threshold=config["qdrant"]["threshold"], max_results=config["qdrant"]["max_results"]):
-    """Tìm kiếm nhiều văn bản phù hợp trong Qdrant, hiển thị score của từng câu"""
-    query_embedding = get_embedding(query)
-
-    results = client.search(
-        collection_name=collection_name,
-        query_vector=query_embedding,
-        limit=max_results
-    )
-    
-    relevant_results = [(res.score, res.payload["text"]) for res in results if res.score > threshold]
-    print(relevant_results)
-
-    if not relevant_results:
+    """Tạo embedding cho text"""
+    try:
+        genai_client = genai.Client(api_key=config["gemini"]["api_key"])
+        result = genai_client.models.embed_content(
+            model=embedding_model_name,
+            contents=text
+        )
+        return list(map(float, result.embeddings[0].values))
+    except Exception as e:
+        print(f" Lỗi tạo embedding: {e}")
         return None
 
-    print("\n🔎 **Kết quả tìm kiếm trong Qdrant:**")
-    for idx, (score, text) in enumerate(relevant_results, start=1):
-        print(f"Câu {idx}: 🔹 Score: {score:.4f}\n   📝 Context: {text}\n")
+def search_in_collection(query_embedding: List[float], collection_name: str, 
+                        threshold: float, max_results: int) -> List[Tuple[float, Dict[str, Any]]]:
+    """Tìm kiếm trong một collection cụ thể"""
+    try:
+        results = client.search(
+            collection_name=collection_name,
+            query_vector=query_embedding,
+            limit=max_results
+        )
+        
+        relevant_results = [
+            (res.score, res.payload) 
+            for res in results 
+            if res.score > threshold
+        ]
+        
+        return relevant_results
+    except Exception as e:
+        print(f" Lỗi search trong collection {collection_name}: {e}")
+        return []
 
-    result = "\n".join([text for _, text in relevant_results])
-    return result
+def search_courses(query: str, threshold: Optional[float] = None, 
+                  max_results: Optional[int] = None) -> List[Tuple[float, str]]:
+    """Tìm kiếm khóa học dựa trên query"""
+    threshold = threshold or config["qdrant"].get("course_threshold", 0.6)
+    max_results = max_results or config["qdrant"].get("course_max_results", 10)
+    
+    query_embedding = get_embedding(query)
+    if not query_embedding:
+        return []
+    
+    try:
+        course_results = search_in_collection(
+            query_embedding, course_collection_name, threshold, max_results
+        )
+        
+        # Format kết quả cho course
+        formatted_results = []
+        for score, payload in course_results:
+            course_info = (
+                f"Khóa học: {payload.get('course_title', '')}\n"
+                f"Mô tả: {payload.get('text', '')}\n"
+                f"Trình độ: {payload.get('course_level', '')}\n"
+                f"Thời lượng: {payload.get('course_duration', '')}\n"
+                f"Đánh giá: {payload.get('course_rating', 0)}/5 sao\n"
+                f"Link khóa học: {payload.get('course_url', '')}"
+            )
+            formatted_results.append((score, course_info))
+        
+        if formatted_results:
+            # Debug log disabled for clean output
+            # print(f"\n **Tìm thấy {len(formatted_results)} khóa học phù hợp:**")
+            # for idx, (score, course_info) in enumerate(formatted_results, start=1):
+            #     print(f"Khóa học {idx}:  Score: {score:.4f}")
+            #     print(f"   {course_info}\n")
+            pass
+        
+        return formatted_results
+        
+    except Exception as e:
+        print(f" Lỗi search course: {e}")
+        return []
+
+def search_answer(query: str, threshold: Optional[float] = None, 
+                 max_results: Optional[int] = None, 
+                 include_courses: bool = True) -> Optional[str]:
+    """
+    Tìm kiếm câu trả lời từ cả FAQ và course data
+    
+    Args:
+        query: Câu hỏi tìm kiếm
+        threshold: Ngưỡng similarity cho FAQ
+        max_results: Số kết quả tối đa cho FAQ
+        include_courses: Có tìm kiếm trong course data không
+    
+    Returns:
+        Chuỗi kết quả kết hợp hoặc None nếu không tìm thấy
+    """
+    threshold = threshold or config["qdrant"]["threshold"]
+    max_results = max_results or config["qdrant"]["max_results"]
+    
+    query_embedding = get_embedding(query)
+    if not query_embedding:
+        return None
+    
+    all_results = []
+    
+    # 1. Tìm kiếm trong FAQ collection
+    try:
+        faq_results = search_in_collection(
+            query_embedding, faq_collection_name, threshold, max_results
+        )
+        
+        if faq_results:
+            # Debug log disabled for clean output
+            # print(f"\n **Tìm thấy {len(faq_results)} FAQ phù hợp:**")
+            # for idx, (score, payload) in enumerate(faq_results, start=1):
+            #     print(f"FAQ {idx}:  Score: {score:.4f}\n    {payload.get('text', '')}\n")
+            pass
+            
+            # Thêm vào kết quả với prefix
+            for score, payload in faq_results:
+                all_results.append(f"FAQ: {payload.get('text', '')}")
+                
+    except Exception as e:
+        print(f" Lỗi search FAQ: {e}")
+    
+    # 2. Tìm kiếm trong course collection (nếu được bật)
+    if include_courses and config.get("course_processing", {}).get("enable_course_search", True):
+        course_results = search_courses(query)
+        
+        if course_results:
+            # Thêm kết quả khóa học
+            for score, course_info in course_results:
+                all_results.append(f"KHÓA HỌC ĐỀ XUẤT: {course_info}")
+    
+    # 3. Kết hợp kết quả
+    if all_results:
+        combined_result = "\n\n".join(all_results)
+        return combined_result
+    
+    return None
+
+# Backward compatibility function
+def search_answer_legacy(query, threshold=config["qdrant"]["threshold"], max_results=config["qdrant"]["max_results"]):
+    """Legacy function để tương thích với code cũ"""
+    return search_answer(query, threshold, max_results, include_courses=False)

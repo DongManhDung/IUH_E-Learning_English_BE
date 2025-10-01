@@ -8,12 +8,21 @@ services:
       - backend
     volumes:
       - ./qdrant_storage:/qdrant/storage
+    ports:
+      - "6333:6333"
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 10s bash -c '</dev/tcp/localhost/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   data_loader:
     build: .
     container_name: data_loader
     depends_on:
-      - qdrant  # Chỉ đợi Qdrant khởi động xong, không kiểm tra healthcheck
+      qdrant:
+        condition: service_healthy  # Đợi Qdrant healthy
     networks:
       - backend
     volumes:
@@ -25,12 +34,35 @@ services:
       - QDRANT_PORT=6333
     command: [ "python", "data_ingestion/data_loader.py" ]
 
+  course_loader:
+    build: .
+    container_name: course_loader
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      data_loader:
+        condition: service_completed_successfully  # Đợi data_loader hoàn thành
+    networks:
+      - backend
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      - DOCKERIZED=true
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    command: [ "python", "data_ingestion/course_data_loader.py" ]
+
   ai_api:
     build: .
     container_name: ai_api
     depends_on:
-      - qdrant
-      - data_loader
+      qdrant:
+        condition: service_healthy
+      data_loader:
+        condition: service_completed_successfully
+      course_loader:
+        condition: service_completed_successfully  # Đợi cả FAQ và course data load xong
     networks:
       - backend
     ports:

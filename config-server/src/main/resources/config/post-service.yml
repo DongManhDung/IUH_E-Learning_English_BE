@@ -14,3 +14,10 @@ spring:
 
 server:
   port: 8013
+
+
+openai:
+  api-key: ${OPENAI_API_KEY}
+  api-url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  timeout-ms: 30000

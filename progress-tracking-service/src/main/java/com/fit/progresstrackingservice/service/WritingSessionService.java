@@ -223,7 +223,7 @@ public class WritingSessionService {
     public Double calculateWritingImprovementTrend(Long userId, int days) {
         try {
             LocalDateTime endDate = LocalDateTime.now();
-            LocalDateTime startDate = endDate.plusDays(days);
+            LocalDateTime startDate = endDate.minusDays(days);
             
             List<WritingSession> recentSessions = getSessionsByUserAndDateRange(userId, startDate, endDate);
             

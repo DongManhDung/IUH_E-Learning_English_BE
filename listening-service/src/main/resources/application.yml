@@ -1,11 +1,7 @@
 spring:
   application:
     name: listening-service
-  config:
-    import: "configserver:http://localhost:8888"
-#  cloud:
-#    config:
-#      enabled: false
+
 
 app:
   rabbitmq:
@@ -14,3 +10,13 @@ app:
       listening: listening.queue
     routing-key:
       listening: learning.listening
+    activate:
+        on-profile: local
+    import: "optional:configserver:http://localhost:8888"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+    import: "optional:configserver:http://config-server:8888"

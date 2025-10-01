@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Tiếng Anh Giao Tiếp Cơ Bản",
+    "description": "Làm chủ các tình huống giao tiếp hàng ngày. Tự tin phát âm và phản xạ trong 30 chủ đề thông dụng.",
+    "thumbnailURL": "https://example.com/thumb1.jpg",
+    "urlWeb": "https://estu.khoahoc/title=tienganh",
+    "trình_độ_yêu_cầu": "cơ bản",
+    "thời_lượng": "30 giờ, 45 bài giảng",
+    "rating": 4.5
+  },
+  {
+    "title": "Ngữ Pháp Tiếng Anh Nâng Cao",
+    "description": "Hệ thống toàn diện ngữ pháp phức tạp. Ứng dụng vào viết luận và giao tiếp chuyên nghiệp.",
+    "thumbnailURL": "https://example.com/thumb2.jpg",
+    "urlWeb": "https://estu.khoahoc/title=nguphap",
+    "trình_độ_yêu_cầu": "nâng cao",
+    "thời_lượng": "40 giờ, 60 bài giảng",
+    "rating": 4.8
+  },
+  {
+    "title": "Phát Âm Chuẩn Anh - Mỹ",
+    "description": "Luyện phát âm chuẩn IPA, ngữ điệu tự nhiên. Sửa các lỗi phát âm phổ biến của người Việt.",
+    "thumbnailURL": "https://example.com/thumb3.jpg",
+    "urlWeb": "https://estu.khoahoc/title=phatam",
+    "trình_độ_yêu_cầu": "trung cấp",
+    "thời_lượng": "25 giờ, 35 bài giảng",
+    "rating": 4.7
+  },
+  {
+    "title": "Tiếng Anh Thương Mại",
+    "description": "Giao tiếp trong môi trường công sở, đàm phán, thuyết trình. Viết email và báo cáo chuyên nghiệp.",
+    "thumbnailURL": "https://example.com/thumb4.jpg",
+    "urlWeb": "https://estu.khoahoc/title=thuongmai",
+    "trình_độ_yêu_cầu": "trung cấp",
+    "thời_lượng": "35 giờ, 50 bài giảng",
+    "rating": 4.6
+  },
+  {
+    "title": "Luyện Thi IELTS Chuyên Sâu",
+    "description": "Chiến lược làm bài 4 kỹ năng, tips tăng điểm nhanh. Thực hành với đề thi thật và chữa bài chi tiết.",
+    "thumbnailURL": "https://example.com/thumb5.jpg",
+    "urlWeb": "https://estu.khoahoc/title=ielts",
+    "trình_độ_yêu_cầu": "nâng cao",
+    "thời_lượng": "50 giờ, 70 bài giảng",
+    "rating": 4.9
+  },
+  {
+    "title": "Tiếng Anh Cho Người Mất Gốc",
+    "description": "Xây dựng nền tảng từ con số 0. Lấy lại căn bản về ngữ pháp, từ vựng và phát âm.",
+    "thumbnailURL": "https://example.com/thumb6.jpg",
+    "urlWeb": "https://estu.khoahoc/title=matgoc",
+    "trình_độ_yêu_cầu": "cơ bản",
+    "thời_lượng": "45 giờ, 65 bài giảng",
+    "rating": 4.4
+  },
+  {
+    "title": "Từ Vựng Theo Chủ Đề",
+    "description": "Học 1000+ từ vựng thông dụng qua hình ảnh, câu chuyện. Phương pháp ghi nhớ nhanh và lâu quên.",
+    "thumbnailURL": "https://example.com/thumb7.jpg",
+    "urlWeb": "https://estu.khoahoc/title=tuvung",
+    "trình_độ_yêu_cầu": "cơ bản",
+    "thời_lượng": "20 giờ, 30 bài giảng",
+    "rating": 4.3
+  },
+  {
+    "title": "Tiếng Anh Du Lịch",
+    "description": "Tự tin giao tiếp khi đi nước ngoài. Xử lý các tình huống tại sân bay, khách sạn, nhà hàng, mua sắm.",
+    "thumbnailURL": "https://example.com/thumb8.jpg",
+    "urlWeb": "https://estu.khoahoc/title=dulich",
+    "trình_độ_yêu_cầu": "cơ bản",
+    "thời_lượng": "15 giờ, 25 bài giảng",
+    "rating": 4.2
+  },
+  {
+    "title": "Luyện Nghe Tiếng Anh Chuyên Sâu",
+    "description": "Cải thiện kỹ năng nghe hiểu qua tin tức, phim ảnh, hội thoại. Nhận diện giọng bản xứ và phi bản xứ.",
+    "thumbnailURL": "https://example.com/thumb9.jpg",
+    "urlWeb": "https://estu.khoahoc/title=luyennghe",
+    "trình_độ_yêu_cầu": "trung cấp",
+    "thời_lượng": "28 giờ, 40 bài giảng",
+    "rating": 4.6
+  },
+  {
+    "title": "Viết Tiếng Anh Học Thuật",
+    "description": "Làm chủ cấu trúc bài luận, báo cáo học thuật. Học cách trích dẫn và tránh đạo văn.",
+    "thumbnailURL": "https://example.com/thumb10.jpg",
+    "urlWeb": "https://estu.khoahoc/title=viethocthuat",
+    "trình_độ_yêu_cầu": "nâng cao",
+    "thời_lượng": "38 giờ, 55 bài giảng",
+    "rating": 4.7
+  }
+]

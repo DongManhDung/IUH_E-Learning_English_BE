@@ -216,8 +216,8 @@ public class PracticingSessionService {
     }
     public List<PracticingSession> getSessionsByUserAndDaterecent(Long userId, int limit){
         try{
-            LocalDateTime start = LocalDateTime.now();
-            LocalDateTime end=start.plusDays(limit);
+            LocalDateTime end = LocalDateTime.now();
+            LocalDateTime start=end.minusDays(limit);
             return practicingSessionRepository.findByUserIdAndDateRange(userId, start, end);
         }catch (Exception e){
             throw  new RuntimeException("not found userId with limit: " + limit);

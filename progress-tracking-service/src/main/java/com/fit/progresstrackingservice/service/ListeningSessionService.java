@@ -174,8 +174,8 @@ public class ListeningSessionService {
     }
     public List<ListeningSession> getUserIdDateRecent(Long userId, int limit){
         try{
-            LocalDateTime start= LocalDateTime.now();
-            LocalDateTime end=start.plusDays(limit);
+            LocalDateTime end= LocalDateTime.now();
+            LocalDateTime start=end.minusDays(limit);
             return listeningSessionRepository.findByUserIdAndDateRange(userId, start, end);
 
 
