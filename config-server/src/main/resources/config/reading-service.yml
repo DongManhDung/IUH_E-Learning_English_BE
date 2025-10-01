@@ -12,5 +12,19 @@ spring:
         hibernate:
           dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  # RabbitMQ Configuration
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+
 server:
   port: 8002
+
+# RabbitMQ Configuration for Reading Service
+rabbitmq:
+  exchange:
+    progress: learning.exchange
+  routing-key:
+    progress: learning.reading

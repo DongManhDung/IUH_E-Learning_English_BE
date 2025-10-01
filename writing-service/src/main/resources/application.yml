@@ -3,3 +3,19 @@ spring:
     name: writing-service
   config:
     import: "configserver:http://localhost:8888"
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+    virtual-host: /
+    connection-timeout: 5000
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000
+        max-attempts: 3
+
+#server:
+#  port: 8081
+

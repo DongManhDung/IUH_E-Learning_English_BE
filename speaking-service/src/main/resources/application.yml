@@ -3,3 +3,36 @@ spring:
     name: speaking-service
   config:
     import: "configserver:http://localhost:8888"
+#  cloud:
+#    config:
+#      enabled: false
+#      import-check:
+#        enabled: false
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+  # Jackson configuration for proper LocalDateTime serialization
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+    time-zone: UTC
+
+#server:
+#  port: 8081
+assemblyai:
+  api-key: 9558f1e3835f4118ae188f5c0b1eef16
+
+# RabbitMQ Queue and Exchange Configuration
+rabbitmq:
+  exchange:
+    progress: learning.exchange
+  routing-key:
+    speaking: learning.speaking
+
+logging:
+  level:
+    com.fit.speakingservice: DEBUG
+    org.springframework.amqp: DEBUG

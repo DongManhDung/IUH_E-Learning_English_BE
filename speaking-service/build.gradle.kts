@@ -51,6 +51,9 @@ dependencies {
     // Spring Dotenv for .env file support
     // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
     implementation("me.paulschwarz:spring-dotenv:4.0.0")
+	// RabbitMQ dependency for messaging
+	implementation("org.springframework.boot:spring-boot-starter-amqp")
+
 
 
 }

@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DialogueRepository extends JpaRepository<Dialogue, Long> {
@@ -22,6 +23,10 @@ public interface DialogueRepository extends JpaRepository<Dialogue, Long> {
             LIMIT 1
             """, nativeQuery = true)
     Dialogue findRandomByTopicName(String topicName);
+    @Query("SELECT d FROM Dialogue d WHERE d.id= :dialoquesId AND d.topic.id= :topicId")
+    Optional<Dialogue> findDialogueByIdAndTopicId(@Param("dialoquesId") Long dialoquesId, @Param("topicId") Long topicId);
+
+
 
 
 }

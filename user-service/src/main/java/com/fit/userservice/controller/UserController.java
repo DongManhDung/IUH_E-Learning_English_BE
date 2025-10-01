@@ -74,7 +74,7 @@ public class UserController {
                 .build();
     }
     @GetMapping("/{userId}")
-    ApiResponse<UserResponse> getUser(@PathVariable String userId) {
+    ApiResponse<UserResponse> getUser(@PathVariable Long userId) {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.getUser(userId))
                 .build();
@@ -102,12 +102,12 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}")
-    ApiResponse<String> deleteUser(@PathVariable String userId) {
+    ApiResponse<String> deleteUser(@PathVariable Long userId) {
         userService.deleteUser(userId);
         return ApiResponse.<String>builder().result("User has been deleted").build();
     }
     @PutMapping("/updateuser/{userId}")
-    ApiResponse<UserResponse> updateUserSelf(@PathVariable String userId, @RequestBody UserUpdateRequest request) {
+    ApiResponse<UserResponse> updateUserSelf(@PathVariable Long userId, @RequestBody UserUpdateRequest request) {
         log.debug("info request" + request);
         return ApiResponse.<UserResponse>builder()
                 .result(userService.updateUserSelf(userId, request))
