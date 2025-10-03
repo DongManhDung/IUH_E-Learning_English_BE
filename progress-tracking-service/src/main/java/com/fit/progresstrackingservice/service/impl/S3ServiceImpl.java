@@ -17,10 +17,18 @@ import java.util.Date;
 
 @Service
 public class S3ServiceImpl implements S3Service {
-    private final Dotenv dotenv=Dotenv.configure().directory("C:\\HOCTAP\\KLTN\\BE-KLTN\\iuh_e-learning_english_be\\progress-tracking-service").load();
+//    private final Dotenv dotenv=Dotenv.configure().directory("C:\\HOCTAP\\KLTN\\BE-KLTN\\iuh_e-learning_english_be\\progress-tracking-service").load();
     private final S3Client s3Client;
-    private final String bucketName = dotenv.get("aws.s3.bucketName");
-    private final String region = dotenv.get("aws.region");
+//    private final String bucketName = dotenv.get("aws.s3.bucketName");
+//    private final String region = dotenv.get("aws.region");
+
+    private final Dotenv dotenv = Dotenv.configure()
+            .directory(System.getProperty("user.dir"))
+            .ignoreIfMissing()
+            .load();
+
+    private final String bucketName = dotenv.get("AWS_S3_BUCKET_NAME");
+    private final String region = dotenv.get("AWS_REGION");
 
     public S3ServiceImpl(S3Client s3Client) {
         this.s3Client = s3Client;

@@ -7,7 +7,7 @@ spring:
   profiles:
     active: native
   config:
-    import: "configserver:http://localhost:8888"
+    import: "optional:configserver:http://localhost:8888"
   cloud:
     gateway:
       routes:
@@ -102,6 +102,107 @@ spring:
 #       Post Service
         - id: post-service
           uri: http://localhost:8013
+          predicates:
+            - Path=/post-service/**
+          filters: [ ]
+
+---
+# Docker profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+    import: "optional:configserver:http://config-server:8888"
+  cloud:
+    gateway:
+      routes:
+#       User service
+        - id: user-service
+          uri: http://user-service:8001
+          predicates:
+            - Path=/user-service/**
+          filters: []
+
+#       Reading Service
+        - id: reading-service
+          uri: http://reading-service:8002
+          predicates:
+            - Path=/reading-service/**
+          filters: []
+
+#       Listening Service
+        - id: listening-service
+          uri: http://listening-service:8003
+          predicates:
+            - Path=/listening-service/**
+          filters: []
+
+#       Speaking Service
+        - id: speaking-service
+          uri: http://speaking-service:8004
+          predicates:
+            - Path=/speaking-service/**
+          filters: []
+
+#       Writing Service
+        - id: writing-service
+          uri: http://writing-service:8005
+          predicates:
+            - Path=/writing-service/**
+          filters: []
+
+#       Praticing Service
+        - id: praticing-service
+          uri: http://praticing-service:8006
+          predicates:
+            - Path=/praticing-service/**
+          filters: []
+
+#       Progress Tracking Service
+        - id: progress-tracking-service
+          uri: http://progress-tracking-service:8007
+          predicates:
+            - Path=/progress-tracking-service/**
+          filters: [ ]
+
+#       Course Management Service
+        - id: course-management-service
+          uri: http://course-management-service:8008
+          predicates:
+            - Path=/course-management-service/**
+          filters: [ ]
+
+#       Payment Service
+        - id: payment-service
+          uri: http://payment-service:8009
+          predicates:
+            - Path=/payment-service/**
+          filters: [ ]
+
+#       Notification Service
+        - id: notification-service
+          uri: http://notification-service:8010
+          predicates:
+            - Path=/notification-service/**
+          filters: [ ]
+
+#       Community Service
+        - id: community-service
+          uri: http://community-service:8011
+          predicates:
+            - Path=/community-service/**
+          filters: [ ]
+
+#       Enrollment Service
+        - id: enrollment-service
+          uri: http://enrollment-service:8012
+          predicates:
+            - Path=/enrollment-service/**
+          filters: [ ]
+
+#       Post Service
+        - id: post-service
+          uri: http://post-service:8013
           predicates:
             - Path=/post-service/**
           filters: [ ]

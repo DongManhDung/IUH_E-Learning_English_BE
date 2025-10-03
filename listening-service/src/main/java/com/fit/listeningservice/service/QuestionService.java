@@ -44,6 +44,7 @@ public class QuestionService {
             return questions.stream().limit(limit).map(q -> {
                 QuestionDTO dto = new QuestionDTO();
                 dto.setId(q.getId());
+                dto.setPart(q.getConversation().getTest().getPart());
                 dto.setQuestionText(q.getQuestionText());
                 dto.setAudioUrl(q.getAudioUrl());
                 dto.setImageUrl(q.getImageUrl());
@@ -79,6 +80,7 @@ public class QuestionService {
                 List<QuestionDTO> questionDTOs = conv.getQuestions().stream().map(q -> {
                     QuestionDTO dto = new QuestionDTO();
                     dto.setId(q.getId());
+                    dto.setPart(q.getConversation().getTest().getPart());
                     dto.setQuestionText(q.getQuestionText());
                     dto.setAudioUrl(q.getAudioUrl());
                     dto.setImageUrl(q.getImageUrl());
