@@ -2,4 +2,20 @@ spring:
   application:
     name: community-service
   config:
-    import: "configserver:http://localhost:8888"
+     import: "configserver:http://localhost:8888"
+
+  devtools:
+    restart:
+      enabled: false
+  #  cloud:
+#    config:
+#      enabled: false
+
+
+
+#  WebSocket Configuration
+websocket:
+  endpoint: /socket.io
+  allowed-origins: "*"
+
+

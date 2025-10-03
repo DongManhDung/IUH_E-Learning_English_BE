@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface UserReponsitory extends JpaRepository<User,String>, JpaSpecificationExecutor<User> {
+public interface UserReponsitory extends JpaRepository<User,Long>, JpaSpecificationExecutor<User> {
     boolean existsByUsername(String username) ;
     boolean existsByEmail(String email) ;
 

@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/elearning_listening
     username: postgres
-    password: sapassword
+    password: 12345
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -11,9 +11,22 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  
+  # RabbitMQ Configuration
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+    virtual-host: /
+    connection-timeout: 5000
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000
+        max-attempts: 3
 
-server:
-  port: 8003
+
 
 ---
 # Docker Profile

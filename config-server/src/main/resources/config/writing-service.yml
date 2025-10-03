@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/elearning_writing
     username: postgres
-    password: sapassword
+    password: 12345
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -14,6 +14,29 @@ spring:
   redis:
     host: localhost
     port: 6379
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+  # Jackson configuration for proper LocalDateTime serialization
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+    time-zone: UTC
 
 server:
   port: 8005
+
+# RabbitMQ Queue and Exchange Configuration  
+rabbitmq:
+  exchange:
+    progress: learning.exchange
+  routing-key:
+    writing: learning.writing
+
+logging:
+  level:
+    com.fit.writingservice: DEBUG
+    org.springframework.amqp: DEBUG

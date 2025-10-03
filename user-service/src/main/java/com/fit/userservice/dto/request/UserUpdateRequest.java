@@ -29,5 +29,6 @@ public class UserUpdateRequest {
     @DobConstraint(min = 18, message = "INVALID_DOB")
     LocalDate dob;
 
+    String avatarurl;
     List<String> roles;
 }

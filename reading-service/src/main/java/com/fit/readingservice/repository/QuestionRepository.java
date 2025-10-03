@@ -14,4 +14,7 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query(value = "SELECT * FROM questions WHERE section_title = :sectionTitleValue ORDER BY RANDOM() LIMIT 33",nativeQuery = true)
     List<Question> findRandomQuestionsBySectionTitle(String sectionTitleValue);
 
+    @Query("SELECT q FROM Question q WHERE q.id = :questionId AND q.item.id = :itemId")
+    Question findQuestionByIdAndItemId(@Param("questionId") Long questionId, @Param("itemId") Long itemId);
+
 }

@@ -23,8 +23,8 @@ import java.util.Set;
 @Table(name="`user`")
 public class User {
     @Id
-    @GeneratedValue(strategy= GenerationType.UUID)
-    String id;
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    Long id;
     @Column(nullable=false, unique=true)
     String username;
     String password;
