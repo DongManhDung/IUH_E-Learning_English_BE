@@ -3,18 +3,143 @@ version: "3.9"
 services:
   postgres:
     image: postgres:15
-    container_name: postgres
+    container_name: postgres-elearning-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: sapassword
-      POSTGRES_DB: eLearningEnglish
+    command: ["postgres"]
     ports:
       - "5432:5432"
     networks:
       - iuh-elearning-english-net
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./data/backup:/backup
+    restart: always
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-elearning
+    ports:
+      - "8389:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@elearning.vn
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+      - pgadmin-volume:/var/lib/pgadmin
+    networks:
+      - iuh-elearning-english-net
+    restart: always
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-elearning
+    ports:
+      - "5672:5672"   # cho app connect
+      - "15672:15672" # cho web UI
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+      RABBITMQ_DEFAULT_VHOST: /
+      RABBITMQ_ERLANG_COOKIE: "rabbitmq-cookie"
+    networks:
+      - iuh-elearning-english-net
+    restart: always
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmqctl", "status" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  redis:
+    image: redis:7
+    container_name: redis-elearning
+    ports:
+      - "6379:6379"
+    networks:
+      - iuh-elearning-english-net
+    restart: always
+
+# AI Services
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-elearning
+    networks:
+      - iuh-elearning-english-net
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+    ports:
+      - "6333:6333"
+    healthcheck:
+      test: [ "CMD-SHELL", "timeout 10s bash -c '</dev/tcp/localhost/6333'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ai-data-loader:
+    build: ../ai-service
+    container_name: ai-data-loader
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    networks:
+      - iuh-elearning-english-net
+    volumes:
+      - ../ai-service:/app
+      - ../ai-service/data:/app/data
+    environment:
+      - DOCKERIZED=true
+      - QDRANT_HOST=qdrant-elearning
+      - QDRANT_PORT=6333
+    command: [ "python", "data_ingestion/data_loader.py" ]
+
+  ai-course-loader:
+    build: ../ai-service
+    container_name: ai-course-loader
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ai-data-loader:
+        condition: service_completed_successfully
+    networks:
+      - iuh-elearning-english-net
+    volumes:
+      - ../ai-service:/app
+      - ../ai-service/data:/app/data
+    environment:
+      - DOCKERIZED=true
+      - QDRANT_HOST=qdrant-elearning
+      - QDRANT_PORT=6333
+    command: [ "python", "data_ingestion/course_data_loader.py" ]
+
+  ai-api:
+    build: ../ai-service
+    container_name: ai-api
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ai-data-loader:
+        condition: service_completed_successfully
+      ai-course-loader:
+        condition: service_completed_successfully
+    networks:
+      - iuh-elearning-english-net
+    ports:
+      - "8014:8000"  # tránh trùng cổng 8000 với dynamodb
+    volumes:
+      - ../ai-service:/app
+      - ../ai-service/config:/app/config
+    environment:
+      - QDRANT_HOST=qdrant-elearning
+      - QDRANT_PORT=6333
+      - DOCKERIZED=true
+    command: [ "uvicorn", "retrieval_system.ai_api:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
+
+# Microservices
   config-server:
     build:
       context: ../config-server
@@ -32,6 +157,80 @@ services:
       timeout: 5s
       retries: 5
 
+  api-gateway:
+    build:
+      context: ../api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      ai-api:
+        condition: service_started
+      user-service:
+        condition: service_started
+      reading-service:
+        condition: service_started
+      listening-service:
+        condition: service_started
+      speaking-service:
+        condition: service_started
+      writing-service:
+        condition: service_started
+      praticing-service:
+        condition: service_started
+      progress-tracking-service:
+        condition: service_started
+      course-management-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+      community-service:
+        condition: service_started
+      enrollment-service:
+        condition: service_started
+      post-service:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: ../user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    env_file:
+      - ../user-service/.env
+    ports:
+      - "8001:8001"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      postgres:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   listening-service:
     build:
       context: ../listening-service
@@ -44,17 +243,296 @@ services:
     depends_on:
       config-server:
         condition: service_healthy
+      postgres:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
     environment:
       - SPRING_PROFILES_ACTIVE=docker
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8888/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://localhost:8003/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  reading-service:
+    build:
+      context: ../reading-service
+      dockerfile: Dockerfile
+    container_name: reading-service
+    ports:
+      - "8002:8002"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8002/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  speaking-service:
+    build:
+      context: ../speaking-service
+      dockerfile: Dockerfile
+    container_name: speaking-service
+    env_file:
+      - ../speaking-service/.env
+    ports:
+      - "8004:8004"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8004/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  writing-service:
+    build:
+      context: ../writing-service
+      dockerfile: Dockerfile
+    container_name: writing-service
+    ports:
+      - "8005:8005"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8005/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  praticing-service:
+    build:
+      context: ../praticing-service
+      dockerfile: Dockerfile
+    container_name: praticing-service
+    ports:
+      - "8006:8006"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8006/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  progress-tracking-service:
+    build:
+      context: ../progress-tracking-service
+      dockerfile: Dockerfile
+    container_name: progress-tracking-service
+    env_file:
+      - ../progress-tracking-service/.env
+    ports:
+      - "8007:8007"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8007/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  course-management-service:
+    build:
+      context: ../course-management-service
+      dockerfile: Dockerfile
+    container_name: course-management-service
+    ports:
+      - "8008:8008"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8008/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  payment-service:
+    build:
+      context: ../payment-service
+      dockerfile: Dockerfile
+    container_name: payment-service
+    env_file:
+      - ../payment-service/src/main/resources/.env
+    ports:
+      - "8009:8009"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      course-management-service:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8009/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  enrollment-service:
+    build:
+      context: ../enrollment-service
+      dockerfile: Dockerfile
+    container_name: enrollment-service
+    env_file:
+      - ../enrollment-service/.env
+    ports:
+      - "8012:8012"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      course-management-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8009/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  notification-service:
+    build:
+      context: ../notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    ports:
+      - "8010:8010"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8010/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  post-service:
+    build:
+      context: ../post-service
+      dockerfile: Dockerfile
+    container_name: post-service
+    env_file:
+      - ../post-service/.env
+    ports:
+      - "8013:8013"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8010/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  community-service:
+    build:
+      context: ../community-service
+      dockerfile: Dockerfile
+    container_name: community-service
+    env_file:
+      - ../community-service/.env
+    ports:
+      - "8011:8011"
+    networks:
+      - iuh-elearning-english-net
+    depends_on:
+      config-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8011/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   iuh-elearning-english-net:
 
 volumes:
   postgres_data:
+  pgadmin-volume:
+  rabbitmq_data:
