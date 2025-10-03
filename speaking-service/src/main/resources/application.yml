@@ -2,7 +2,7 @@ spring:
   application:
     name: speaking-service
   config:
-    import: "configserver:http://localhost:8888"
+    import: "optional:configserver:http://localhost:8888"
 #  cloud:
 #    config:
 #      enabled: false
@@ -23,7 +23,7 @@ spring:
 #server:
 #  port: 8081
 assemblyai:
-  api-key: 9558f1e3835f4118ae188f5c0b1eef16
+  api-key: ${ASSEMBLYAI_API_KEY}
 
 # RabbitMQ Queue and Exchange Configuration
 rabbitmq:
@@ -36,3 +36,11 @@ logging:
   level:
     com.fit.speakingservice: DEBUG
     org.springframework.amqp: DEBUG
+
+---
+# Docker Profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+    import: "optional:configserver:http://config-server:8888"

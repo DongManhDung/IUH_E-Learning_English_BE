@@ -7,10 +7,10 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/e_learning_english_BE.iml" filepath="$PROJECT_DIR$/.idea/e_learning_english_BE.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/enrollment-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/enrollment-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/listening-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/listening-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/notification-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/notification-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/payment-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/payment-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/post-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/post-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/praticing-service.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/progress-tracking-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/progress-tracking-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/reading-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/reading-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/speaking-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/speaking-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/user-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/user-service.main.iml" />

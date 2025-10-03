@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/elearning_writing
     username: postgres
-    password: 12345
+    password: sapassword
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -40,3 +40,19 @@ logging:
   level:
     com.fit.writingservice: DEBUG
     org.springframework.amqp: DEBUG
+
+---
+# Docker Profile
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/elearning_writing
+    username: postgres
+    password: sapassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
