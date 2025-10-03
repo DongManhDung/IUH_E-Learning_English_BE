@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/elearning_user
     username: postgres
-    password: 12345
+    password: sapassword
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -18,3 +18,22 @@ jwt:
   signerKey: "0271d73176cd2c2473e6c6cb49f106f25a2c121ef7d382953708103203474818219f493f96705bd4701ddb1a19b6977b91b877c7b08c71dc88d220e46c353763"
   valid-duration: 3600 # in second
   refreshable-duration: 36000 # in seconds
+
+---
+# Docker Profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres:5432/elearning_user
+    username: postgres
+    password: sapassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

@@ -2,7 +2,7 @@ spring:
   application:
     name: praticing-service
   config:
-    import: "configserver:http://localhost:8888"
+    import: "optional:configserver:http://localhost:8888"
   rabbitmq:
     host: localhost
     port: 5672
@@ -22,3 +22,11 @@ app:
       reading: reading.queue
     routing-key:
       reading: learning.reading
+
+---
+# Docker profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+    import: "optional:configserver:http://config-server:8888"
