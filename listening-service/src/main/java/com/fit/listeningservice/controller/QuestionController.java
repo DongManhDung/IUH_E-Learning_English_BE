@@ -29,6 +29,45 @@ public class QuestionController {
         return questionService.getRandomQuestions(part, limit);
     }
 
+    // Chức năng này dành cho khách, giới hạn 15 câu để test
+    // Lấy danh sách toàn bộ câu hỏi theo level, part, test của người dùng chọn
+    @GetMapping("/by-level-part-test/guest")
+    public Object getQuestionsByLevelAndPartGuest(
+            @RequestParam("level") QuestionLevel level,
+            @RequestParam("part") String part,
+            @RequestParam(value = "limit", required = false, defaultValue = "15") int limit
+    ) {
+        return questionService.getQuestionsByLevelAndPartGuest(level, part, limit);
+    }
+
+    // Dành cho user đã đăng ký, không giới hạn số lượng câu hỏi
+    // Lấy danh sách toàn bộ câu hỏi theo level, part, test của người dùng chọn
+    @GetMapping("/by-level-part-test/learner")
+    public Object getAllQuestionsByLevelAndPartAndTest(
+            @RequestParam("level") QuestionLevel level,
+            @RequestParam("part") String part,
+            @RequestParam("testId") Long testId
+    ) {
+        return questionService.getAllQuestionsByLevelAndPartAndTest(level, part, testId);
+    }
+
+    // Dành cho học viên đã đăng ký
+    // Lấy tất cả các question theo part name
+    @GetMapping("/by-part/learner")
+    public List<QuestionDTO> getQuestionsByPart(@RequestParam("part") String part) {
+        return questionService.getAllQuestionsByPart(part);
+    }
+
+    // Dành cho học viên đã đăng ký
+    // Lấy tất cả các question theo part name và testId
+    @GetMapping("/by-part-and-test/learner")
+    public List<QuestionDTO> getQuestionsByPartAndTest(
+            @RequestParam("part") String part,
+            @RequestParam("testId") Long testId
+    ) {
+        return questionService.getAllQuestionsByPartAndTest(part, testId);
+    }
+
     //Lấy danh sách ngẫu nhiên câu hỏi theo level và số lượng người dùng chọn, chia đều các part
     @GetMapping("/random-question-by-level")
     public List<PartDTO> getRandomQuestionsByLevel(
