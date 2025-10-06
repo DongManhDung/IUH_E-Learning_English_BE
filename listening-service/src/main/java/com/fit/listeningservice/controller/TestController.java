@@ -1,5 +1,6 @@
 package com.fit.listeningservice.controller;
 
+import com.fit.listeningservice.dto.TestSummaryDTO;
 import com.fit.listeningservice.dto.quizDTO.request.TestUpdateRequest;
 import com.fit.listeningservice.entity.Test;
 import com.fit.listeningservice.service.TestService;
@@ -35,6 +36,12 @@ public class TestController {
     @DeleteMapping("/{id}")
     public void deleteTestById(@PathVariable("id") Long id) {
         testService.deleteTestById(id);
+    }
+
+    // Lấy test theo part
+    @GetMapping("/by-part")
+    public List<TestSummaryDTO> getTestsByPart(@RequestParam("part") String part) {
+        return testService.getTestSummariesByPart(part);
     }
 
 }
