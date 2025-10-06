@@ -80,9 +80,22 @@ public class QuestionController {
     //Tạo gợi ý đáp án cho câu hỏi đang làm thông minh, dựa vào câu hỏi, đáp án và script
     @GetMapping("/get-hint-by-questionId")
     public Map<String, String> getHint(@RequestParam("questionId") Long questionId) {
-        String hint = questionService.getHintForQuestion(questionId);
-        return Map.of("questionId", questionId.toString(), "hint", hint);
+        // Lấy dữ liệu câu hỏi từ service
+        var question = questionService.findById(questionId);
+
+        // Truyền dữ liệu sang OpenAIClient để sinh gợi ý
+        String hint = questionService.generateHint(
+                question.getTranscript(),
+                question.getImageUrl(),
+                question.getAudioUrl()
+        );
+
+        return Map.of(
+                "questionId", questionId.toString(),
+                "hint", hint
+        );
     }
+
 
     //Gợi ý các từ vựng quan trọng của 1 questionId nào đó
     @GetMapping("/important-words-by-questionId")

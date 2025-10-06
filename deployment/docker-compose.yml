@@ -236,6 +236,8 @@ services:
       context: ../listening-service
       dockerfile: Dockerfile
     container_name: listening-service
+    env_file:
+      - ../listening-service/.env
     ports:
       - "8003:8003"
     networks:

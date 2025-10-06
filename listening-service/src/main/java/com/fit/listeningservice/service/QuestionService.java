@@ -18,12 +18,14 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+
 @Service
 @RequiredArgsConstructor
 public class QuestionService {
     private final QuestionRepository questionRepository;
     private final ConversationRepository conversationRepository;
     private final TestRepository testRepository;
+    private final OpenAIService openAIService;
 
     //Lấy danh sách ngẫu nhiên câu hỏi theo part và số lượng người dùng chọn
     public Object getRandomQuestions(String part, int limit) {
@@ -103,6 +105,12 @@ public class QuestionService {
         }
     }
 
+    // Tìm question by id
+    public Question findById(Long questionId) {
+        return questionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found with id: " + questionId));
+    }
+
     // Chức năng này dành cho khách, giới hạn 15 câu để test
     // Lấy danh sách toàn bộ câu hỏi theo level, part, test của người dùng chọn
     public Object getQuestionsByLevelAndPartGuest(QuestionLevel level, String part, int limit) {
@@ -134,15 +142,20 @@ public class QuestionService {
             List<Conversation> selectedGroups = conversations.subList(0, groupCount);
 
             List<ConversationDTO> result = new ArrayList<>();
-            for (Conversation conv : selectedGroups) {
+            int totalQuestions = 0;
+
+            for (Conversation conv : conversations) {
                 List<QuestionDTO> questionDTOs = conv.getQuestions().stream()
                         .filter(q -> q.getQuestionLevel() == level)
                         .map(this::toQuestionDTO)
                         .toList();
 
-                if (!questionDTOs.isEmpty()) {
+                if (!questionDTOs.isEmpty() && totalQuestions < limit) {
                     result.add(new ConversationDTO(conv.getConversationName(), conv.getAudioUrl(), questionDTOs));
+                    totalQuestions += questionDTOs.size();
                 }
+
+                if (totalQuestions >= limit) break;
             }
             return result;
         }
@@ -295,43 +308,8 @@ public class QuestionService {
     }
 
     //Tạo gợi ý đáp án cho câu hỏi đang làm thông minh, dựa vào câu hỏi, đáp án và script
-    public String getHintForQuestion(Long questionId) {
-        Question q = questionRepository.findById(questionId)
-                .orElseThrow(() -> new RuntimeException("Question not found with id " + questionId));
-
-        if (q.getTranscript() == null || q.getTranscript().isEmpty()) return "";
-
-        String transcript = q.getTranscript().toLowerCase();
-        String questionText = q.getQuestionText().toLowerCase();
-
-        // 1. Tách từ khóa từ question
-        Set<String> keywords = new HashSet<>(Arrays.asList(questionText.split("\\W+")));
-
-        // 2. Loại bỏ các stop words cơ bản
-        List<String> stopWords = Arrays.asList("what", "who", "where", "when", "is", "are", "the", "a", "an", "of", "in", "on");
-        keywords.removeAll(stopWords);
-
-        // 3. Tìm câu trong transcript chứa ít nhất 1 từ khóa
-        String[] sentences = transcript.split("[.?!]");
-        String matchedSentence = Arrays.stream(sentences)
-                .filter(s -> keywords.stream().anyMatch(s::contains))
-                .findFirst()
-                .orElse(sentences.length > 0 ? sentences[0] : transcript);
-
-        // 4. Ẩn đáp án trong câu nếu có
-        String hint = matchedSentence;
-        if (q.getCorrectAnswer() != null && !q.getCorrectAnswer().isEmpty()) {
-            for (String choice : q.getChoices()) {
-                if (choice.equalsIgnoreCase(q.getCorrectAnswer())) {
-                    hint = hint.replaceAll("(?i)" + Pattern.quote(choice), "...");
-                }
-            }
-        }
-
-        // 5. Giới hạn độ dài hint
-        if (hint.length() > 50) hint = hint.substring(0, 50) + "...";
-
-        return hint.trim();
+    public String generateHint(String transcript, String imageUrl, String audioUrl) {
+        return openAIService.generateHint(transcript, imageUrl, audioUrl);
     }
 
     //Gợi ý các từ vựng quan trọng của 1 questionId nào đó
