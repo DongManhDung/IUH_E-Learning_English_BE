@@ -4,6 +4,7 @@ import com.fit.listeningservice.constant.QuestionLevel;
 import com.fit.listeningservice.entity.Question;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,6 +17,29 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             " JOIN t.partContainer p " +
             " WHERE p.part = :part")
     List<Question> findQuestionByPart(String part);
+
+    @Query("SELECT q FROM Question q " +
+            " JOIN q.conversation c " +
+            " JOIN c.test t " +
+            " JOIN t.partContainer p " +
+            " WHERE p.part = :part")
+    List<Question> findAllByPart(@Param("part") String part);
+
+    @Query("SELECT q FROM Question q " +
+            " JOIN q.conversation c " +
+            " JOIN c.test t " +
+            " JOIN t.partContainer p " +
+            " WHERE p.part = :part AND t.id = :testId")
+    List<Question> findAllByPartAndTestId(@Param("part") String part,
+                                          @Param("testId") Long testId);
+
+
+    @Query("SELECT q FROM Question q " +
+            " JOIN q.conversation c " +
+            " JOIN c.test t " +
+            " JOIN t.partContainer p " +
+            " WHERE t.id = :testId AND p.part = :part AND q.questionLevel = :level")
+    List<Question> findQuestionsByTestAndPartAndLevel(Long testId, String part, QuestionLevel level);
 
     @Query(" SELECT q FROM Question q " +
             " JOIN q.conversation c " +
