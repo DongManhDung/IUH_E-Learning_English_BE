@@ -39,6 +39,12 @@ dependencies {
     implementation("org.apache.poi:poi-ooxml:5.2.5")
     // RabbitMQ for message queue
     implementation("org.springframework.boot:spring-boot-starter-amqp")
+
+    // https://mvnrepository.com/artifact/me.paulschwarz/spring-dotenv
+    implementation("me.paulschwarz:spring-dotenv:4.0.0")
+
+    // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-webflux
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
 }
 
 tasks.withType<Test> {

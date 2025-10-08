@@ -15,3 +15,20 @@ spring:
 
 server:
   port: 8008
+
+---
+# Docker profile
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/elearning_course_management
+    username: postgres
+    password: sapassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true

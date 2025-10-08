@@ -21,4 +21,5 @@ public class QuestionDTO {
     private String explanation;
     private String transcript;
     private String translation;
+    private String part;
 }

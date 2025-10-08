@@ -24,17 +24,13 @@ public class AwsConfig {
     private final String accessKey=dotenv.get("AWS_ACCESS_KEY");
     private final String secretKey=dotenv.get("AWS_SECRET_KEY");
     private final String region=dotenv.get("AWS_REGION");
-
+    private final String bucket   = dotenv.get("AWS_S3_BUCKET_NAME");
 
     @Bean
     public DynamoDbClient dynamoDbClient() {
         return DynamoDbClient.builder()
                 .region(Region.of(region))
-                .credentialsProvider(
-                        StaticCredentialsProvider.create(
-                                AwsBasicCredentials.create(accessKey, secretKey)
-                        )
-                )
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)))
                 .build();
     }
 

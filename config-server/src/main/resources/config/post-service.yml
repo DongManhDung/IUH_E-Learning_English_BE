@@ -21,3 +21,19 @@ openai:
   api-url: https://api.openai.com/v1
   model: gpt-4o-mini
   timeout-ms: 30000
+
+---
+# Docker profile
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/elearning_post
+    username: postgres
+    password: sapassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

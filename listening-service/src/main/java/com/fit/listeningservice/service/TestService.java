@@ -1,5 +1,6 @@
 package com.fit.listeningservice.service;
 
+import com.fit.listeningservice.dto.TestSummaryDTO;
 import com.fit.listeningservice.dto.quizDTO.request.TestUpdateRequest;
 import com.fit.listeningservice.entity.PartContainer;
 import com.fit.listeningservice.entity.Test;
@@ -47,5 +48,10 @@ public class TestService {
         Test test = testRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Test not found"));
         testRepository.delete(test);
+    }
+
+    // Lấy test theo part
+    public List<TestSummaryDTO> getTestSummariesByPart(String part) {
+        return testRepository.findTestSummariesByPart(part);
     }
 }
