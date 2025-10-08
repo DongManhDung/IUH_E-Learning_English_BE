@@ -2,7 +2,9 @@ spring:
   application:
     name: user-service
   config:
-    import: "configserver:http://localhost:8888"
+    import: "optional:configserver:http://localhost:8888"
+  main:
+    context-initializer-classes: com.fit.userservice.configuration.DotEnvConfig
   # Jackson configuration for proper LocalDateTime serialization
   jackson:
     serialization:
@@ -12,8 +14,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME:duongvanphan30@gmail.com}   # Sử dụng env variable
-    password: ${MAIL_PASSWORD:dqbyngdpvrsilgtr}     # Sử dụng env variable
+    username: ${MAIL_USERNAME:example@gmail.com}   # Sử dụng env variable
+    password: ${MAIL_PASSWORD:12345}     # Sử dụng env variable
     properties:
       mail:
         smtp:
@@ -26,7 +28,7 @@ spring:
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
-    test-connection: false
+    test-connection: false  # Tắt test connection khi start up
   security:
     oauth2:
       client:
