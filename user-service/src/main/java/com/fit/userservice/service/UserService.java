@@ -195,7 +195,7 @@ public class UserService {
         String name=context.getAuthentication().getName();
         System.out.println("UserService.getMyProfile() - Authentication name: " + name);
         log.info("name auth: {}", name);
-        User user= userReponsitory.findByUsername(name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user= userReponsitory.findByEmail(name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         System.out.println("UserService.getMyProfile() - Found user: " + user.getUsername());
         return userMapper.toUserResponse(user);
     }

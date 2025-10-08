@@ -47,6 +47,7 @@ dependencies {
 	// Spring Data DynamoDB (fork mới nhất, thay cho derjust)
 	implementation("io.github.cdimascio:java-dotenv:5.2.2")
 
+//    implementation("me.paulschwarz:spring-dotenv:4.0.0")
 	// Jackson
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
 
