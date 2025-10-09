@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.*;
 
 @RestController
-@RequestMapping("/reading_service/api/items")
+@RequestMapping("/reading-service/api/items")
 public class ItemController {
 
     @Autowired

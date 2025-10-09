@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/reading_service/api/quiz")
+@RequestMapping("/reading-service/api/quiz")
 @RequiredArgsConstructor
 public class QuizController {
     private final QuizService quizService;

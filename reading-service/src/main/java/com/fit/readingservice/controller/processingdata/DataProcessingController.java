@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/reading_service/api/template")
+@RequestMapping("/reading-service/api/template")
 @RequiredArgsConstructor
 public class DataProcessingController {
 
@@ -46,14 +46,15 @@ public class DataProcessingController {
             Object[][] exampleData = {
                     //Part 5
                     {"","", "",
-                            "ERROR_RECOGNITION", "MULTIPLE_CHOICE", "BEGINNER", "Select the underlined section that contains an error: The manager insist that all employees attend the meeting tomorrow.",
-                            "insist;that;attend;tomorrow", "insist", "The correct form is 'insists' because the subject 'manager' is singular."
+                            "INCOMPLETE_SENTENCES", "MULTIPLE_CHOICE", "BEGINNER", "She _______ to the store every Saturday.",
+                            "go;goes;going;gone", "goes", "The singular subject 'She' requires the third-person singular verb 'goes' in the present tense."
                     },
                     // Part 6
                     {
-                      "",  "", "",
-                            "TEXT_COMPLETION", "MULTIPLE_CHOICE", "INTERMEDIATE", "The company _______ a meeting every Monday to discuss progress.",
-                            "hold;holds;holding;held", "holds", "The singular subject 'company' requires the third-person singular verb 'holds' in the present tense."
+                            "", "", "The annual company picnic will be held on August 20, 2025, at Central Park. All employees and their families are invited to join us for a day of fun activities, games, and a barbecue lunch. Please RSVP by August 1 to ensure we have enough food and supplies for everyone.",
+                            "TEXT_COMPLETION", "MULTIPLE_CHOICE", "INTERMEDIATE", "What is the deadline to RSVP for the company picnic?",
+                            "August 1;August 10;August 15;August 20", "August 1",
+                            "The passage states that employees should RSVP by August 1 to ensure enough food and supplies."
                     },
                     // Part 7 Question 1
                     {
