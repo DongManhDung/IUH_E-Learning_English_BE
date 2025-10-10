@@ -106,13 +106,22 @@ public class UserController {
         userService.deleteUser(userId);
         return ApiResponse.<String>builder().result("User has been deleted").build();
     }
-    @PutMapping("/updateuser/{userId}")
-    ApiResponse<UserResponse> updateUserSelf(@PathVariable Long userId, @RequestBody UserUpdateRequest request) {
+
+    @PutMapping("/updateuserself")
+    ApiResponse<UserResponse> updateUserSelf( @RequestBody UserUpdateRequest request) {
         log.debug("info request" + request);
         return ApiResponse.<UserResponse>builder()
-                .result(userService.updateUserSelf(userId, request))
+                .result(userService.updateUserSelf( request))
                 .build();
     }
+    @PutMapping("/updateuser/{userId}")
+    ApiResponse<UserResponse> updateUser(@PathVariable Long userId, @RequestBody UserUpdateRequest request) {
+        log.debug("info request" + request);
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateUser(userId, request))
+                .build();
+    }
+
 
     @PostMapping("/change-password")
     ApiResponse<UserResponse> changePassword(@RequestBody @Valid ChangePasswordRequest request) {
