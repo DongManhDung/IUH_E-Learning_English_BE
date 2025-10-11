@@ -32,6 +32,7 @@ public class MessageProducer {
                 progressData
             );
             
+        log.info("✅ Sent listening progress message for user: {} conversation: {}",jsonMessage);
 
                 
         } catch (JsonProcessingException e) {

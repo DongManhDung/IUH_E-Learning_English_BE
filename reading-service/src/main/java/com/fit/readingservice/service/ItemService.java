@@ -193,7 +193,7 @@ public class ItemService {
             List<QuestionDTO> subList = questions.size() <= remaining ?
                     questions : questions.subList(0, remaining);
 
-            if (sectionTitle == SectionTitle.READING_COMPREHENSION){
+            if (sectionTitle == SectionTitle.READING_COMPREHENSION || sectionTitle == SectionTitle.TEXT_COMPLETION){
                 ItemDTO newItem = new ItemDTO(
                         item.getId(),
                         item.getPassageNumber(),

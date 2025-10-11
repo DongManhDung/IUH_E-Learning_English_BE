@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/reading_service/api/sections")
+@RequestMapping("/reading-service/api/sections")
 public class SectionController {
 
     @Autowired

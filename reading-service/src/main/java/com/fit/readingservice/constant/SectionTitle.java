@@ -1,7 +1,7 @@
 package com.fit.readingservice.constant;
 
 public enum SectionTitle {
-    ERROR_RECOGNITION("Part 5: Error Recognition"),
+    INCOMPLETE_SENTENCES("Part 5: Incomplete Sentences"),
     TEXT_COMPLETION("Part 6: Text Completion"),
     READING_COMPREHENSION("Part 7: Reading Comprehension");
 

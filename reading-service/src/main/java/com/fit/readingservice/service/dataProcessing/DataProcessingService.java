@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.readingservice.constant.QuestionLevel;
 import com.fit.readingservice.constant.QuestionType;
 import com.fit.readingservice.constant.SectionTitle;
+import com.fit.readingservice.constant.SectionType;
 import com.fit.readingservice.entity.Item;
 import com.fit.readingservice.entity.Question;
 import com.fit.readingservice.entity.ReadingContainer;
@@ -64,8 +65,8 @@ public class DataProcessingService {
                 if (section == null) {
                     section = new Section();
                     section.setSectionTitle(sectionTitle);
-                    section.setType(sectionTitle == SectionTitle.ERROR_RECOGNITION ?
-                            com.fit.readingservice.constant.SectionType.ERROR_RECOGNITION :
+                    section.setType(sectionTitle == SectionTitle.INCOMPLETE_SENTENCES ?
+                            SectionType.INCOMPLETE_SENTENCES:
                             sectionTitle == SectionTitle.TEXT_COMPLETION ?
                                     com.fit.readingservice.constant.SectionType.TEXT_COMPLETION :
                                     com.fit.readingservice.constant.SectionType.READING_COMPREHENSION
