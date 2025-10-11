@@ -40,34 +40,6 @@ public class OpenAIService {
     }
 
     /**
-     * Gửi file audio sang OpenAI để lấy transcript
-     */
-    public String transcribeAudio(MultipartFile audioFile) {
-        try {
-            String resp = webClient.post()
-                    .uri("/audio/transcriptions")
-                    .header("Authorization", "Bearer " + apiKey)
-                    .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(BodyInserters.fromMultipartData("model", transcribeModel)
-                            .with("file", audioFile.getResource()))
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .block(Duration.ofMillis(timeoutMs));
-
-            log.info("=== OpenAI transcription raw response === \n{}", resp);
-
-            JsonNode root = objectMapper.readTree(resp);
-            return root.path("text").asText("");
-        } catch (IOException e) {
-            log.error("Failed to read audio file", e);
-            return "";
-        } catch (Exception e) {
-            log.error("OpenAI transcription failed", e);
-            return "";
-        }
-    }
-
-    /**
      * Gửi transcript + thông tin câu hỏi sang OpenAI để chấm điểm Speaking
      */
     public String evaluateSpeakingAnswer(String questionType,
