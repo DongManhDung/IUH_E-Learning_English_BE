@@ -85,6 +85,7 @@ public class UserService {
      * @param roleName Filter theo role name
      * @return PageResponse chứa danh sách users và thông tin phân trang
      */
+    @PreAuthorize("hasRole('ADMIN')")
     public PageResponse<UserResponse> getUsersWithPagination(
             int page, 
             int size, 
@@ -135,6 +136,7 @@ public class UserService {
     /**
      * Tạo Specification cho filtering users
      */
+
     private Specification<User> createUserSpecification(String username, String email, String fullname, String roleName) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -195,44 +197,45 @@ public class UserService {
         String name=context.getAuthentication().getName();
         System.out.println("UserService.getMyProfile() - Authentication name: " + name);
         log.info("name auth: {}", name);
-        User user= userReponsitory.findByUsername(name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user= userReponsitory.findByEmail(name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         System.out.println("UserService.getMyProfile() - Found user: " + user.getUsername());
         return userMapper.toUserResponse(user);
     }
-    @Transactional
     @PreAuthorize("isAuthenticated()")
+    @Transactional
+    public UserResponse updateUserSelf ( UserUpdateRequest request) {
+        var context= SecurityContextHolder.getContext();
+        if (context == null || context.getAuthentication() == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        String name=context.getAuthentication().getName();
+        User user= userReponsitory.findByEmail(name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        userMapper.updateUser(user, request);
+
+        return userMapper.toUserResponse(userReponsitory.save(user));
+    }
+    @Transactional
+
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateUser(Long userId, UserUpdateRequest request){
         User user=userReponsitory.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         userMapper.updateUser(user,request);
-        if(request.getPassword()!=null && !request.getPassword().isBlank()){
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
         if(request.getRoles()!=null && !request.getRoles().isEmpty()){
             var roles =roleRepository.findAllById(request.getRoles());
             user.setRoles(new HashSet<>(roles));
         }
         return userMapper.toUserResponse(userReponsitory.save(user));
     }
+
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(Long userId){
         userReponsitory.deleteById(userId);
     }
-    @Transactional
-    public UserResponse updateUserSelf (Long userId, UserUpdateRequest request) {
-        User user = userReponsitory.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        userMapper.updateUser(user, request);
-
-        if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
 
 
-
-
-        return userMapper.toUserResponse(userReponsitory.save(user));
-    }
     public UserResponse getUserByEmail(String email) {
         User user = userReponsitory.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));

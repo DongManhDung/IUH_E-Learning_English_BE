@@ -9,6 +9,7 @@ import com.fit.communityservice.handler.MyWebSocketHandler;
 import com.fit.communityservice.repository.MessageRepository;
 import com.fit.communityservice.service.MessageService;
 import com.fit.communityservice.utils.IdGenerator;
+
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;

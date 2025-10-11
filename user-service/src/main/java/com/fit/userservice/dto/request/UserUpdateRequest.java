@@ -18,9 +18,9 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserUpdateRequest {
-    String password;
+    String username;
 
-    String fullName;
+    String fullname;
 
     @Email(message = "EMAIL_INVALID")
     String email;
