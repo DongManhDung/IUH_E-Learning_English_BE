@@ -45,7 +45,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo bắt đầu conversation
      */
-    public void sendConversationStarted(Long userId, Long conversationId, Long testId, String partName) {
+    public void sendConversationStarted(String userId, Long conversationId, Long testId, String partName) {
         ListeningProgressDto progressData = ListeningProgressDto.builder()
                 .userId(userId)
                 .conversationId(conversationId)
@@ -74,7 +74,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo bắt đầu test
      */
-    public void sendTestStarted(Long userId, Long testId, String testTitle, String partName) {
+    public void sendTestStarted(String userId, Long testId, String testTitle, String partName) {
         ListeningProgressDto progressData = ListeningProgressDto.builder()
                 .userId(userId)
                 .testId(testId)

@@ -18,7 +18,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SpeakingProgressDto {
     
-    private Long userId;
+    private String userId;
     private Long topicId;
     private Long dialogueId;
     private String status;
@@ -36,7 +36,7 @@ public class SpeakingProgressDto {
 
     
 
-    public SpeakingProgressDto(Long userId, Long TopicId, Long dialogueId) {
+    public SpeakingProgressDto(String userId, Long TopicId, Long dialogueId) {
         this.userId = userId;
         this.topicId = TopicId;
         this.dialogueId=dialogueId;

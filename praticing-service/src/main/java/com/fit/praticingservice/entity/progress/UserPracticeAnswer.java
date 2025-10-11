@@ -18,7 +18,7 @@ public class UserPracticeAnswer {
     private Long id;
     
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    private String userId;
     
     @Column(name = "activity_type", nullable = false)
     private String activityType; // "word", "grammar", "sentence", "video"

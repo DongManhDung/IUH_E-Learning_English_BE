@@ -26,7 +26,7 @@ public class ListeningService {
     /**
      * Bắt đầu một conversation listening
      */
-    public Conversation startConversation(Long userId, Long conversationId) {
+    public Conversation startConversation(String userId, Long conversationId) {
         log.info("User {} starting conversation {}", userId, conversationId);
 
         Conversation conversation = conversationRepository.findById(conversationId)
@@ -48,7 +48,7 @@ public class ListeningService {
     /**
      * Hoàn thành một conversation với câu trả lời của user
      */
-    public ListeningProgressDto completeConversation(Long userId, Long conversationId, List<UserAnswer> userAnswers, String transcript) {
+    public ListeningProgressDto completeConversation(String userId, Long conversationId, List<UserAnswer> userAnswers, String transcript) {
         log.info("User {} completing conversation {} with {} answers", userId, conversationId, userAnswers.size());
         
         Conversation conversation = conversationRepository.findById(conversationId)
@@ -88,7 +88,7 @@ public class ListeningService {
     /**
      * Bắt đầu một test listening
      */
-    public Test startTest(Long userId, Long testId) {
+    public Test startTest(String userId, Long testId) {
         log.info("User {} starting test {}", userId, testId);
         
         Test test = testRepository.findById(testId)
@@ -109,7 +109,7 @@ public class ListeningService {
     /**
      * Hoàn thành một test với kết quả từ tất cả conversations
      */
-    public ListeningProgressDto completeTest(Long userId, Long testId, List<ListeningProgressDto> conversationResults) {
+    public ListeningProgressDto completeTest(String userId, Long testId, List<ListeningProgressDto> conversationResults) {
         log.info("User {} completing test {} with {} conversation results", userId, testId, conversationResults.size());
         
         Test test = testRepository.findById(testId)

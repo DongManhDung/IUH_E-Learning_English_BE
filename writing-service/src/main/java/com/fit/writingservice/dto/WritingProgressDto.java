@@ -18,7 +18,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class WritingProgressDto {
     
-    private Long userId;
+    private String userId;
     private Long writingId;
     private String status; // STARTED, IN_PROGRESS, SUBMITTED, EVALUATED, COMPLETED
     
@@ -46,7 +46,7 @@ public class WritingProgressDto {
     private Double completionPercentage; // Phần trăm hoàn thành
     
     // Constructor cho việc bắt đầu writing
-    public WritingProgressDto(Long userId, Long writingId ) {
+    public WritingProgressDto(String userId, Long writingId ) {
         this.userId = userId;
         this.writingId = writingId;
         this.status = "STARTED";

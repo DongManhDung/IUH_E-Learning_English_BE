@@ -83,8 +83,9 @@ public class WritingProgressListener {
     /**
      * Tạo unique session ID từ userId và writingId
      */
-    private Long generateSessionId(Long userId, Long writingId) {
+    private Long generateSessionId(String userId, Long writingId) {
+        long hash = Math.abs(userId.hashCode());
         return Long.valueOf(String.format("%d%d%d", 
-            userId, writingId, System.currentTimeMillis() % 10000));
+            hash, writingId, System.currentTimeMillis() % 10000));
     }
 }

@@ -82,9 +82,10 @@ public class SpeakingProgressListener {
     /**
      * Tạo unique session ID từ userId, topicId và dialogueId
      */
-    private Long generateSessionId(Long userId, Long topicId, Long dialogueId) {
+    private Long generateSessionId(String userId, Long topicId, Long dialogueId) {
         // Tạo ID unique bằng cách kết hợp các giá trị
+        long hash = Math.abs(userId.hashCode());
         return Long.valueOf(String.format("%d%d%d%d", 
-            userId, topicId, dialogueId, System.currentTimeMillis() % 1000));
+            hash, topicId, dialogueId, System.currentTimeMillis() % 1000));
     }
 }

@@ -26,7 +26,7 @@ public class ListeningController {
     @PostMapping("/conversations/{conversationId}/start")
     public ResponseEntity<Conversation> startConversation(
             @PathVariable Long conversationId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         log.info("Starting conversation {} for user {}", conversationId, userId);
         Conversation conversation = listeningService.startConversation(userId, conversationId);
@@ -39,7 +39,7 @@ public class ListeningController {
     @PostMapping("/conversations/{conversationId}/complete")
     public ResponseEntity<ListeningProgressDto> completeConversation(
             @PathVariable Long conversationId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam(required = false) String transcript,
             @RequestBody List<UserAnswer> userAnswers) {
         
@@ -54,7 +54,7 @@ public class ListeningController {
     @PostMapping("/tests/{testId}/start")
     public ResponseEntity<Test> startTest(
             @PathVariable Long testId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         log.info("Starting test {} for user {}", testId, userId);
         Test test = listeningService.startTest(userId, testId);
@@ -67,7 +67,7 @@ public class ListeningController {
     @PostMapping("/tests/{testId}/complete")
     public ResponseEntity<ListeningProgressDto> completeTest(
             @PathVariable Long testId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestBody List<ListeningProgressDto> conversationResults) {
         
         log.info("Completing test {} for user {} with {} conversation results", testId, userId, conversationResults.size());

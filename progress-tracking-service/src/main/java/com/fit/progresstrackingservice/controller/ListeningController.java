@@ -34,7 +34,7 @@ public class ListeningController {
      */
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<ListeningSessionDTO>>> getUserListeningSessions(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             List<ListeningSession> sessions = listeningSessionService.getSessionsByUserId(userId);
@@ -85,7 +85,7 @@ public class ListeningController {
      */
     @GetMapping("/user/{userId}/date-range")
     public ResponseEntity<ApiResponse<List<ListeningSessionDTO>>> getSessionsByDateRange(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(defaultValue = "10") int limit) {
         
         try {
@@ -113,7 +113,7 @@ public class ListeningController {
      */
     @GetMapping("/user/{userId}/stats")
     public ResponseEntity<ApiResponse<AnalyticStatsDTO>> getListeningStats(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             // Tính toán các thống kê
@@ -147,7 +147,7 @@ public class ListeningController {
     @DeleteMapping("/{sessionId}")
     public ResponseEntity<ApiResponse<Void>> deleteListeningSession(
             @PathVariable Long sessionId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         try {
             boolean deleted = listeningSessionService.deleteSession(sessionId, userId);

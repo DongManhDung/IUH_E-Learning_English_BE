@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ReadingProgressDto {
     // Core fields matching ReadingProgressMessage trong progress-tracking-service
-    private Long userId;
+    private String userId;
     private Long testId;
     private Long sectionId;
     private Long itemId; // Main field, not deprecated

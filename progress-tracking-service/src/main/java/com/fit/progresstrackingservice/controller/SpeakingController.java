@@ -34,7 +34,7 @@ public class SpeakingController {
      */
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getUserSpeakingSessions(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             List<SpeakingSession> sessions = speakingSessionService.getSessionsByUserId(userId);
@@ -84,7 +84,7 @@ public class SpeakingController {
      */
     @GetMapping("/user/{userId}/date-range")
     public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getSessionsByDateRange(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
         
@@ -112,7 +112,7 @@ public class SpeakingController {
      */
     @GetMapping("/user/{userId}/topic/{topicId}")
     public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getSessionsByTopic(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @PathVariable Long topicId) {
         
         try {
@@ -139,7 +139,7 @@ public class SpeakingController {
      */
     @GetMapping("/user/{userId}/recent")
     public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getRecentSessions(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(defaultValue = "10") int limit) {
         
         try {
@@ -164,7 +164,7 @@ public class SpeakingController {
      */
     @GetMapping("/user/{userId}/stats")
     public ResponseEntity<ApiResponse<AnalyticStatsDTO>> getSpeakingStats(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             // Tính toán các thống kê
@@ -200,7 +200,7 @@ public class SpeakingController {
     @DeleteMapping("/{sessionId}")
     public ResponseEntity<ApiResponse<Void>> deleteSpeakingSession(
             @PathVariable Long sessionId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         try {
             boolean deleted = speakingSessionService.deleteSession(sessionId, userId);

@@ -111,8 +111,9 @@ public class ReadingProgressListener {
     /**
      * Tạo unique session ID từ userId và testId
      */
-    private Long generateSessionId(Long userId, Long testId) {
+    private Long generateSessionId(String userId, Long testId) {
+        long hash = Math.abs(userId.hashCode());
         return Long.valueOf(String.format("%d%d%d", 
-            userId, testId, System.currentTimeMillis() % 10000));
+            hash, testId, System.currentTimeMillis() % 10000));
     }
 }

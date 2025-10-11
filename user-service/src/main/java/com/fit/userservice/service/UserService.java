@@ -32,6 +32,7 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -176,7 +177,7 @@ public class UserService {
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
     }
-    public UserResponse getUser(Long id) {
+    public UserResponse getUser(UUID id) {
         return userMapper.toUserResponse(
                 userReponsitory.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED)));
     }
@@ -219,7 +220,7 @@ public class UserService {
     @Transactional
 
     @PreAuthorize("hasRole('ADMIN')")
-    public UserResponse updateUser(Long userId, UserUpdateRequest request){
+    public UserResponse updateUser(UUID userId, UserUpdateRequest request){
         User user=userReponsitory.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         userMapper.updateUser(user,request);
@@ -231,7 +232,7 @@ public class UserService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public void deleteUser(Long userId){
+    public void deleteUser(UUID userId){
         userReponsitory.deleteById(userId);
     }
 
@@ -243,7 +244,7 @@ public class UserService {
     }
     @Transactional
     @PreAuthorize("isAuthenticated()")
-    public UserResponse changePassword(Long userId, String oldPassword, String newPassword) {
+    public UserResponse changePassword(UUID userId, String oldPassword, String newPassword) {
         User user = userReponsitory.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 

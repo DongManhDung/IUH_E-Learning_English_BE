@@ -75,7 +75,7 @@ public class SpeakingSessionService {
      * Lấy tất cả session speaking của user
      * Dùng để theo dõi tiến độ luyện nói tổng thể
      */
-    public List<SpeakingSession> getSessionsByUserId(Long userId) {
+    public List<SpeakingSession> getSessionsByUserId(String userId) {
         try {
             return speakingSessionRepository.findByUserId(userId);
         } catch (Exception e) {
@@ -102,7 +102,7 @@ public class SpeakingSessionService {
      * Lấy sessions theo topic để theo dõi tiến độ từng chủ đề
      * Giúp user biết mình mạnh/yếu ở chủ đề nào
      */
-    public List<SpeakingSession> getSessionsByUserAndTopic(Long userId, Long topicId) {
+    public List<SpeakingSession> getSessionsByUserAndTopic(String userId, Long topicId) {
         try {
             return speakingSessionRepository.findByUserIdAndTopicId(userId, topicId);
         } catch (Exception e) {
@@ -116,7 +116,7 @@ public class SpeakingSessionService {
      * Tính điểm accuracy trung bình trong speaking
      * Quan trọng để đánh giá khả năng phát âm của user
      */
-    public Double calculateAverageAccuracy(Long userId) {
+    public Double calculateAverageAccuracy(String userId) {
         try {
             List<SpeakingSession> sessions = getSessionsByUserId(userId);
             if (sessions.isEmpty()) {
@@ -144,7 +144,7 @@ public class SpeakingSessionService {
      * Đếm số dialogue đã hoàn thành
      * Quan trọng để theo dõi progress và động lực học
      */
-    public Long countCompletedDialogues(Long userId) {
+    public Long countCompletedDialogues(String userId) {
         try {
             List<SpeakingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -160,7 +160,7 @@ public class SpeakingSessionService {
      * Tính tổng thời gian luyện speaking
      * Dùng để theo dõi effort và tạo thói quen học
      */
-    public Long calculateTotalSpeakingTime(Long userId) {
+    public Long calculateTotalSpeakingTime(String userId) {
         try {
             List<SpeakingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -185,7 +185,7 @@ public class SpeakingSessionService {
     /**
      * Lấy accuracy cao nhất để khuyến khích user
      */
-    public Double getHighestAccuracy(Long userId) {
+    public Double getHighestAccuracy(String userId) {
         try {
             List<SpeakingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -205,7 +205,7 @@ public class SpeakingSessionService {
      * Phân tích xu hướng cải thiện speaking theo thời gian
      * Quan trọng để đưa ra feedback động lực cho user
      */
-    public Double calculateImprovementTrend(Long userId, int days) {
+    public Double calculateImprovementTrend(String userId, int days) {
         try {
             LocalDateTime endDate = LocalDateTime.now();
             LocalDateTime startDate = endDate.minusDays(days);
@@ -239,7 +239,7 @@ public class SpeakingSessionService {
             return 0.0;
         }
     }
-    public List<SpeakingSession> getRecentSessions(Long userId,int limit) {
+    public List<SpeakingSession> getRecentSessions(String userId,int limit) {
         LocalDateTime  now = LocalDateTime.now();
         LocalDateTime end= now.minusDays(limit);
         try{
@@ -250,7 +250,7 @@ public class SpeakingSessionService {
         }
     }
 
-    public List<SpeakingSession> getSessionsByUserAndDateRange(Long userId, LocalDateTime start,LocalDateTime end){
+    public List<SpeakingSession> getSessionsByUserAndDateRange(String userId, LocalDateTime start,LocalDateTime end){
         try{
             return speakingSessionRepository.findByUserIdAndCompletedAtBetween(userId, start, end);
         }catch (Exception e){
@@ -260,7 +260,7 @@ public class SpeakingSessionService {
     /**
      * Xóa speaking session
      */
-    public boolean deleteSession(Long sessionId, Long userId) {
+    public boolean deleteSession(Long sessionId, String userId) {
         try {
             Optional<SpeakingSession> sessionOpt = getSessionById(sessionId);
             if (sessionOpt.isPresent() && sessionOpt.get().getUserId().equals(userId)) {

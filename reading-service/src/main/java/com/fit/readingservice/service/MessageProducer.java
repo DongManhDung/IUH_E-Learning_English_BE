@@ -67,7 +67,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo bắt đầu section với itemId
      */
-    public void sendSectionStarted(Long userId, Long sectionId, Long itemId, String sectionTitle, String sectionType)
+    public void sendSectionStarted(String userId, Long sectionId, Long itemId, String sectionTitle, String sectionType)
     {
         try {
             log.info("🚀 Sending section STARTED for user: {} section: {} item: {} title: {}", 
@@ -111,14 +111,14 @@ public class MessageProducer {
     /**
      * Backward compatibility - method cũ không có itemId
      */
-    public void sendSectionStarted(Long userId, Long sectionId, String sectionTitle, String sectionType) {
+    public void sendSectionStarted(String userId, Long sectionId, String sectionTitle, String sectionType) {
         sendSectionStarted(userId, sectionId, null, sectionTitle, sectionType);
     }
     
     /**
      * Gửi thông báo bắt đầu section với questionId cụ thể
      */
-    public void sendSectionStartedWithQuestion(Long userId, Long sectionId, Long itemId, Long questionId,
+    public void sendSectionStartedWithQuestion(String userId, Long sectionId, Long itemId, Long questionId,
                                                String sectionTitle, String sectionType) {
         try {
 

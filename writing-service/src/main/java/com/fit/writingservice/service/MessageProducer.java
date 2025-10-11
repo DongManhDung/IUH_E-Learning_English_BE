@@ -50,7 +50,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo bắt đầu writing
      */
-    public void sendWritingStarted(Long userId, Long writingId) {
+    public void sendWritingStarted(String userId, Long writingId) {
         WritingProgressDto progressData = new WritingProgressDto(userId, writingId);
                 
 
@@ -59,7 +59,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo cập nhật tiến độ writing (khi user đang viết)
      */
-    public void sendProgressUpdate(Long userId, Long writingId, String content, Long timeSpentSeconds) {
+    public void sendProgressUpdate(String userId, Long writingId, String content, Long timeSpentSeconds) {
         WritingProgressDto progressData = WritingProgressDto.builder()
                 .userId(userId)
                 .writingId(writingId)
@@ -74,7 +74,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo submit bài viết
      */
-    public WritingProgressDto sendWritingSubmitted(Long userId, Long writingId, String content) {
+    public WritingProgressDto sendWritingSubmitted(String userId, Long writingId, String content) {
         WritingProgressDto progressData = WritingProgressDto.builder()
                 .userId(userId)
                 .writingId(writingId)
@@ -90,7 +90,7 @@ public class MessageProducer {
     /**
      * Gửi thông báo kết quả đánh giá
      */
-    public void sendWritingEvaluated(Long userId, Long writingId, Double totalScore, Long grammaticalAccuracy, 
+    public void sendWritingEvaluated(String userId, Long writingId, Double totalScore, Long grammaticalAccuracy,
                                    String rewrittenContent, String strengths, String weaknesses, String commentEval) {
         WritingProgressDto progressData = WritingProgressDto.builder()
                 .userId(userId)

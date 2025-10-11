@@ -29,7 +29,7 @@ public class AnalyticsService {
      * Tạo báo cáo thống kê tổng quan cho user
      * Tổng hợp tất cả skills để đưa ra cái nhìn toàn diện
      */
-    public OverallStatsResponse generateOverallStats(Long userId) {
+    public OverallStatsResponse generateOverallStats(String userId) {
         try {
             log.info("Đang tạo báo cáo thống kê tổng quan cho user: {}", userId);
             
@@ -79,7 +79,7 @@ public class AnalyticsService {
     /**
      * Tạo báo cáo tiến độ theo thời gian
      */
-    public ProgressReportResponse generateProgressReport(Long userId, LocalDate startDate, 
+    public ProgressReportResponse generateProgressReport(String userId, LocalDate startDate,
                                                         LocalDate endDate, String period) {
         try {
             log.info("Đang tạo báo cáo tiến độ cho user {} từ {} đến {}", userId, startDate, endDate);
@@ -115,7 +115,7 @@ public class AnalyticsService {
     /**
      * Tính tổng thời gian học tất cả skills (giây)
      */
-    private Long calculateTotalStudyTime(Long userId) {
+    private Long calculateTotalStudyTime(String userId) {
         Long listeningTime = listeningSessionService.calculateTotalStudyTime(userId);
         Long speakingTime = speakingSessionService.calculateTotalSpeakingTime(userId);
         Long writingTime = writingSessionService.calculateTotalWritingTime(userId);
@@ -128,7 +128,7 @@ public class AnalyticsService {
     /**
      * Tính tổng số sessions hoàn thành
      */
-    private Long calculateTotalSessions(Long userId) {
+    private Long calculateTotalSessions(String userId) {
         Long listeningSessions = listeningSessionService.countCompletedTests(userId);
         Long speakingSessions = speakingSessionService.countCompletedDialogues(userId);
         Long writingSessions = writingSessionService.countCompletedWritings(userId);
@@ -141,7 +141,7 @@ public class AnalyticsService {
     /**
      * Tính accuracy trung bình tổng thể
      */
-    private Double calculateOverallAccuracy(Long userId) {
+    private Double calculateOverallAccuracy(String userId) {
         List<Double> accuracies = new ArrayList<>();
         
         Double listeningAcc = listeningSessionService.calculateAverageAccuracy(userId);
@@ -160,7 +160,7 @@ public class AnalyticsService {
     /**
      * Tính xu hướng cải thiện tổng thể
      */
-    private Double calculateOverallImprovementTrend(Long userId, int days) {
+    private Double calculateOverallImprovementTrend(String userId, int days) {
         List<Double> trends = new ArrayList<>();
         
         Double speakingTrend = speakingSessionService.calculateImprovementTrend(userId, days);
@@ -182,7 +182,7 @@ public class AnalyticsService {
     /**
      * Tạo thống kê cho Listening skill
      */
-    private SkillStats generateListeningStats(Long userId) {
+    private SkillStats generateListeningStats(String userId) {
         Long sessions = listeningSessionService.countCompletedTests(userId);
         Long timeSeconds = listeningSessionService.calculateTotalStudyTime(userId);
         Double avgScore = listeningSessionService.calculateAverageAccuracy(userId);
@@ -202,7 +202,7 @@ public class AnalyticsService {
     /**
      * Tạo thống kê cho Speaking skill
      */
-    private SkillStats generateSpeakingStats(Long userId) {
+    private SkillStats generateSpeakingStats(String userId) {
         Long sessions = speakingSessionService.countCompletedDialogues(userId);
         Long timeSeconds = speakingSessionService.calculateTotalSpeakingTime(userId);
         Double avgScore = speakingSessionService.calculateAverageAccuracy(userId);
@@ -223,7 +223,7 @@ public class AnalyticsService {
     /**
      * Tạo thống kê cho Writing skill
      */
-    private SkillStats generateWritingStats(Long userId) {
+    private SkillStats generateWritingStats(String userId) {
         Long sessions = writingSessionService.countCompletedWritings(userId);
         Long timeSeconds = writingSessionService.calculateTotalWritingTime(userId);
         Double avgScore = writingSessionService.calculateAverageOverallScore(userId);
@@ -244,7 +244,7 @@ public class AnalyticsService {
     /**
      * Tạo thống kê cho Reading skill
      */
-    private SkillStats generateReadingStats(Long userId) {
+    private SkillStats generateReadingStats(String userId) {
         Long sessions = readingSessionService.countCompletedReadings(userId);
         Long timeSeconds = readingSessionService.calculateTotalReadingTime(userId);
         Double avgScore = readingSessionService.calculateAverageComprehensionScore(userId);
@@ -265,7 +265,7 @@ public class AnalyticsService {
     /**
      * Tạo thống kê cho Practicing skill
      */
-    private SkillStats generatePracticingStats(Long userId) {
+    private SkillStats generatePracticingStats(String userId) {
         Long sessions = practicingSessionService.countCompletedExercises(userId);
         Long timeSeconds = practicingSessionService.calculateTotalPracticeTime(userId);
         Double avgScore = practicingSessionService.calculateOverallAccuracy(userId);
@@ -298,7 +298,7 @@ public class AnalyticsService {
     /**
      * Tính current streak đơn giản
      */
-    private Integer calculateCurrentStreak(Long userId) {
+    private Integer calculateCurrentStreak(String userId) {
         // Implementation đơn giản - có thể cải thiện
         int streak = 0;
         LocalDate currentDate = LocalDate.now();
@@ -323,7 +323,7 @@ public class AnalyticsService {
     /**
      * Tính longest streak
      */
-    private Integer calculateLongestStreak(Long userId) {
+    private Integer calculateLongestStreak(String userId) {
         // Placeholder - implementation đơn giản
         return calculateCurrentStreak(userId);
     }
@@ -331,7 +331,7 @@ public class AnalyticsService {
     /**
      * Kiểm tra user có hoạt động học tập trong ngày không
      */
-    private boolean hasStudyActivityOnDate(Long userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+    private boolean hasStudyActivityOnDate(String userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
         boolean hasListening = !listeningSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
         boolean hasSpeaking = !speakingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
         boolean hasWriting = !writingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
@@ -344,7 +344,7 @@ public class AnalyticsService {
     /**
      * Tạo summary báo cáo
      */
-    private ReportSummary generateReportSummary(Long userId, LocalDate startDate, LocalDate endDate) {
+    private ReportSummary generateReportSummary(String userId, LocalDate startDate, LocalDate endDate) {
         LocalDateTime start = startDate.atStartOfDay();
         LocalDateTime end = endDate.atTime(23, 59, 59);
         
@@ -378,7 +378,7 @@ public class AnalyticsService {
     /**
      * Tạo daily progress data
      */
-    private List<DailyProgress> generateDailyProgress(Long userId, LocalDate startDate, LocalDate endDate) {
+    private List<DailyProgress> generateDailyProgress(String userId, LocalDate startDate, LocalDate endDate) {
         List<DailyProgress> dailyProgress = new ArrayList<>();
         
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
@@ -410,7 +410,7 @@ public class AnalyticsService {
     /**
      * Tạo analysis text
      */
-    private String generateAnalysisText(Long userId, LocalDate startDate, LocalDate endDate, 
+    private String generateAnalysisText(String userId, LocalDate startDate, LocalDate endDate,
                                       ReportSummary summary) {
         StringBuilder analysis = new StringBuilder();
         
@@ -445,7 +445,7 @@ public class AnalyticsService {
     /**
      * Tạo recommendations
      */
-    private List<String> generateRecommendations(Long userId, ReportSummary summary) {
+    private List<String> generateRecommendations(String userId, ReportSummary summary) {
         List<String> recommendations = new ArrayList<>();
         
         if (summary.getAverageAccuracy() < 75) {
@@ -465,7 +465,7 @@ public class AnalyticsService {
     /**
      * Tạo achievements
      */
-    private List<String> generateAchievements(Long userId,ReportSummary summary) {
+    private List<String> generateAchievements(String userId,ReportSummary summary) {
         List<String> achievements = new ArrayList<>();
         
         if (summary.getTotalStudyDays() >= 25) {
@@ -488,7 +488,7 @@ public class AnalyticsService {
     }
     
     // Helper methods cho calculations
-    private Long calculateTotalStudyTimeInPeriod(Long userId, LocalDateTime start, LocalDateTime end) {
+    private Long calculateTotalStudyTimeInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
         Long listeningTime = listeningSessionService.getSessionsByUserAndDateRange(userId, start, end)
                 .stream().filter(s -> s.getTimeSpent() != null).mapToLong(s -> s.getTimeSpent()).sum();
         
@@ -504,7 +504,7 @@ public class AnalyticsService {
         return listeningTime + writingTime + readingTime + practicingTime;
     }
     
-    private Long calculateTotalSessionsInPeriod(Long userId, LocalDateTime start, LocalDateTime end) {
+    private Long calculateTotalSessionsInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
         return (long) (listeningSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
                 speakingSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
                 writingSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
@@ -512,7 +512,7 @@ public class AnalyticsService {
                 practicingSessionService.getSessionsByUserAndDateRange(userId, start, end).size());
     }
     
-    private Double calculateAverageAccuracyInPeriod(Long userId, LocalDateTime start, LocalDateTime end) {
+    private Double calculateAverageAccuracyInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
         List<Double> accuracies = new ArrayList<>();
         
         listeningSessionService.getSessionsByUserAndDateRange(userId, start, end)
@@ -530,7 +530,7 @@ public class AnalyticsService {
         return accuracies.isEmpty() ? 0.0 : accuracies.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
     }
     
-    private Map<String, Integer> calculateSkillMinutesInDay(Long userId, LocalDateTime dayStart, LocalDateTime dayEnd) {
+    private Map<String, Integer> calculateSkillMinutesInDay(String userId, LocalDateTime dayStart, LocalDateTime dayEnd) {
         Map<String, Integer> skillMinutes = new HashMap<>();
         
         long listeningSeconds = listeningSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)

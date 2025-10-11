@@ -14,7 +14,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserProgressDTO {
-    private Long userId;
+    private String userId;
     private Instant lastActivityTs;
     private LocalDate lastStudyDate;
     private Integer currentStreak;

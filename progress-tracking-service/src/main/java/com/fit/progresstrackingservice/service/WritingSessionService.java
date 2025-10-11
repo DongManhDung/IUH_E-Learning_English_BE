@@ -85,7 +85,7 @@ public class WritingSessionService {
      * Lấy tất cả session writing của user
      * Dùng để theo dõi tiến độ luyện viết tổng thể
      */
-    public List<WritingSession> getSessionsByUserId(Long userId) {
+    public List<WritingSession> getSessionsByUserId(String userId) {
         try {
             return writingSessionRepository.findByUserId(userId);
         } catch (Exception e) {
@@ -106,7 +106,7 @@ public class WritingSessionService {
         }
     }
 
-    public  List<WritingSession> getSessionByUseIdAndRecent(Long userId, int limit){
+    public  List<WritingSession> getSessionByUseIdAndRecent(String userId, int limit){
         try {
             LocalDateTime end=LocalDateTime.now();
             LocalDateTime start=LocalDateTime.now().minusDays(limit);
@@ -122,7 +122,7 @@ public class WritingSessionService {
      * Lấy sessions trong khoảng thời gian
      * Quan trọng để tạo báo cáo tiến độ writing theo thời gian
      */
-    public List<WritingSession> getSessionsByUserAndDateRange(Long userId,
+    public List<WritingSession> getSessionsByUserAndDateRange(String userId,
                                                              LocalDateTime startDate, 
                                                              LocalDateTime endDate) {
         try {
@@ -139,7 +139,7 @@ public class WritingSessionService {
      * Tính điểm tổng thể trung bình
      * Đánh giá tổng quan kỹ năng writing
      */
-    public Double calculateAverageOverallScore(Long userId) {
+    public Double calculateAverageOverallScore(String userId) {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             if (sessions.isEmpty()) {
@@ -166,7 +166,7 @@ public class WritingSessionService {
      * Đếm số bài writing đã hoàn thành
      * Quan trọng để theo dõi progress và động lực
      */
-    public Long countCompletedWritings(Long userId) {
+    public Long countCompletedWritings(String userId) {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -184,7 +184,7 @@ public class WritingSessionService {
      * Tính tổng thời gian viết
      * Dùng để theo dõi effort và tạo thói quen writing
      */
-    public Long calculateTotalWritingTime(Long userId) {
+    public Long calculateTotalWritingTime(String userId) {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -200,7 +200,7 @@ public class WritingSessionService {
     /**
      * Lấy điểm cao nhất để khuyến khích user
      */
-    public Double getHighestOverallScore(Long userId) {
+    public Double getHighestOverallScore(String userId) {
         try {
             List<WritingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -220,7 +220,7 @@ public class WritingSessionService {
      * Phân tích xu hướng cải thiện writing theo thời gian
      * Quan trọng để đưa ra feedback và động lực cho user
      */
-    public Double calculateWritingImprovementTrend(Long userId, int days) {
+    public Double calculateWritingImprovementTrend(String userId, int days) {
         try {
             LocalDateTime endDate = LocalDateTime.now();
             LocalDateTime startDate = endDate.minusDays(days);
@@ -258,7 +258,7 @@ public class WritingSessionService {
     /**
      * Xóa writing session
      */
-    public boolean deleteSession(Long sessionId, Long userId) {
+    public boolean deleteSession(Long sessionId, String userId) {
         try {
             Optional<WritingSession> sessionOpt = getSessionById(sessionId);
             if (sessionOpt.isPresent() && sessionOpt.get().getUserId().equals(userId)) {
@@ -272,7 +272,7 @@ public class WritingSessionService {
             return false;
         }
     }
-    public AnalyticStatsDTO getUserStats(Long userId) {
+    public AnalyticStatsDTO getUserStats(String userId) {
         try {
             // Tính toán các thống kê
             Double avgAccuracy = calculateAverageOverallScore(userId);

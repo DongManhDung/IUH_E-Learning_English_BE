@@ -9,12 +9,12 @@ import java.util.List;
 @Repository
 public interface UserPracticeAnswerRepository extends JpaRepository<UserPracticeAnswer, Long> {
     List<UserPracticeAnswer> findByUserIdAndActivityTypeAndActivityIdAndExerciseTypeOrderByQuestionNumber(
-            Long userId, String activityType, Long activityId, String exerciseType);
+            String userId, String activityType, Long activityId, String exerciseType);
     
-    List<UserPracticeAnswer> findByUserIdAndActivityTypeOrderByAnsweredAtDesc(Long userId, String activityType);
+    List<UserPracticeAnswer> findByUserIdAndActivityTypeOrderByAnsweredAtDesc(String userId, String activityType);
     
-    List<UserPracticeAnswer> findByUserIdOrderByAnsweredAtDesc(Long userId);
+    List<UserPracticeAnswer> findByUserIdOrderByAnsweredAtDesc(String userId);
     
     void deleteByUserIdAndActivityTypeAndActivityIdAndExerciseType(
-            Long userId, String activityType, Long activityId, String exerciseType);
+            String userId, String activityType, Long activityId, String exerciseType);
 }
