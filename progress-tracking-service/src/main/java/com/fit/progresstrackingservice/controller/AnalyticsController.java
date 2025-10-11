@@ -3,6 +3,7 @@ package com.fit.progresstrackingservice.controller;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.response.OverallStatsResponse;
 import com.fit.progresstrackingservice.dto.response.ProgressReportResponse;
+import com.fit.progresstrackingservice.dto.response.UserInsightsDTO;
 import com.fit.progresstrackingservice.service.AnalyticsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -317,22 +318,5 @@ public class AnalyticsController {
         return streakScore;
     }
     
-    /**
-     * DTO cho User Insights
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class UserInsightsDTO {
-        private String userId;
-        private String strongestSkill; // skill mạnh nhất
-        private String weakestSkill; // skill yếu nhất cần cải thiện
-        private String progressLevel; // Beginner, Elementary, Intermediate, Advanced, Expert
-        private Double improvementTrend; // xu hướng cải thiện
-        private String motivationalMessage; // lời động viên
-        private java.util.List<String> recommendations; // danh sách khuyến nghị
-        private Double totalStudyHours; // tổng giờ học
-        private Double consistencyScore; // điểm consistency (0-100)
-    }
+
 }

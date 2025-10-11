@@ -3,6 +3,7 @@ package com.fit.progresstrackingservice.controller;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.response.DailyGoalResponse;
 import com.fit.progresstrackingservice.dto.response.SkillGoalProgress;
+import com.fit.progresstrackingservice.dto.response.StreakInfoDTO;
 import com.fit.progresstrackingservice.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -370,17 +371,5 @@ public class DailyGoalController {
         }
     }
     
-    /**
-     * DTO cho thông tin streak
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class StreakInfoDTO {
-        private String userId;
-        private Integer currentStreak; // số ngày học liên tục hiện tại
-        private Integer longestStreak; // streak dài nhất từng đạt được
-        private String streakMessage; // message khuyến khích
-    }
+
 }
