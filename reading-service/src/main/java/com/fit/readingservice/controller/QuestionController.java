@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/reading_service/api/question")
+@RequestMapping("/reading-service/api/question")
 @RequiredArgsConstructor
 public class QuestionController {
     private final QuestionService questionService;
