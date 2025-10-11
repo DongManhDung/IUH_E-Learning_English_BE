@@ -32,6 +32,13 @@ server:
 assemblyai:
   api-key: ${ASSEMBLYAI_API_KEY}
 
+openai:
+  api-key: ${OPENAI_API_KEY}
+  api-url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  transcribe-model: gpt-4o-mini-transcribe
+  timeout-ms: 60000
+
 
 # RabbitMQ Queue and Exchange Configuration  
 rabbitmq:

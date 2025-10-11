@@ -1,6 +1,7 @@
 package com.fit.readingservice.service.quiz;
 
 import com.fit.readingservice.constant.SectionTitle;
+import com.fit.readingservice.constant.SectionType;
 import com.fit.readingservice.dto.quiz.QuestionRandomDTO;
 import com.fit.readingservice.dto.quiz.request.AnswerRequestDTO;
 import com.fit.readingservice.dto.quiz.request.AnswerResponseDTO;
@@ -31,7 +32,7 @@ public class QuizService {
     public List<QuestionRandomDTO> getRandomQuestionByPart(SectionTitle sectionTitle) {
         List<Section> sections;
         switch(sectionTitle) {
-            case ERROR_RECOGNITION:
+            case INCOMPLETE_SENTENCES:
             case TEXT_COMPLETION:
                 sections = sectionRepository.findBySectionTitle(sectionTitle);
                 break;
@@ -46,7 +47,7 @@ public class QuizService {
 
         List<QuestionRandomDTO> result = new ArrayList<>();
 
-        if (sectionTitle == SectionTitle.READING_COMPREHENSION) {
+        if (sectionTitle == SectionTitle.READING_COMPREHENSION || sectionTitle == SectionTitle.TEXT_COMPLETION) {
             // Part 7 random 1 Item
             List<Item> items = sections.stream()
                     .flatMap(s -> s.getItems().stream())
