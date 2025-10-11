@@ -246,7 +246,7 @@ public class OAuth2Service {
                 .username(username)
                 .email(googleUserInfo.getEmail())
                 .fullname(googleUserInfo.getName())
-                .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Random password
+                // .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Random password
                 .dob(LocalDate.of(2000, 1, 1)) // Default DOB
                 .roles(roles)
                 .build();

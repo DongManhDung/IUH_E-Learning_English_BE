@@ -24,59 +24,70 @@ public class DotEnvConfig implements ApplicationContextInitializer<ConfigurableA
 
     @Override
     public void initialize(@NonNull ConfigurableApplicationContext applicationContext) {
-        System.out.println("🔧 DotEnvConfig initializing...");
+        System.out.println(" DotEnvConfig initializing...");
         ConfigurableEnvironment environment = applicationContext.getEnvironment();
         
         try {
             // Tìm .env file trong project root
             Path envFile = findEnvFile();
-            System.out.println("🔍 Looking for .env file...");
+            System.out.println(" Looking for .env file...");
             
             if (envFile != null && Files.exists(envFile)) {
-                System.out.println("✅ Found .env file at: " + envFile.toAbsolutePath());
+                System.out.println(" Found .env file at: " + envFile.toAbsolutePath());
                 Map<String, Object> envProperties = loadEnvFile(envFile);
                 
                 if (!envProperties.isEmpty()) {
                     MapPropertySource envPropertySource = new MapPropertySource("envFile", envProperties);
                     environment.getPropertySources().addFirst(envPropertySource);
-                    System.out.println("✅ Loaded .env file successfully with " + envProperties.size() + " properties");
+                    System.out.println(" Loaded .env file successfully with " + envProperties.size() + " properties");
                     
                     // Debug: Print loaded properties (mask sensitive values)
                     envProperties.forEach((key, value) -> {
                         String maskedValue = key.toLowerCase().contains("password") || key.toLowerCase().contains("secret") 
                             ? "***" + value.toString().substring(Math.max(0, value.toString().length() - 4))
                             : value.toString();
-                        System.out.println("   📋 " + key + "=" + maskedValue);
+                        System.out.println("   " + key + "=" + maskedValue);
+                    });
+                    
+                    // Set system properties as well for compatibility
+                    envProperties.forEach((key, value) -> {
+                        System.setProperty(key, value.toString());
                     });
                 }
             } else {
-                System.out.println("⚠️ .env file not found. Using system environment variables.");
+                System.out.println(" .env file not found. Using system environment variables.");
                 System.out.println("   Current directory: " + Paths.get("").toAbsolutePath());
             }
         } catch (Exception e) {
-            System.out.println("❌ Error loading .env file: " + e.getMessage());
+            System.out.println(" Error loading .env file: " + e.getMessage());
             e.printStackTrace();
             System.out.println("Using system environment variables as fallback.");
         }
     }
     
     private Path findEnvFile() {
+        System.out.println(" Starting search for .env file...");
+        System.out.println("   Working directory: " + System.getProperty("user.dir"));
+        System.out.println("   Current path: " + Paths.get("").toAbsolutePath());
+        
         // Thử các path có thể có cho .env file
         String[] possiblePaths = {
-            ".env",                                          // Current directory
-            "../.env",                                       // Parent directory
-            "../../.env",                                    // Project root
-            "user-service/.env",                            // In user-service folder
-            "../user-service/.env",                         // From other module
-            System.getProperty("user.dir") + "/.env",       // Working directory
-            System.getProperty("user.dir") + "/../.env"     // Parent of working directory
+            ".env",                                                     // Current directory
+            "user-service/.env",                                       // In user-service folder
+            "../.env",                                                 // Parent directory
+            "../../.env",                                              // Project root
+            "../user-service/.env",                                    // From other module
+            "c:/HOCTAP/KLTN/BE-KLTN/iuh_e-learning_english_be/user-service/.env",  // Absolute path
+            System.getProperty("user.dir") + "/.env",                  // Working directory
+            System.getProperty("user.dir") + "/user-service/.env",     // Working directory + user-service
+            System.getProperty("user.dir") + "/../.env"                // Parent of working directory
         };
         
         for (String pathStr : possiblePaths) {
             Path envFile = Paths.get(pathStr).toAbsolutePath().normalize();
-            System.out.println("   🔍 Checking: " + envFile);
+            System.out.println("  Checking: " + envFile);
             if (Files.exists(envFile)) {
-                System.out.println("   ✅ Found at: " + envFile);
+                System.out.println("  Found at: " + envFile);
                 return envFile;
             }
         }
@@ -85,9 +96,9 @@ public class DotEnvConfig implements ApplicationContextInitializer<ConfigurableA
         Path currentPath = Paths.get("").toAbsolutePath();
         while (currentPath != null) {
             Path envFile = currentPath.resolve(".env");
-            System.out.println("   🔍 Searching: " + envFile);
+            System.out.println("  Searching: " + envFile);
             if (Files.exists(envFile)) {
-                System.out.println("   ✅ Found at: " + envFile);
+                System.out.println("" + envFile);
                 return envFile;
             }
             currentPath = currentPath.getParent();

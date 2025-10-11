@@ -7,6 +7,7 @@ import com.fit.writingservice.entity.Writing;
 import com.fit.writingservice.service.WritingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +31,18 @@ public class WritingController {
     public List<Writing> getAllWritings() {
         return writingService.getAllWritings();
     }
-
+    @GetMapping("/get-writings-by-level-with-pagination")
+    public ResponseEntity<Page<Writing>> getAllLevelPagination(
+            @RequestParam String level,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size){
+        Level enumLevel = Arrays.stream(Level.values())
+                .filter(l -> l.getDisplayName().equalsIgnoreCase(level))
+                .findFirst()
+                .orElse(null);
+        Page<Writing> result= writingService.getByLevelPageable(enumLevel,page,size);
+        return  ResponseEntity.ok(result);
+    }
     // Tìm kiếm bài viết theo ID
     @GetMapping("/{id}")
     public Writing getWritingById(@PathVariable("id") Long id) {
