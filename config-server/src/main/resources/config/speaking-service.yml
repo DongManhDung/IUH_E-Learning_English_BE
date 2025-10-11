@@ -36,7 +36,7 @@ openai:
   api-key: ${OPENAI_API_KEY}
   api-url: https://api.openai.com/v1
   model: gpt-4o-mini
-  transcribe-model: gpt-4o-mini-transcribe
+  transcribe-model: whisper-1
   timeout-ms: 60000
 
 
