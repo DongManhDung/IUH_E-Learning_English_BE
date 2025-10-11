@@ -44,3 +44,14 @@ spring:
     activate:
       on-profile: docker
     import: "optional:configserver:http://config-server:8888"
+  rabbitmq:
+    host: rabbitmq-elearning
+    port: 5672
+    username: admin
+    password: admin
+  # Jackson configuration for proper LocalDateTime serialization
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+    time-zone: UTC

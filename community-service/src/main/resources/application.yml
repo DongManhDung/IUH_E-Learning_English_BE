@@ -26,3 +26,6 @@ spring:
     name: community-service
   config:
     import: "optional:configserver:http://config-server:8888"
+  devtools:
+    restart:
+      enabled: false

@@ -47,3 +47,8 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  rabbitmq:
+    host: rabbitmq-elearning
+    port: 5672
+    username: admin
+    password: admin

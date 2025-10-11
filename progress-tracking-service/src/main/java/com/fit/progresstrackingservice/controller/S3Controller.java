@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/s3")
+@RequestMapping("/progress-tracking/s3")
 public class S3Controller {
     private final S3Service s3Service;
 
