@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestController
-@RequestMapping("/progress-tracking-service/api/writing")
+@RequestMapping("/progress-tracking/api/writing")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class WritingController {
