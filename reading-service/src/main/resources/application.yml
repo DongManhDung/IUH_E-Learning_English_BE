@@ -48,3 +48,15 @@ spring:
     activate:
       on-profile: docker
     import: "optional:configserver:http://config-server:8888"
+  rabbitmq:
+    host: rabbitmq-elearning
+    port: 5672
+    username: admin
+    password: admin
+    virtual-host: /
+    connection-timeout: 5000
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000
+        max-attempts: 3
