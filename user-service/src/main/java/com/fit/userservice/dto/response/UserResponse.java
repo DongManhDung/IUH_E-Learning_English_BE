@@ -21,7 +21,7 @@ public class UserResponse {
     String username;
     String email;
 
-    String fullName;
+    String fullname;
     LocalDate dob;
 
     String phoneNumber;

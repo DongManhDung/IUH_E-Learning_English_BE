@@ -1,6 +1,8 @@
 package com.fit.communityservice.config;
 
 
+import io.github.cdimascio.dotenv.Dotenv;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -10,25 +12,19 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
-import io.github.cdimascio.dotenv.Dotenv;
-import software.amazon.awssdk.services.s3.S3Client;
+
 
 @Configuration
 public class AwsConfig {
-//    private final Dotenv dotenv = Dotenv.load();
-
-//    private final String region = dotenv.get("aws.region");
-//    private final String region="ap-southeast-1";
-
-    private final Dotenv dotenv = Dotenv.configure()
-            .directory(System.getProperty("user.dir"))
+    private final Dotenv dotenv=Dotenv.configure()
+            .directory(System.getProperty("user.dir")+"/community-service")
             .ignoreIfMissing()
             .load();
 
-    private final String accessKey = dotenv.get("AWS_ACCESS_KEY");
-    private final String secretKey = dotenv.get("AWS_SECRET_KEY");
-    private final String region   = dotenv.get("AWS_REGION");
-//    private final String bucket   = dotenv.get("AWS_S3_BUCKET_NAME");
+    private final String accessKey=dotenv.get("AWS_ACCESS_KEY");
+    private final String secretKey=dotenv.get("AWS_SECRET_KEY");
+    private final String region=dotenv.get("AWS_REGION");
+    private final String bucket   = dotenv.get("AWS_S3_BUCKET_NAME");
 
     @Bean
     public DynamoDbClient dynamoDbClient() {

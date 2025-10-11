@@ -2,6 +2,7 @@ package com.fit.progresstrackingservice.service.impl;
 
 import com.fit.progresstrackingservice.service.S3Service;
 import io.github.cdimascio.dotenv.Dotenv;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;

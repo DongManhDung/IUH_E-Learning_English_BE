@@ -23,10 +23,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final MessageService messageService;
-//    @Autowired
-//    private GroupRepository groupRepository;
-//    @Autowired
-//    private UserRepository userRepository;
+
 
     public MyWebSocketHandler(MessageService messageService) {
         this.messageService = messageService;

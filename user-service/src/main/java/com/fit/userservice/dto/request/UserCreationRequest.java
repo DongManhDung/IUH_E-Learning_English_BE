@@ -31,7 +31,7 @@ public class UserCreationRequest {
     String email;
     @NotBlank(message = "FULLNAME_REQUIRED")
     String fullname;
-    @DobConstraint(min = 10, message = "INVALID_DOB")
+//    @DobConstraint(min = 10, message = "INVALID_DOB")
     LocalDate dob;
     String phoneNumber;
 
