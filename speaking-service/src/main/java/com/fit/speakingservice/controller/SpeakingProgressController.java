@@ -22,7 +22,7 @@ public class SpeakingProgressController {
      */
     @PostMapping("/start")
     public ResponseEntity<SpeakingProgressDto> startRecording(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long topicId,
             @RequestParam Long dialogueId) {
         
@@ -40,7 +40,7 @@ public class SpeakingProgressController {
      */
     @PostMapping("/complete")
     public ResponseEntity<SpeakingProgressDto> completePart(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long topicId,
             @RequestParam Long dialogueId,
             @RequestParam(required = false) String difficulty,

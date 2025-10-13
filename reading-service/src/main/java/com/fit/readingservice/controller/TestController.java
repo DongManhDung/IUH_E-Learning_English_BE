@@ -22,7 +22,7 @@ public class TestController {
     private final MessageProducer messageProducer;
 
     @PostMapping("/send-progress")
-    public ResponseEntity<String> sendTestProgress(@RequestParam Long userId, 
+    public ResponseEntity<String> sendTestProgress(@RequestParam String userId,
                                                   @RequestParam(defaultValue = "1") Long testId,
                                                   @RequestParam(defaultValue = "1") Long sectionId) {
         try {

@@ -27,7 +27,7 @@ public class ReadingController {
             @PathVariable Long sectionId,
             @PathVariable Long itemId,
             @PathVariable Long questionId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
 
         Object question = readingService.startSectionWithQuestion(userId, sectionId, itemId, questionId);
         return ResponseEntity.ok(question);
@@ -40,7 +40,7 @@ public class ReadingController {
     public ResponseEntity<Section> startSectionWithItem(
             @PathVariable Long sectionId,
             @PathVariable Long itemId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         log.info("Starting section {} item {} for user {}", sectionId, itemId, userId);
         Section section = readingService.startSection(userId, sectionId, itemId);
@@ -53,7 +53,7 @@ public class ReadingController {
     @PostMapping("/sections/{sectionId}/start")
     public ResponseEntity<Section> startSection(
             @PathVariable Long sectionId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         log.info("Starting section {} for user {} (auto-select first item)", sectionId, userId);
         Section section = readingService.startSection(userId, sectionId);
@@ -68,7 +68,7 @@ public class ReadingController {
             @PathVariable Long sectionId,
             @PathVariable Long itemId,
             @PathVariable Long questionId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestBody List<UserAnswer> userAnswers) {
         
         log.info("Completing section {} item {} question {} for user {} with {} answers", 
@@ -84,7 +84,7 @@ public class ReadingController {
     public ResponseEntity<ReadingProgressDto> completeSectionWithItem(
             @PathVariable Long sectionId,
             @PathVariable Long itemId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestBody List<UserAnswer> userAnswers) {
         
         log.info("Completing section {} item {} for user {} with {} answers", 
@@ -99,7 +99,7 @@ public class ReadingController {
     @PostMapping("/sections/{sectionId}/complete")
     public ResponseEntity<ReadingProgressDto> completeSection(
             @PathVariable Long sectionId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestBody List<UserAnswer> userAnswers) {
         
         log.info("Completing section {} for user {} with {} answers (auto-select first item)", 
