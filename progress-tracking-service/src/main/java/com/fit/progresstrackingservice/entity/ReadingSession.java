@@ -16,7 +16,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ReadingSession {
     private Long id;
-    private Long userId;
+    private String userId;
     private Long testId;
     private Long sectionId;
     private Long itemId; // Main field, not deprecated
@@ -52,13 +52,7 @@ public class ReadingSession {
     }
 
 
-    @DynamoDbAttribute("UserId")
-    public Long getUserId() {
-        return userId; 
-    }
-    public void setUserId(Long userId) {
-        this.userId = userId; 
-    }
+
 
 
 

@@ -13,7 +13,7 @@ import java.util.List;
 @DynamoDbBean
 public class PracticingSession {
     private Long Id;
-    private Long userId;
+    private String userId;
     private String activityType; // "word", "grammar", "sentence", "video"
     private Long activityId; // ID của word/grammar/sentence/video
     private String exerciseType; // "multiple_choice", "scramble", "matching", "fill_blank", etc.

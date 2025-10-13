@@ -68,7 +68,7 @@ public class WritingController {
      */
     @GetMapping("/users/{userId}/sessions")
     public ResponseEntity<ApiResponse<List<WritingSession>>> getUserSessions(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         try {
@@ -101,7 +101,7 @@ public class WritingController {
      */
     @GetMapping("/writings/{writingId}/sessions")
     public ResponseEntity<ApiResponse<List<WritingSession>>> getSessionsByWritingId(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @PathVariable Long writingId) {
         try {
             log.info("Lấy danh sách sessions cho writing: {}", writingId);
@@ -128,7 +128,7 @@ public class WritingController {
     }
 //    lay thong tin user trong những ngày gần đây
     @GetMapping("/user/{userId}/recent")
-    public ResponseEntity<ApiResponse<List<WritingSession>>> getByUserRecent(@PathVariable Long userId,
+    public ResponseEntity<ApiResponse<List<WritingSession>>> getByUserRecent(@PathVariable String userId,
                                                                              @RequestParam(defaultValue = "10") int limit) {
 
         try {
@@ -149,7 +149,7 @@ public class WritingController {
      * Lấy thống kê writing của user
      */
     @GetMapping("/users/{userId}/stats")
-    public ResponseEntity<ApiResponse<Object>> getUserWritingStats(@PathVariable Long userId) {
+    public ResponseEntity<ApiResponse<Object>> getUserWritingStats(@PathVariable String userId) {
         try {
             log.info("Lấy thống kê writing cho user: {}", userId);
 

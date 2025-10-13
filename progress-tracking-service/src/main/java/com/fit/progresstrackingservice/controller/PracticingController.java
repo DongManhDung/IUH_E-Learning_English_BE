@@ -66,7 +66,7 @@ public class PracticingController {
      */
     @GetMapping("/users/{userId}/sessions")
     public ResponseEntity<ApiResponse<List<PracticingSession>>> getUserSessions(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         try {
@@ -99,7 +99,7 @@ public class PracticingController {
      */
     @GetMapping("/users/{userId}/sessions/type/{activityType}")
     public ResponseEntity<ApiResponse<List<PracticingSession>>> getSessionsByActivityType(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @PathVariable String activityType) {
         try {
             log.info("Lấy sessions theo activity type {} cho user: {}", activityType, userId);
@@ -129,7 +129,7 @@ public class PracticingController {
      */
     @GetMapping("/user/{userId}/date-range")
     public ResponseEntity<ApiResponse<List<PracticingSession>>> getSessionsByDateRange(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(defaultValue = "10") int limit) {
 
         try {
@@ -152,7 +152,7 @@ public class PracticingController {
      * Lấy thống kê practicing của user
      */
     @GetMapping("/users/{userId}/stats")
-    public ResponseEntity<ApiResponse<Object>> getUserPracticingStats(@PathVariable Long userId) {
+    public ResponseEntity<ApiResponse<Object>> getUserPracticingStats(@PathVariable String userId) {
         try {
             log.info("Lấy thống kê practicing cho user: {}", userId);
 

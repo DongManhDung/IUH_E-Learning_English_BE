@@ -105,8 +105,9 @@ public class PracticingProgressListener {
     /**
      * Tạo unique session ID từ userId và activityId
      */
-    private Long generateSessionId(Long userId, Long activityId) {
+    private Long generateSessionId(String userId, Long activityId) {
+        long hash = Math.abs(userId.hashCode());
         return Long.valueOf(String.format("%d%d%d", 
-            userId, activityId, System.currentTimeMillis() % 10000));
+            hash, activityId, System.currentTimeMillis() % 10000));
     }
 }

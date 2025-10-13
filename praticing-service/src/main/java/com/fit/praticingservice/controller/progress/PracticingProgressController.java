@@ -21,7 +21,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/start")
     public ResponseEntity<PracticingProgressDto> startActivity(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam String activityType, // word, grammar, sentence, video
             @RequestParam Long activityId,
             @RequestParam String exerciseType, // multiple_choice, scramble, matching, etc.
@@ -40,7 +40,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/answer")
     public ResponseEntity<Void> submitAnswer(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam String activityType,
             @RequestParam Long activityId,
             @RequestParam String exerciseType,
@@ -65,7 +65,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/complete")
     public ResponseEntity<PracticingProgressDto> completeActivity(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam String activityType,
             @RequestParam Long activityId,
             @RequestParam String exerciseType,
@@ -87,7 +87,7 @@ public class PracticingProgressController {
      */
     @GetMapping("/activity")
     public ResponseEntity<PracticingProgressDto> getActivityProgress(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam String activityType,
             @RequestParam Long activityId,
             @RequestParam String exerciseType) {
@@ -108,7 +108,7 @@ public class PracticingProgressController {
      */
     @GetMapping("/history/{activityType}")
     public ResponseEntity<List<PracticingProgressDto>> getUserActivityHistory(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @PathVariable String activityType) {
         
         List<PracticingProgressDto> history = practicingProgressService.getUserActivityHistory(userId, activityType);
@@ -120,7 +120,7 @@ public class PracticingProgressController {
      * GET /api/practicing/progress/history
      */
     @GetMapping("/history")
-    public ResponseEntity<List<PracticingProgressDto>> getAllUserHistory(@RequestParam Long userId) {
+    public ResponseEntity<List<PracticingProgressDto>> getAllUserHistory(@RequestParam String userId) {
         List<PracticingProgressDto> wordHistory = practicingProgressService.getUserActivityHistory(userId, "word");
         List<PracticingProgressDto> grammarHistory = practicingProgressService.getUserActivityHistory(userId, "grammar");
         List<PracticingProgressDto> sentenceHistory = practicingProgressService.getUserActivityHistory(userId, "sentence");
@@ -142,7 +142,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/word/start")
     public ResponseEntity<PracticingProgressDto> startWordExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long wordId,
             @RequestParam String exerciseType, // multiple_choice, scramble, matching
             @RequestParam(required = false, defaultValue = "medium") String difficulty,
@@ -153,7 +153,7 @@ public class PracticingProgressController {
     
     @PostMapping("/word/complete")
     public ResponseEntity<PracticingProgressDto> completeWordExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long wordId,
             @RequestParam String exerciseType,
             @RequestParam(required = false, defaultValue = "medium") String difficulty) {
@@ -163,7 +163,7 @@ public class PracticingProgressController {
     
     @PostMapping("/word/answer")
     public ResponseEntity<Void> submitWordAnswer(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long wordId,
             @RequestParam String exerciseType,
             @RequestParam Integer questionNumber,
@@ -186,7 +186,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/grammar/start")
     public ResponseEntity<PracticingProgressDto> startGrammarExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long grammarId,
             @RequestParam String exerciseType, // fill_blank, multiple_choice
             @RequestParam(required = false, defaultValue = "medium") String difficulty,
@@ -197,7 +197,7 @@ public class PracticingProgressController {
     
     @PostMapping("/grammar/complete")
     public ResponseEntity<PracticingProgressDto> completeGrammarExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long grammarId,
             @RequestParam String exerciseType,
             @RequestParam(required = false, defaultValue = "medium") String difficulty) {
@@ -207,7 +207,7 @@ public class PracticingProgressController {
     
     @PostMapping("/grammar/answer")
     public ResponseEntity<Void> submitGrammarAnswer(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long grammarId,
             @RequestParam String exerciseType,
             @RequestParam Integer questionNumber,
@@ -230,7 +230,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/sentence/start")
     public ResponseEntity<PracticingProgressDto> startSentenceExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long sentenceId,
             @RequestParam String exerciseType, // translation, rearrange
             @RequestParam(required = false, defaultValue = "medium") String difficulty,
@@ -241,7 +241,7 @@ public class PracticingProgressController {
     
     @PostMapping("/sentence/complete")
     public ResponseEntity<PracticingProgressDto> completeSentenceExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long sentenceId,
             @RequestParam String exerciseType,
             @RequestParam(required = false, defaultValue = "medium") String difficulty) {
@@ -251,7 +251,7 @@ public class PracticingProgressController {
     
     @PostMapping("/sentence/answer")
     public ResponseEntity<Void> submitSentenceAnswer(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long sentenceId,
             @RequestParam String exerciseType,
             @RequestParam Integer questionNumber,
@@ -274,7 +274,7 @@ public class PracticingProgressController {
      */
     @PostMapping("/video/start")
     public ResponseEntity<PracticingProgressDto> startVideoExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long videoId,
             @RequestParam String exerciseType, // comprehension, vocabulary
             @RequestParam(required = false, defaultValue = "medium") String difficulty,
@@ -285,7 +285,7 @@ public class PracticingProgressController {
     
     @PostMapping("/video/complete")
     public ResponseEntity<PracticingProgressDto> completeVideoExercise(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long videoId,
             @RequestParam String exerciseType,
             @RequestParam(required = false, defaultValue = "medium") String difficulty) {
@@ -295,7 +295,7 @@ public class PracticingProgressController {
     
     @PostMapping("/video/answer")
     public ResponseEntity<Void> submitVideoAnswer(
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Long videoId,
             @RequestParam String exerciseType,
             @RequestParam Integer questionNumber,

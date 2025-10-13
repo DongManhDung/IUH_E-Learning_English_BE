@@ -27,7 +27,7 @@ public class WritingProgressService {
     /**
      * Bắt đầu writing mới
      */
-    public WritingProgressDto startWriting(Long userId, Long writingId) {
+    public WritingProgressDto startWriting(String userId, Long writingId) {
 
         WritingProgressDto progress = new WritingProgressDto(userId, writingId);
         // Send start message
@@ -37,7 +37,7 @@ public class WritingProgressService {
     }
 
     //    submit writing
-    public  WritingProgressDto submitWriting(Long userId, Long writingId,String content) {
+    public  WritingProgressDto submitWriting(String userId, Long writingId,String content) {
         Writing writing = writingRepository.findById(writingId).orElseThrow(()->new RuntimeException(
                 "Writing not found with id:"+writingId));
 
@@ -48,7 +48,7 @@ public class WritingProgressService {
     /**
      * Cập nhật kết quả đánh giá từ AI/Teacher
      */
-    public WritingProgressDto completedwritingEvaluation(Long userId, Long writingId, Double totalScore,
+    public WritingProgressDto completedwritingEvaluation(String userId, Long writingId, Double totalScore,
                                              Long grammaticalAccuracy, String rewrittenContent, 
                                              String strengths, String weaknesses, String commentEval) {
      WritingProgressDto progress=WritingProgressDto.builder()

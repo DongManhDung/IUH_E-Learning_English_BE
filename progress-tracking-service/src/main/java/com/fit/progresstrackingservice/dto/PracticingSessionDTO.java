@@ -20,7 +20,7 @@ import java.util.List;
 @AllArgsConstructor
 public class PracticingSessionDTO {
     private Long id;
-    private Long userId;
+    private String userId;
     private String activityType; // "word", "grammar", "sentence", "video"
     private Long activityId; // ID của activity
     private String exerciseType; // "multiple_choice", "scramble", "matching", "fill_blank"

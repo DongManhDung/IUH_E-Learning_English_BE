@@ -81,7 +81,7 @@ public class PracticingSessionService {
     /**
      * Lấy tất cả session practicing của user
      */
-    public List<PracticingSession> getSessionsByUserId(Long userId) {
+    public List<PracticingSession> getSessionsByUserId(String userId) {
         try {
             return practicingSessionRepository.findByUserId(userId);
         } catch (Exception e) {
@@ -106,7 +106,7 @@ public class PracticingSessionService {
      * Lấy sessions trong khoảng thời gian
      * Quan trọng cho việc theo dõi tiến độ luyện tập hàng ngày
      */
-    public List<PracticingSession> getSessionsByUserAndDateRange(Long userId, 
+    public List<PracticingSession> getSessionsByUserAndDateRange(String userId,
                                                                 LocalDateTime startDate, 
                                                                 LocalDateTime endDate) {
         try {
@@ -122,7 +122,7 @@ public class PracticingSessionService {
      * Lấy sessions theo loại hoạt động
      * Giúp phân tích user mạnh ở loại nào: word, grammar, sentence, video
      */
-    public List<PracticingSession> getSessionsByUserAndActivityType(Long userId, String activityType) {
+    public List<PracticingSession> getSessionsByUserAndActivityType(String userId, String activityType) {
         try {
             return practicingSessionRepository.findByUserIdAndActivityType(userId, activityType);
         } catch (Exception e) {
@@ -137,7 +137,7 @@ public class PracticingSessionService {
      * Tính độ chính xác trung bình tổng thể
      * Đánh giá kỹ năng làm bài tập tổng quan
      */
-    public Double calculateOverallAccuracy(Long userId) {
+    public Double calculateOverallAccuracy(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             if (sessions.isEmpty()) {
@@ -164,7 +164,7 @@ public class PracticingSessionService {
      * Tính độ chính xác theo loại hoạt động
      * Quan trọng để xác định điểm mạnh/yếu của user
      */
-    public Map<String, Double> calculateAccuracyByActivityType(Long userId) {
+    public Map<String, Double> calculateAccuracyByActivityType(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             
@@ -184,7 +184,7 @@ public class PracticingSessionService {
      * Tính độ chính xác theo loại bài tập
      * Giúp xác định user làm tốt loại exercise nào
      */
-    public Map<String, Double> calculateAccuracyByExerciseType(Long userId) {
+    public Map<String, Double> calculateAccuracyByExerciseType(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             
@@ -203,7 +203,7 @@ public class PracticingSessionService {
     /**
      * Đếm tổng số bài tập đã hoàn thành
      */
-    public Long countCompletedExercises(Long userId) {
+    public Long countCompletedExercises(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -214,7 +214,7 @@ public class PracticingSessionService {
             return 0L;
         }
     }
-    public List<PracticingSession> getSessionsByUserAndDaterecent(Long userId, int limit){
+    public List<PracticingSession> getSessionsByUserAndDaterecent(String userId, int limit){
         try{
             LocalDateTime end = LocalDateTime.now();
             LocalDateTime start=end.minusDays(limit);
@@ -228,7 +228,7 @@ public class PracticingSessionService {
      * Đếm số bài tập hoàn thành theo loại hoạt động
      * Theo dõi tiến độ từng skill cụ thể
      */
-    public Map<String, Long> countCompletedByActivityType(Long userId) {
+    public Map<String, Long> countCompletedByActivityType(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             
@@ -250,7 +250,7 @@ public class PracticingSessionService {
      * Tính tổng thời gian luyện tập
      * Theo dõi effort và dedication của user
      */
-    public Long calculateTotalPracticeTime(Long userId) {
+    public Long calculateTotalPracticeTime(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -267,7 +267,7 @@ public class PracticingSessionService {
      * Tính tổng số câu hỏi đã trả lời
      * Đo lường volume học tập của user
      */
-    public Long calculateTotalQuestionsAnswered(Long userId) {
+    public Long calculateTotalQuestionsAnswered(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -283,7 +283,7 @@ public class PracticingSessionService {
     /**
      * Tính tổng số câu trả lời đúng
      */
-    public Long calculateTotalCorrectAnswers(Long userId) {
+    public Long calculateTotalCorrectAnswers(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -301,7 +301,7 @@ public class PracticingSessionService {
      * Phân tích xu hướng cải thiện theo thời gian
      * Quan trọng để động viên và đưa ra lời khuyên
      */
-    public Double calculateAccuracyTrend(Long userId, int days) {
+    public Double calculateAccuracyTrend(String userId, int days) {
         try {
             LocalDateTime endDate = LocalDateTime.now();
             LocalDateTime startDate = endDate.minusDays(days);
@@ -339,7 +339,7 @@ public class PracticingSessionService {
     /**
      * Lấy accuracy cao nhất để khuyến khích
      */
-    public Double getHighestAccuracy(Long userId) {
+    public Double getHighestAccuracy(String userId) {
         try {
             List<PracticingSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -356,7 +356,7 @@ public class PracticingSessionService {
     /**
      * Xóa practicing session
      */
-    public boolean deleteSession(Long sessionId, Long userId) {
+    public boolean deleteSession(Long sessionId, String userId) {
         try {
             Optional<PracticingSession> sessionOpt = getSessionById(sessionId);
             if (sessionOpt.isPresent() && sessionOpt.get().getUserId().equals(userId)) {
@@ -370,7 +370,7 @@ public class PracticingSessionService {
             return false;
         }
     }
-    public AnalyticStatsDTO getUserStats(Long userId) {
+    public AnalyticStatsDTO getUserStats(String userId) {
         try {
             // Tính toán các thống kê
             Double avgAccuracy = calculateOverallAccuracy(userId);

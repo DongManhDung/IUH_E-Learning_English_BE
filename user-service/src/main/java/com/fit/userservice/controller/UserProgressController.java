@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/user-service/api/progress")
 @RequiredArgsConstructor
@@ -21,7 +23,7 @@ public class UserProgressController {
     UserProgressService userProgressService;
 
     @GetMapping("/{userId}")
-    public ApiResponse<UserProgressDTO> getUserProgress(@PathVariable Long userId) {
+    public ApiResponse<UserProgressDTO> getUserProgress(@PathVariable UUID userId) {
         return ApiResponse.<UserProgressDTO>builder()
                 .result(userProgressService.getUserProgress(userId))
                 .build();

@@ -41,7 +41,7 @@ public class MessageProducer {
     
 
     // Method for starting a topic
-    public SpeakingProgressDto sendDialogueStartMessage(Long userId, Long topicId, Long dialogueId) {
+    public SpeakingProgressDto sendDialogueStartMessage(String userId, Long topicId, Long dialogueId) {
         SpeakingProgressDto pro=SpeakingProgressDto.builder()
                 .userId(userId)
                 .topicId(topicId)
@@ -56,7 +56,7 @@ public class MessageProducer {
     }
     
     // Method for completing a dialogue with results
-    public SpeakingProgressDto sendDialogueCompletionMessage(Long userId, Long topicId, Long dialogueId,
+    public SpeakingProgressDto sendDialogueCompletionMessage(String userId, Long topicId, Long dialogueId,
                                             ResultDialogueDTO resultDialogues,String difficulty) {
         SpeakingProgressDto progressDto=SpeakingProgressDto.builder()
                 .userId(userId)

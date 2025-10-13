@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListeningProgressDto {
-    private Long userId;
+    private String userId;
     private Long conversationId;
     private Long testId;
     private String partName;

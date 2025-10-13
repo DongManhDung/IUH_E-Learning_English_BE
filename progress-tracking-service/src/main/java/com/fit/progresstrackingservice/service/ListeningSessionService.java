@@ -76,7 +76,7 @@ public class ListeningSessionService {
      * Lấy tất cả session listening của một user
      * Dùng để hiển thị lịch sử học tập
      */
-    public List<ListeningSession> getSessionsByUserId(Long userId) {
+    public List<ListeningSession> getSessionsByUserId(String userId) {
         try {
             return listeningSessionRepository.findByUserId(userId);
         } catch (Exception e) {
@@ -101,7 +101,7 @@ public class ListeningSessionService {
      * Lấy các session listening trong khoảng thời gian
      * Dùng để tạo báo cáo tiến độ theo ngày/tuần/tháng
      */
-    public List<ListeningSession> getSessionsByUserAndDateRange(Long userId, 
+    public List<ListeningSession> getSessionsByUserAndDateRange(String userId,
                                                                LocalDateTime startDate, 
                                                                LocalDateTime endDate) {
         try {
@@ -117,7 +117,7 @@ public class ListeningSessionService {
      * Tính toán độ chính xác trung bình của user trong listening
      * Quan trọng để đánh giá năng lực nghe hiểu
      */
-    public Double calculateAverageAccuracy(Long userId) {
+    public Double calculateAverageAccuracy(String userId) {
         try {
             List<ListeningSession> sessions = getSessionsByUserId(userId);
             if (sessions.isEmpty()) {
@@ -144,7 +144,7 @@ public class ListeningSessionService {
      * Tính tổng thời gian học listening của user
      * Dùng để theo dõi effort và động lực học tập
      */
-    public Long calculateTotalStudyTime(Long userId) {
+    public Long calculateTotalStudyTime(String userId) {
         try {
             List<ListeningSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -161,7 +161,7 @@ public class ListeningSessionService {
      * Đếm số bài test đã hoàn thành
      * Quan trọng để theo dõi tiến độ học tập
      */
-    public Long countCompletedTests(Long userId) {
+    public Long countCompletedTests(String userId) {
         try {
             List<ListeningSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -172,7 +172,7 @@ public class ListeningSessionService {
             return 0L;
         }
     }
-    public List<ListeningSession> getUserIdDateRecent(Long userId, int limit){
+    public List<ListeningSession> getUserIdDateRecent(String userId, int limit){
         try{
             LocalDateTime end= LocalDateTime.now();
             LocalDateTime start=end.minusDays(limit);
@@ -188,7 +188,7 @@ public class ListeningSessionService {
      * Lấy điểm số cao nhất của user
      * Dùng để khuyến khích và theo dõi cải thiện
      */
-    public Double getHighestScore(Long userId) {
+    public Double getHighestScore(String userId) {
         try {
             List<ListeningSession> sessions = getSessionsByUserId(userId);
             return sessions.stream()
@@ -207,7 +207,7 @@ public class ListeningSessionService {
      * Xóa session listening (soft delete bằng cách đánh dấu status)
      * Quan trọng để duy trì tính toàn vẹn dữ liệu
      */
-    public boolean deleteSession(Long sessionId, Long userId) {
+    public boolean deleteSession(Long sessionId, String userId) {
         try {
             Optional<ListeningSession> sessionOpt = getSessionById(sessionId);
             if (sessionOpt.isPresent() && sessionOpt.get().getUserId().equals(userId)) {

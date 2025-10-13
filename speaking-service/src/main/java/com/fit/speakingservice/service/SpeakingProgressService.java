@@ -27,8 +27,8 @@ public class SpeakingProgressService {
     /**
      * Bắt đầu speaking topic mới
      */
-    public SpeakingProgressDto startDialogue(Long userId, Long topicId,Long DialogueId) {
-        Dialogue dio=dialogueRepository.findDialogueByIdAndTopicId(userId, topicId).orElseThrow(()->new RuntimeException("Dialogue not found"));
+    public SpeakingProgressDto startDialogue(String userId, Long topicId,Long DialogueId) {
+        Dialogue dio=dialogueRepository.findDialogueByIdAndTopicId(DialogueId, topicId).orElseThrow(()->new RuntimeException("Dialogue not found"));
         
         SpeakingProgressDto progress = new SpeakingProgressDto(userId, topicId,DialogueId);
 
@@ -42,8 +42,8 @@ public class SpeakingProgressService {
     /**
      * Hoàn thành recording cho dialogue
      */
-    public SpeakingProgressDto completeDialogue(Long userId, Long topicId, Long dialogueId, ResultDialogueDTO result,String difficulty ) {
-        Dialogue dio=dialogueRepository.findDialogueByIdAndTopicId(userId, topicId).orElseThrow(() -> new RuntimeException("Dialogue not found"));
+    public SpeakingProgressDto completeDialogue(String userId, Long topicId, Long dialogueId, ResultDialogueDTO result,String difficulty ) {
+        Dialogue dio=dialogueRepository.findDialogueByIdAndTopicId(dialogueId, topicId).orElseThrow(() -> new RuntimeException("Dialogue not found"));
         // Send  completed message
         SpeakingProgressDto progress=messageProducer.sendDialogueCompletionMessage(userId, topicId, dialogueId, result,difficulty);
         

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +27,7 @@ public class UserProgressService {
     private final ZoneId defaultZone = ZoneId.of("Asia/Ho_Chi_Minh");
 
     @Transactional
-    public void recordLogin(Long userId, Instant loginTsUtc) {
+    public void recordLogin(UUID userId, Instant loginTsUtc) {
         UserProgress p = userProgressRepository.findById(userId)
                 .orElseGet(() -> UserProgress.builder()
                         .userId(userId)
@@ -74,7 +75,7 @@ public class UserProgressService {
     }
 
     @Transactional
-    public void recordLogout(Long userId, Instant logoutTsUtc) {
+    public void recordLogout(UUID userId, Instant logoutTsUtc) {
         UserProgress p = userProgressRepository.findById(userId)
                 .orElseThrow(() -> new IllegalStateException("UserProgress not found for user: " + userId));
 
@@ -146,7 +147,7 @@ public class UserProgressService {
             p.setLongestStreak(p.getCurrentStreak());
         }
     }
-    public UserProgressDTO getUserProgress(Long userId) {
+    public UserProgressDTO getUserProgress(UUID userId) {
         UserProgress userProgress=userProgressRepository.findById(userId)
                 .orElseThrow(() -> new IllegalStateException("UserProgress not found for user: " + userId));
         UserProgressDTO pro=userProgressMapper.toUserProgressDTO(userProgress);

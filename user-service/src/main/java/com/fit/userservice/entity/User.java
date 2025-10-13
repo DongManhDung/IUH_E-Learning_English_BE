@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -23,8 +24,8 @@ import java.util.Set;
 @Table(name="`user`")
 public class User {
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy= GenerationType.UUID)
+    UUID id;
     @Column(nullable=false, unique=true)
     String username;
     String password;

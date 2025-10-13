@@ -51,7 +51,7 @@ public class SpeakingSessionRepository {
     }
     
 
-    public List<SpeakingSession> findByUserId(Long userId) {
+    public List<SpeakingSession> findByUserId(String userId) {
         return getTable()
                 .scan()
                 .items()
@@ -64,7 +64,7 @@ public class SpeakingSessionRepository {
     /**
      * Tìm sessions của user theo topicId
      */
-    public List<SpeakingSession> findByUserIdAndTopicId(Long userId, Long topicId) {
+    public List<SpeakingSession> findByUserIdAndTopicId(String userId, Long topicId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getTopicId() != null && session.getTopicId().equals(topicId))
@@ -75,7 +75,7 @@ public class SpeakingSessionRepository {
      * Tìm sessions hoàn thành của user trong khoảng thời gian
      */
     public List<SpeakingSession> findCompletedSessionsByUserIdAndDateRange(
-            Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+            String userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -88,7 +88,7 @@ public class SpeakingSessionRepository {
     /**
      * Tìm sessions theo status
      */
-    public List<SpeakingSession> findByUserIdAndStatus(Long userId, String status) {
+    public List<SpeakingSession> findByUserIdAndStatus(String userId, String status) {
         return findByUserId(userId)
             .stream()
             .filter(session -> status.equals(session.getStatus()))
@@ -98,7 +98,7 @@ public class SpeakingSessionRepository {
     /**
      * Tìm sessions theo difficulty level
      */
-    public List<SpeakingSession> findByUserIdAndDifficulty(Long userId, String difficulty) {
+    public List<SpeakingSession> findByUserIdAndDifficulty(String userId, String difficulty) {
         return findByUserId(userId)
             .stream()
             .filter(session -> difficulty.equals(session.getDifficulty()))
@@ -108,7 +108,7 @@ public class SpeakingSessionRepository {
     /**
      * Đếm số sessions hoàn thành của user
      */
-    public long countCompletedSessionsByUserId(Long userId) {
+    public long countCompletedSessionsByUserId(String userId) {
         return findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -116,7 +116,7 @@ public class SpeakingSessionRepository {
     }
 
     public List<SpeakingSession> findCompletedSessionsByDateRange(
-            Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+            String userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId)
                 .stream()
                 .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -125,7 +125,7 @@ public class SpeakingSessionRepository {
                         && !session.getCompletedAt().isAfter(endDate))
                 .collect(Collectors.toList());
     }
-    public List<SpeakingSession> findByUserIdAndCompletedAtBetween(Long userId, LocalDateTime start, LocalDateTime end) {
+    public List<SpeakingSession> findByUserIdAndCompletedAtBetween(String userId, LocalDateTime start, LocalDateTime end) {
         return findByUserId(userId)
                 .stream()
                 .filter(session -> session.getCompletedAt() != null)
@@ -137,7 +137,7 @@ public class SpeakingSessionRepository {
     /**
      * Tính điểm pronunciation trung bình của user
      */
-    public double getAveragePronunciationScore(Long userId) {
+    public double getAveragePronunciationScore(String userId) {
         List<SpeakingSession> completedSessions = findByUserId(userId)
             .stream()
             .filter(session -> session.getIsCompleted() != null && session.getIsCompleted())
@@ -154,7 +154,7 @@ public class SpeakingSessionRepository {
     /**
      * Lấy sessions gần đây nhất của user
      */
-    public List<SpeakingSession> findRecentSessionsByUserId(Long userId, int limit) {
+    public List<SpeakingSession> findRecentSessionsByUserId(String userId, int limit) {
         return findByUserId(userId)
             .stream()
             .sorted((a, b) -> {

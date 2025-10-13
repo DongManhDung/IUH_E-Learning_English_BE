@@ -24,7 +24,7 @@ public class S3ServiceImpl implements S3Service {
 //    private final String region = dotenv.get("aws.region");
 
     private final Dotenv dotenv = Dotenv.configure()
-            .directory(System.getProperty("user.dir"))
+            .directory(System.getProperty("user.dir")+"/progress-tracking-service")
             .ignoreIfMissing()
             .load();
 

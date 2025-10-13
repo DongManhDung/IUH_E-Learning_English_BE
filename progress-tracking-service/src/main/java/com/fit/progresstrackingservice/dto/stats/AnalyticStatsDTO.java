@@ -11,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 public class AnalyticStatsDTO {
 
-        private Long userId;
+        private String userId;
         private Double averageAccuracy; // độ chính xác trung bình
         private Long completedCount; // số dialogue hoàn thành
         private Long totalTimeSeconds; // tổng thời gian speaking

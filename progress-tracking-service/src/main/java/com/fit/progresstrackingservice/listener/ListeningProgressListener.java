@@ -70,11 +70,13 @@ public class ListeningProgressListener {
     /**
      * Tạo unique session ID từ userId, conversationId và testId
      */
-    private Long generateSessionId(Long userId, Long conversationId, Long testId) {
-        return Long.valueOf(String.format("%d%d%d%d", 
-            userId, 
-            conversationId != null ? conversationId : 0, 
-            testId != null ? testId : 0, 
-            System.currentTimeMillis() % 1000));
+    private Long generateSessionId(String userId, Long conversationId, Long testId) {
+        long hash = Math.abs(userId.hashCode()); // chuyển String userId thành số dương
+        return Long.valueOf(String.format("%d%d%d%d",
+                hash,
+                conversationId != null ? conversationId : 0,
+                testId != null ? testId : 0,
+                System.currentTimeMillis() % 1000));
     }
+
 }

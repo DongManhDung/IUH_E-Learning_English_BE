@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "user_progress")
@@ -20,7 +21,7 @@ public class UserProgress {
 
     @Id
     @Column(name = "user_id")
-    private Long userId;
+    private UUID userId;
 
     // last activity timestamp (UTC)
     @Column(name = "last_activity_ts", nullable = false)

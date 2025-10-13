@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -53,7 +54,7 @@ public class ReadingSessionRepository {
     /**
      * Tìm tất cả session của user
      */
-    public List<ReadingSession> findByUserId(Long userId) {
+    public List<ReadingSession> findByUserId(String userId) {
         return getTable().scan()
                 .items()
                 .stream()
@@ -65,7 +66,7 @@ public class ReadingSessionRepository {
     /**
      * Tìm session theo userId và testId
      */
-    public List<ReadingSession> findByUserIdAndTestId(Long userId, Long testId) {
+    public List<ReadingSession> findByUserIdAndTestId(String userId, Long testId) {
         return findByUserId(userId).stream()
                 .filter(session -> testId.equals(session.getTestId()))
                 .collect(Collectors.toList());
@@ -74,7 +75,7 @@ public class ReadingSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<ReadingSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<ReadingSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
                 .filter(session -> session.getCompletedAt() != null)
                 .filter(session -> 
