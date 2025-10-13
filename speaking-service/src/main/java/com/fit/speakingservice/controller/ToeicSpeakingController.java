@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/speaking-serivce/api/toeic-speaking")
+@RequestMapping("/speaking-service/api/toeic-speaking")
 @RequiredArgsConstructor
 public class ToeicSpeakingController {
     private final ToeicSpeakingService toeicSpeakingService;
