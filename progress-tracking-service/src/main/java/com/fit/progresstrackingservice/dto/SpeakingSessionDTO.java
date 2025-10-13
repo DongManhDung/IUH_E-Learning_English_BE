@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SpeakingSessionDTO {
     private Long id;
-    private Long userId;
+    private String userId;
     private Long topicId;
     private Long dialogueId;
     private String status; // STARTED, COMPLETED

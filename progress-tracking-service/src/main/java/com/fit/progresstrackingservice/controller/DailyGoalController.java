@@ -3,6 +3,7 @@ package com.fit.progresstrackingservice.controller;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.response.DailyGoalResponse;
 import com.fit.progresstrackingservice.dto.response.SkillGoalProgress;
+import com.fit.progresstrackingservice.dto.response.StreakInfoDTO;
 import com.fit.progresstrackingservice.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +39,7 @@ public class DailyGoalController {
      */
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<DailyGoalResponse>> getDailyGoal(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         
         try {
@@ -118,7 +119,7 @@ public class DailyGoalController {
      */
     @GetMapping("/user/{userId}/streak")
     public ResponseEntity<ApiResponse<StreakInfoDTO>> getStudyStreak(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             // Tính current streak và longest streak
@@ -145,7 +146,7 @@ public class DailyGoalController {
     /**
      * Tính thời gian học theo từng skill trong ngày (phút)
      */
-    private Map<String, Integer> calculateSkillMinutes(Long userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+    private Map<String, Integer> calculateSkillMinutes(String userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
         Map<String, Integer> skillMinutes = new HashMap<>();
         
         // Listening
@@ -198,7 +199,7 @@ public class DailyGoalController {
     /**
      * Tính tổng số sessions trong ngày
      */
-    private int calculateTotalSessions(Long userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+    private int calculateTotalSessions(String userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
         int totalSessions = 0;
         
         totalSessions += listeningSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).size();
@@ -213,7 +214,7 @@ public class DailyGoalController {
     /**
      * Tính accuracy trung bình trong ngày
      */
-    private double calculateDayAccuracy(Long userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+    private double calculateDayAccuracy(String userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
         double totalAccuracy = 0;
         int count = 0;
         
@@ -323,7 +324,7 @@ public class DailyGoalController {
     /**
      * Tính current streak (ngày học liên tục)
      */
-    private int calculateCurrentStreak(Long userId) {
+    private int calculateCurrentStreak(String userId) {
         // Đây là logic đơn giản, có thể cải thiện bằng cách lưu streak vào database
         int streak = 0;
         LocalDate currentDate = LocalDate.now();
@@ -347,7 +348,7 @@ public class DailyGoalController {
     /**
      * Tính longest streak từ trước đến nay
      */
-    private int calculateLongestStreak(Long userId) {
+    private int calculateLongestStreak(String userId) {
         // Logic tương tự current streak nhưng tìm streak dài nhất
         // Đây là implementation đơn giản, nên optimize cho production
         return calculateCurrentStreak(userId); // Placeholder
@@ -370,17 +371,5 @@ public class DailyGoalController {
         }
     }
     
-    /**
-     * DTO cho thông tin streak
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class StreakInfoDTO {
-        private Long userId;
-        private Integer currentStreak; // số ngày học liên tục hiện tại
-        private Integer longestStreak; // streak dài nhất từng đạt được
-        private String streakMessage; // message khuyến khích
-    }
+
 }

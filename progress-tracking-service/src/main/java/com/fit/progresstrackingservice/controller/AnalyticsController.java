@@ -3,6 +3,7 @@ package com.fit.progresstrackingservice.controller;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.response.OverallStatsResponse;
 import com.fit.progresstrackingservice.dto.response.ProgressReportResponse;
+import com.fit.progresstrackingservice.dto.response.UserInsightsDTO;
 import com.fit.progresstrackingservice.service.AnalyticsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,7 @@ public class AnalyticsController {
      */
     @GetMapping("/user/{userId}/overall-stats")
     public ResponseEntity<ApiResponse<OverallStatsResponse>> getOverallStats(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             log.info("Lấy thống kê tổng quan cho user: {}", userId);
@@ -53,7 +54,7 @@ public class AnalyticsController {
      */
     @GetMapping("/user/{userId}/progress-report")
     public ResponseEntity<ApiResponse<ProgressReportResponse>> getProgressReport(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(defaultValue = "daily") String period) {
@@ -91,7 +92,7 @@ public class AnalyticsController {
      */
     @GetMapping("/user/{userId}/weekly-report")
     public ResponseEntity<ApiResponse<ProgressReportResponse>> getWeeklyReport(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             LocalDate today = LocalDate.now();
@@ -116,7 +117,7 @@ public class AnalyticsController {
      */
     @GetMapping("/user/{userId}/monthly-report")
     public ResponseEntity<ApiResponse<ProgressReportResponse>> getMonthlyReport(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             LocalDate today = LocalDate.now();
@@ -141,7 +142,7 @@ public class AnalyticsController {
      */
     @GetMapping("/user/{userId}/insights")
     public ResponseEntity<ApiResponse<UserInsightsDTO>> getUserInsights(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         
         try {
             log.info("Tạo insights cho user: {}", userId);
@@ -164,7 +165,7 @@ public class AnalyticsController {
     /**
      * Tạo insights từ overall stats
      */
-    private UserInsightsDTO generateInsightsFromStats(Long userId, OverallStatsResponse stats) {
+    private UserInsightsDTO generateInsightsFromStats(String userId, OverallStatsResponse stats) {
         
         // Xác định skill mạnh nhất và yếu nhất
         String strongestSkill = determineStrongestSkill(stats);
@@ -317,22 +318,5 @@ public class AnalyticsController {
         return streakScore;
     }
     
-    /**
-     * DTO cho User Insights
-     */
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
-    public static class UserInsightsDTO {
-        private Long userId;
-        private String strongestSkill; // skill mạnh nhất
-        private String weakestSkill; // skill yếu nhất cần cải thiện
-        private String progressLevel; // Beginner, Elementary, Intermediate, Advanced, Expert
-        private Double improvementTrend; // xu hướng cải thiện
-        private String motivationalMessage; // lời động viên
-        private java.util.List<String> recommendations; // danh sách khuyến nghị
-        private Double totalStudyHours; // tổng giờ học
-        private Double consistencyScore; // điểm consistency (0-100)
-    }
+
 }

@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class WritingSessionDTO {
     private Long id;
-    private Long userId;
+    private String userId;
     private Long writingId;
     private String status;
     private LocalDateTime startTime;

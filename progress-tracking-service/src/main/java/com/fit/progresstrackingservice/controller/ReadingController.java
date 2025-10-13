@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Controller quản lý Reading Session - Tiến độ luyện tập kỹ năng đọc
@@ -64,7 +65,7 @@ public class ReadingController {
      */
     @GetMapping("/users/{userId}/sessions")
     public ResponseEntity<ApiResponse<List<ReadingSession>>> getUserSessions(
-            @PathVariable Long userId) {
+            @PathVariable String userId) {
         try {
             log.info("Lấy danh sách reading sessions của user: {}",
                 userId);
@@ -92,7 +93,7 @@ public class ReadingController {
 //    lay thong tin rreading by userId with day recent
 
     @GetMapping("/user/{userId}/recent")
-    public ResponseEntity<ApiResponse<List<ReadingSession>>> getByUserRecent(@PathVariable Long userId,
+    public ResponseEntity<ApiResponse<List<ReadingSession>>> getByUserRecent(@PathVariable String userId,
                                                                              @RequestParam(defaultValue = "10") int limit) {
 
         try {
@@ -112,7 +113,7 @@ public class ReadingController {
      * Lấy thống kê reading của user
      */
     @GetMapping("/users/{userId}/stats")
-    public ResponseEntity<ApiResponse<Object>> getUserReadingStats(@PathVariable Long userId) {
+    public ResponseEntity<ApiResponse<Object>> getUserReadingStats(@PathVariable String userId) {
         try {
             log.info("Lấy thống kê reading cho user: {}", userId);
 

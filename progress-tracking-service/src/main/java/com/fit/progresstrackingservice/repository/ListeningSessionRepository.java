@@ -52,7 +52,7 @@ public class ListeningSessionRepository {
     /**
      * Tìm tất cả session của user
      */
-    public List<ListeningSession> findByUserId(Long userId) {
+    public List<ListeningSession> findByUserId(String userId) {
         return getTable().scan()
                 .items()
                 .stream()
@@ -63,7 +63,7 @@ public class ListeningSessionRepository {
     /**
      * Tìm session theo userId và testId
      */
-    public List<ListeningSession> findByUserIdAndTestId(Long userId, Long testId) {
+    public List<ListeningSession> findByUserIdAndTestId(String userId, Long testId) {
         return findByUserId(userId).stream()
                 .filter(session -> testId.equals(session.getTestId()))
                 .collect(Collectors.toList());
@@ -72,7 +72,7 @@ public class ListeningSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<ListeningSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<ListeningSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
                 .filter(session -> session.getCompletedAt() != null)
                 .filter(session -> 

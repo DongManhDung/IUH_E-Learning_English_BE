@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Service để xử lý logic nghiệp vụ cho Reading Session
@@ -94,8 +95,8 @@ public class ReadingSessionService {
      * Lấy sessions trong khoảng thời gian
      * Quan trọng để tạo báo cáo tiến độ reading theo thời gian
      */
-    public List<ReadingSession> getSessionsByUserAndDateRange(Long userId, 
-                                                             int limit) {
+    public List<ReadingSession> getSessionsByUserAndDateRange(String userId,
+                                                              int limit) {
         LocalDateTime startDate= LocalDateTime.now();
         LocalDateTime endDate=startDate.minusDays(limit);
         try {
@@ -106,7 +107,7 @@ public class ReadingSessionService {
             throw new RuntimeException("Không thể lấy dữ liệu theo thời gian", e);
         }
     }
-    public List<ReadingSession> getSessionsByUserAndDateRange(Long userId,
+    public List<ReadingSession> getSessionsByUserAndDateRange(String userId,
                                                               LocalDateTime start,LocalDateTime end) {
 
         try {
@@ -126,7 +127,7 @@ public class ReadingSessionService {
      * Tính điểm comprehension trung bình
      * Đánh giá khả năng hiểu nội dung reading
      */
-    public Double calculateAverageComprehensionScore(Long userId) {
+    public Double calculateAverageComprehensionScore(String userId) {
         try {
             List<ReadingSession> sessions = readingSessionRepository.findByUserId(userId);
             if (sessions.isEmpty()) {
@@ -154,7 +155,7 @@ public class ReadingSessionService {
      * Đếm số bài đọc đã hoàn thành
      * Theo dõi volume và consistency trong reading
      */
-    public Long countCompletedReadings(Long userId) {
+    public Long countCompletedReadings(String userId) {
         try {
             List<ReadingSession> sessions = readingSessionRepository.findByUserId(userId);
             return sessions.stream()
@@ -170,7 +171,7 @@ public class ReadingSessionService {
      * Tính tổng thời gian đọc
      * Theo dõi effort và dedication trong reading
      */
-    public Long calculateTotalReadingTime(Long userId) {
+    public Long calculateTotalReadingTime(String userId) {
         try {
             List<ReadingSession> sessions = readingSessionRepository.findByUserId(userId);
             return sessions.stream()
@@ -187,7 +188,7 @@ public class ReadingSessionService {
     /**
      * Lấy điểm comprehension cao nhất để khuyến khích
      */
-    public Double getHighestComprehensionScore(Long userId) {
+    public Double getHighestComprehensionScore(String userId) {
         try {
             List<ReadingSession> sessions = readingSessionRepository.findByUserId(userId);
             return sessions.stream()
@@ -208,7 +209,7 @@ public class ReadingSessionService {
      * Phân tích xu hướng cải thiện reading theo thời gian
      * Quan trọng để đưa ra feedback và động lực
      */
-    public Double calculateReadingImprovementTrend(Long userId, int days) {
+    public Double calculateReadingImprovementTrend(String userId, int days) {
         try {
 
             
@@ -245,7 +246,7 @@ public class ReadingSessionService {
     /**
      * Xóa reading session
      */
-    public boolean deleteSession(Long sessionId, Long userId) {
+    public boolean deleteSession(Long sessionId, String userId) {
         try {
             Optional<ReadingSession> sessionOpt = getSessionById(sessionId);
             if (sessionOpt.isPresent() && sessionOpt.get().getUserId().equals(userId)) {
@@ -259,7 +260,7 @@ public class ReadingSessionService {
             return false;
         }
     }
-    public AnalyticStatsDTO getUserStats(Long userId) {
+    public AnalyticStatsDTO getUserStats(String userId) {
         try {
             // Tính toán các thống kê
             Double avgAccuracy = calculateAverageComprehensionScore(userId);

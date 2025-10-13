@@ -28,7 +28,7 @@ public class ReadingService {
     /**
      * Bắt đầu một section reading với itemId cụ thể
      */
-    public Section startSection(Long userId, Long sectionId, Long itemId) {
+    public Section startSection(String userId, Long sectionId, Long itemId) {
         log.info("User {} starting section {} with item {}", userId, sectionId, itemId);
         
         Section section = sectionRepository.findById(sectionId)
@@ -60,7 +60,7 @@ public class ReadingService {
     /**
      * Bắt đầu một section reading (backward compatibility - auto select first item)
      */
-    public Section startSection(Long userId, Long sectionId) {
+    public Section startSection(String userId, Long sectionId) {
         log.info("User {} starting section {} (auto-select first item)", userId, sectionId);
         
         Section section = sectionRepository.findById(sectionId)
@@ -89,7 +89,7 @@ public class ReadingService {
     /**
      * Hoàn thành một section reading với itemId cụ thể
      */
-    public ReadingProgressDto completeSection(Long userId, Long sectionId, Long itemId, List<UserAnswer> userAnswers) {
+    public ReadingProgressDto completeSection(String userId, Long sectionId, Long itemId, List<UserAnswer> userAnswers) {
         log.info("User {} completing section {} item {} with {} answers", userId, sectionId, itemId, userAnswers.size());
         
         Section section = sectionRepository.findById(sectionId)
@@ -149,7 +149,7 @@ public class ReadingService {
     /**
      * Hoàn thành một section reading (backward compatibility - auto select first item)
      */
-    public ReadingProgressDto completeSection(Long userId, Long sectionId, List<UserAnswer> userAnswers) {
+    public ReadingProgressDto completeSection(String userId, Long sectionId, List<UserAnswer> userAnswers) {
         log.info("User {} completing section {} with {} answers (auto-select first item)", userId, sectionId, userAnswers.size());
         
         Section section = sectionRepository.findById(sectionId)
@@ -339,7 +339,7 @@ public class ReadingService {
     /**
      * Bắt đầu section với questionId cụ thể - trả về chỉ question được chọn
      */
-    public Question startSectionWithQuestion(Long userId, Long sectionId, Long itemId, Long questionId) {
+    public Question startSectionWithQuestion(String userId, Long sectionId, Long itemId, Long questionId) {
         log.info("Starting section {} item {} question {} for user {}", sectionId, itemId, questionId, userId);
         
         Section section = sectionRepository.findById(sectionId)
@@ -362,7 +362,7 @@ public class ReadingService {
     /**
      * Hoàn thành section với questionId cụ thể
      */
-    public ReadingProgressDto completeSectionWithQuestion(Long userId, Long sectionId, Long itemId, 
+    public ReadingProgressDto completeSectionWithQuestion(String userId, Long sectionId, Long itemId,
                                                           Long questionId, List<UserAnswer> userAnswers) {
         log.info("Completing section {} item {} question {} for user {}", sectionId, itemId, questionId, userId);
         

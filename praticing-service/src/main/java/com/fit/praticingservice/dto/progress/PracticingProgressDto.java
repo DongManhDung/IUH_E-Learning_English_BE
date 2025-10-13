@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PracticingProgressDto {
-    private Long userId;
+    private String userId;
     private String activityType; // "word", "grammar", "sentence", "video"
     private Long activityId; // ID của word/grammar/sentence/video
     private String exerciseType; // "multiple_choice", "scramble", "matching", "fill_blank", etc.
@@ -31,7 +31,7 @@ public class PracticingProgressDto {
     private Boolean isCompleted=false;
     
     // Constructor for starting activity
-    public PracticingProgressDto(Long userId, String activityType, Long activityId, 
+    public PracticingProgressDto(String userId, String activityType, Long activityId,
                                String exerciseType, String difficulty, Integer totalQuestions) {
         this.userId = userId;
         this.activityType = activityType;

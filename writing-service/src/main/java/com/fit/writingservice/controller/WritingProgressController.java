@@ -22,7 +22,7 @@ public class WritingProgressController {
     @PostMapping("/writings/{writingId}/start")
     public ResponseEntity<WritingProgressDto> startWriting(
             @PathVariable Long writingId,
-            @RequestParam Long userId) {
+            @RequestParam String userId) {
         
         WritingProgressDto progress = writingProgressService.startWriting(
                 userId, writingId);
@@ -37,7 +37,7 @@ public class WritingProgressController {
     @PostMapping("/writings/{writingId}/submit")
     public ResponseEntity<WritingProgressDto> submitWriting(
             @PathVariable Long writingId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestBody String finalContent) {
         
         WritingProgressDto progress = writingProgressService.submitWriting(userId, writingId, finalContent);
@@ -56,7 +56,7 @@ public class WritingProgressController {
     @PutMapping("/writings/{writingId}/evaluation")
     public ResponseEntity<WritingProgressDto> updateEvaluation(
             @PathVariable Long writingId,
-            @RequestParam Long userId,
+            @RequestParam String userId,
             @RequestParam Double totalScore,
             @RequestParam(required = false) Long grammaticalAccuracy,
             @RequestParam(required = false) String rewrittenContent,

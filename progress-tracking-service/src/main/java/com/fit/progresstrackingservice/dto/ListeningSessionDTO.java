@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class ListeningSessionDTO {
     private Long Id;
-    private Long userId;
+    private String userId;
     private Long conversationId;
     private Long testId;
     private String partName;

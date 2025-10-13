@@ -25,7 +25,7 @@ public class PracticingProgressService {
     /**
      * Start a new practicing activity
      */
-    public PracticingProgressDto startActivity(Long userId, String activityType, Long activityId, 
+    public PracticingProgressDto startActivity(String userId, String activityType, Long activityId,
                                               String exerciseType, String difficulty, Integer totalQuestions) {
         PracticingProgressDto progressDto = new PracticingProgressDto(
                 userId, activityType, activityId, exerciseType, difficulty, totalQuestions
@@ -43,7 +43,7 @@ public class PracticingProgressService {
     /**
      * Submit an answer for a question
      */
-    public void submitAnswer(Long userId, String activityType, Long activityId, String exerciseType,
+    public void submitAnswer(String userId, String activityType, Long activityId, String exerciseType,
                            Integer questionNumber, String questionText, String userAnswer, 
                            String correctAnswer, Boolean isCorrect, String questionType,
                            Double timeSpentSeconds) {
@@ -70,7 +70,7 @@ public class PracticingProgressService {
     /**
      * Complete a practicing activity
      */
-    public PracticingProgressDto completeActivity(Long userId, String activityType, Long activityId, 
+    public PracticingProgressDto completeActivity(String userId, String activityType, Long activityId,
                                                  String exerciseType, String difficulty) {
         // Get all answers for this activity
         List<UserPracticeAnswer> answers = userPracticeAnswerRepository
@@ -124,7 +124,7 @@ public class PracticingProgressService {
     /**
      * Get progress for a specific activity
      */
-    public PracticingProgressDto getActivityProgress(Long userId, String activityType, Long activityId, String exerciseType) {
+    public PracticingProgressDto getActivityProgress(String userId, String activityType, Long activityId, String exerciseType) {
         List<UserPracticeAnswer> answers = userPracticeAnswerRepository
                 .findByUserIdAndActivityTypeAndActivityIdAndExerciseTypeOrderByQuestionNumber(
                         userId, activityType, activityId, exerciseType
@@ -163,7 +163,7 @@ public class PracticingProgressService {
     /**
      * Get user's practice history for a specific activity type
      */
-    public List<PracticingProgressDto> getUserActivityHistory(Long userId, String activityType) {
+    public List<PracticingProgressDto> getUserActivityHistory(String userId, String activityType) {
         List<UserPracticeAnswer> allAnswers = userPracticeAnswerRepository
                 .findByUserIdAndActivityTypeOrderByAnsweredAtDesc(userId, activityType);
         

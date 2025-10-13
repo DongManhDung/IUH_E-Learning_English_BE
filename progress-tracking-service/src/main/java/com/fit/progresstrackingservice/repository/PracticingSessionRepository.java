@@ -50,7 +50,7 @@ public class PracticingSessionRepository {
     /**
      * Tìm session theo userId và sessionId
      */
-    public List<PracticingSession> findByUserIdAndSessionId(Long userId, Long activityId) {
+    public List<PracticingSession> findByUserIdAndSessionId(String userId, Long activityId) {
       return getTable().scan()
               .items()
               .stream()
@@ -61,7 +61,7 @@ public class PracticingSessionRepository {
     /**
      * Tìm tất cả session của user
      */
-    public List<PracticingSession> findByUserId(Long userId) {
+    public List<PracticingSession> findByUserId(String userId) {
         return getTable().scan()
                 .items()
                 .stream()
@@ -72,7 +72,7 @@ public class PracticingSessionRepository {
     /**
      * Tìm session theo userId và activityType
      */
-    public List<PracticingSession> findByUserIdAndActivityType(Long userId, String activityType) {
+    public List<PracticingSession> findByUserIdAndActivityType(String userId, String activityType) {
         return findByUserId(userId).stream()
                 .filter(session -> activityType.equals(session.getActivityType()))
                 .collect(Collectors.toList());
@@ -81,7 +81,7 @@ public class PracticingSessionRepository {
     /**
      * Tìm session theo userId trong khoảng thời gian
      */
-    public List<PracticingSession> findByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
+    public List<PracticingSession> findByUserIdAndDateRange(String userId, LocalDateTime startDate, LocalDateTime endDate) {
         return findByUserId(userId).stream()
                 .filter(session -> session.getEndTime() != null)
                 .filter(session -> 
