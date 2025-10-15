@@ -106,6 +106,13 @@ spring:
             - Path=/post-service/**
           filters: [ ]
 
+#       AI Service
+        - id: ai-service
+          uri: http://localhost:8000
+          predicates:
+            - Path=/writing-eval, /query, /custom-eval
+          filters: [ ]
+
 ---
 # Docker profile
 spring:
@@ -205,4 +212,11 @@ spring:
           uri: http://post-service:8013
           predicates:
             - Path=/post-service/**
+          filters: [ ]
+
+#       AI Service
+        - id: ai-service
+          uri: http://ai-api:8000
+          predicates:
+            - Path=/writing-eval, /query, /custom-eval
           filters: [ ]
