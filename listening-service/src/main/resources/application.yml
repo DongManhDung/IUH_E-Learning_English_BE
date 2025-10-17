@@ -1,7 +1,8 @@
 spring:
   application:
     name: listening-service
-
+  config:
+    import: "optional:configserver:http://localhost:8888"
 
 app:
   rabbitmq:
