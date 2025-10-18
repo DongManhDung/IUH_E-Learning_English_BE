@@ -13,5 +13,6 @@ import java.util.List;
 public class ScrambleWordQuestion {
     private Long wordId;
     private String name;
+    private String meaning;
     private List<String> scrambledLetters;
 }
