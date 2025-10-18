@@ -46,12 +46,22 @@ public class WordMatchingService {
     // Trả lời bài tập matching
     public WordMatchingResult checkMatchAnswer(Map<String, String> userMatches) {
         Map<String, Boolean> results = new HashMap<>();
+        Map<String, String> correctMeanings = new HashMap<>();
+
         for (Map.Entry<String, String> entry : userMatches.entrySet()) {
-            String word = entry.getKey();
-            String meaning = entry.getValue();
-            results.put(word, word.equals("") ? false : meaning.equals(entry.getValue()));
+            String englishWord = entry.getKey();
+            String chosenMeaning = entry.getValue();
+
+            Word correctWord = wordRepository.findByName(englishWord).orElse(null);
+            String correctMeaning = (correctWord != null) ? correctWord.getMeaning() : "Không tìm thấy";
+
+            boolean isCorrect = correctWord != null && correctMeaning.equals(chosenMeaning);
+
+            results.put(englishWord, isCorrect);
+            correctMeanings.put(englishWord, correctMeaning);
         }
 
-        return new WordMatchingResult(results);
+        return new WordMatchingResult(results, correctMeanings);
     }
+
 }
