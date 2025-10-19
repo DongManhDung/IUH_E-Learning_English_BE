@@ -77,6 +77,31 @@ public class WordOrderService {
         return result;
     }
 
+    // Tạo bài tập sắp xếp từ duy nhất theo id
+    public Map<String, Object> generateWordOrderExerciseBySentenceId(Long sentenceId) {
+        Sentence sentence = sentenceRepository.findById(sentenceId)
+                .orElseThrow(() -> new RuntimeException("Sentence not found"));
+
+        // Tách từ & shuffle
+        String[] words = sentence.getEnglishSentence().split(" ");
+        List<String> shuffledWords = new ArrayList<>(Arrays.asList(words));
+        Collections.shuffle(shuffledWords);
+
+        // Lưu trạng thái vào Redis
+        Map<String, Object> redisData = new HashMap<>();
+        redisData.put("shuffledWords", shuffledWords);
+        redisData.put("userAnswer", new ArrayList<String>());
+        redisTemplate.opsForValue().set(REDIS_KEY_PREFIX + sentence.getId(), redisData);
+
+        // Trả về client
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("SentenceId", sentence.getId());
+        result.put("question", "Arrange the words to form a correct sentence:");
+        result.put("shuffledWords", shuffledWords);
+
+        return result;
+    }
+
     // Check đáp án sắp xếp từ
     public WordOrderCheckResponse checkWordOrderAnswer(Long sentenceId, List<String> userWords) {
         Sentence sentence = sentenceRepository.findById(sentenceId)

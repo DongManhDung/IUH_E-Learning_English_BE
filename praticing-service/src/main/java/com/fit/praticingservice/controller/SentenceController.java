@@ -87,6 +87,12 @@ public class SentenceController {
         return sentenceService.getRandomSentenceByLevel(level, limit);
     }
 
+    // Lấy ngẫu nhiên 1 câu theo topic người dùng chọn
+    @GetMapping("/get-random-sentence-by-topic")
+    public Sentence getRandomSentenceByTopic(@RequestParam("topic") String topic) {
+        return sentenceService.getRandomSentenceByTopic(topic);
+    }
+
     // Tìm kiếm từ và lọc theo level
     @GetMapping("/search-sentences-by-level-and-keyword")
     public List<Sentence> searchSentencesByLevelAndKeyword(@RequestParam(value = "level", required = false) Level level,
@@ -108,10 +114,15 @@ public class SentenceController {
 
 
     // Bài tập: Fill-in-the-blank
-    // Tạo câu Fill-in-the-blank từ các câu có sẵn
+    // Lấy câu fill-in-blank ngẫu nhiên
     @GetMapping("/exercise/fill-in-the-blank/random-one")
     public FillInBlankQuestionDTO getFillInBlank() {
         return fillInBlankService.getRandomFillInBlank();
+    }
+    // Lấy câu fill-in-the-blank theo id câu
+    @GetMapping("/exercise/fill-in-the-blank/by-sentence-id")
+    public FillInBlankQuestionDTO getFillInBlankBySentenceId(@RequestParam Long sentenceId) {
+        return fillInBlankService.getFillInBlankBySentenceId(sentenceId);
     }
 
     // Check đáp án (user chỉ gửi các từ bị blank)
@@ -122,6 +133,7 @@ public class SentenceController {
 
 
     // Bài tập: Matching (ghép đôi)
+    // Hàm tạo bài tập ghép đôi với n câu
     @GetMapping("/exercise/matching")
     public Map<String, List<String>> getMatchingExercise(
             @RequestParam(defaultValue = "5") int numSentences
@@ -137,9 +149,16 @@ public class SentenceController {
 
 
     // Bài tập: Multiple Choice Questions (MCQ)
+    // Tạo danh sách câu hỏi trắc nghiệm ngẫu nhiên
     @GetMapping("/exercise/multiple-choice")
     public MultipleChoiceDTO generateMCQ() {
         return multipleChoiceService.generateRandomMCQ();
+    }
+
+    // Phương thức tạo câu hỏi trắc nghiệm ngẫu nhiên duy nhất theo id
+    @GetMapping("/exercise/multiple-choice/by-sentence-id")
+    public MultipleChoiceDTO generateMCQBySentenceId(@RequestParam Long sentenceId) {
+        return multipleChoiceService.generateMCQBySentenceId(sentenceId);
     }
 
     // Check đáp án trắc nghiệm
@@ -154,6 +173,12 @@ public class SentenceController {
     @GetMapping("/exercise/word-order/by-topic")
     public Map<String, Object> getWordOrderExercise(@RequestParam String topic) {
         return wordOrderService.generateWordOrderExercise(topic);
+    }
+
+    // Tạo bài tập sắp xếp từ duy nhất theo id
+    @GetMapping("/exercise/word-order/by-sentence-id")
+    public Map<String, Object> getWordOrderExerciseBySentenceId(@RequestParam Long sentenceId) {
+        return wordOrderService.generateWordOrderExerciseBySentenceId(sentenceId);
     }
 
     // Check đáp án sắp xếp từ
@@ -184,6 +209,14 @@ public class SentenceController {
     @GetMapping("/exercise/translation/by-topic")
     public Map<String, Object> generateTranslationExercise(@RequestParam String topic) {
         return translationService.generateTranslationExercise(topic);
+    }
+
+    // Tạo bài tập dịch câu từ topic theo id và direction
+    @GetMapping("/exercise/translation/by-sentence-id")
+    public Map<String, Object> generateTranslationExerciseById(
+            @RequestParam Long sentenceId,
+            @RequestParam String direction) {
+        return translationService.generateTranslationExerciseById(sentenceId, direction);
     }
 
     // Kiểm tra đáp án dịch câu

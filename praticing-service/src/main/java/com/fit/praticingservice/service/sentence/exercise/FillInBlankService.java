@@ -58,6 +58,13 @@ public class FillInBlankService {
         return createFillInBlank(randomSentence.getId(),randomSentence.getEnglishSentence());
     }
 
+    // Lấy câu fill-in-blank theo id câu
+    public FillInBlankQuestionDTO getFillInBlankBySentenceId(Long sentenceId) {
+        Sentence sentence = sentenceRepository.findById(sentenceId)
+                .orElseThrow(() -> new RuntimeException("Sentence not found"));
+        return createFillInBlank(sentenceId, sentence.getEnglishSentence());
+    }
+
 
     // Check đáp án (user chỉ gửi các từ bị blank)
     public FillInBlankResponse checkUserAnswer(FillInBlankRequest request) {
