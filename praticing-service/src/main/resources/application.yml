@@ -3,6 +3,8 @@ spring:
     name: praticing-service
   config:
     import: "optional:configserver:http://localhost:8888"
+  profiles:
+    active: docker
   rabbitmq:
     host: localhost
     port: 5672
@@ -26,6 +28,11 @@ app:
 ---
 # Docker profile
 spring:
+  data:
+    redis:
+      host: redis-elearning
+      port: 6379
+      timeout: 2000
   config:
     activate:
       on-profile: docker
