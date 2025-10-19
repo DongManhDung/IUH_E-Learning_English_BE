@@ -127,6 +127,17 @@ public class SentenceService {
     }
 
 
+    // Lấy ngẫu nhiên 1 câu theo topic người dùng chọn
+    public Sentence getRandomSentenceByTopic(String userTopic) {
+        List<Sentence> sentencesByTopic = getSentencesByTopic(userTopic);
+        if (sentencesByTopic.isEmpty()) {
+            return null;
+        }
+        Random random = new Random();
+        return sentencesByTopic.get(random.nextInt(sentencesByTopic.size()));
+    }
+
+
     // Download excel template
     public void exportSampleExcel(HttpServletResponse response) throws IOException {
         Workbook workbook = new XSSFWorkbook();
