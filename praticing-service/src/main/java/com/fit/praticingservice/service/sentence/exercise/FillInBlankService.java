@@ -18,7 +18,6 @@ public class FillInBlankService {
     private final SentenceRepository sentenceRepository;
 
     // Các chức năng bài tập nâng cao hơn
-    // Tạo fill-in-blank exercise
     // Hàm tạo Fill-in-the-blank
     public FillInBlankQuestionDTO createFillInBlank(Long sentenceId, String originalSentence) {
         String[] words = originalSentence.split("\\s+");
@@ -28,7 +27,9 @@ public class FillInBlankService {
 
         Random random = new Random(Objects.requireNonNullElse(sentenceId, 0L));
 
-        int blanksCount = Math.min(2, Math.max(1, words.length / 4));
+        // Số lượng blank: ít nhất 2, nhiều nhất 4 (tùy độ dài câu)
+        int blanksCount = Math.min(4, Math.max(2, words.length / 4));
+
         Set<Integer> blankIndexes = new LinkedHashSet<>();
         while (blankIndexes.size() < blanksCount) {
             int idx = random.nextInt(words.length);
@@ -55,41 +56,72 @@ public class FillInBlankService {
         if (sentences.isEmpty()) throw new RuntimeException("No sentences available");
 
         Sentence randomSentence = sentences.get(new Random().nextInt(sentences.size()));
-        return createFillInBlank(randomSentence.getId(),randomSentence.getEnglishSentence());
+        FillInBlankQuestionDTO fib = createFillInBlank(randomSentence.getId(), randomSentence.getEnglishSentence());
+
+        // Đảm bảo luôn có ít nhất 2 blank, nếu chưa đủ thì tạo lại
+        while (fib.getAnswerWords().size() < 2) {
+            fib = createFillInBlank(randomSentence.getId() + new Random().nextInt(1000),
+                    randomSentence.getEnglishSentence());
+        }
+
+        return fib;
     }
 
     // Lấy câu fill-in-blank theo id câu
     public FillInBlankQuestionDTO getFillInBlankBySentenceId(Long sentenceId) {
         Sentence sentence = sentenceRepository.findById(sentenceId)
                 .orElseThrow(() -> new RuntimeException("Sentence not found"));
-        return createFillInBlank(sentenceId, sentence.getEnglishSentence());
+
+        FillInBlankQuestionDTO fib = createFillInBlank(sentenceId, sentence.getEnglishSentence());
+
+        // Đảm bảo luôn có ít nhất 2 blank
+        while (fib.getAnswerWords().size() < 2) {
+            fib = createFillInBlank(sentenceId + new Random().nextInt(1000),
+                    sentence.getEnglishSentence());
+        }
+
+        return fib;
     }
 
 
     // Check đáp án (user chỉ gửi các từ bị blank)
     public FillInBlankResponse checkUserAnswer(FillInBlankRequest request) {
-        // Lấy câu từ DB
         Sentence sentence = sentenceRepository.findById(request.getSentenceId())
                 .orElseThrow(() -> new RuntimeException("Sentence not found"));
 
-        // Tạo Fill-in-the-blank deterministic theo sentenceId
         FillInBlankQuestionDTO fib = createFillInBlank(request.getSentenceId(), sentence.getEnglishSentence());
 
+        // correctWords là danh sách đáp án theo thứ tự createFillInBlank đã lưu
         List<String> correctWords = fib.getAnswerWords();
         List<String> userWords = request.getUserAnswers().stream()
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toList());
 
-        // Nếu số lượng từ không khớp → sai ngay
-        boolean correct = correctWords.size() == userWords.size();
+        // Normalize user words
+        List<String> normalizedUser = normalizeList(userWords);
 
-        if (correct) {
-            // So khớp từng từ theo thứ tự sau normalizeToken
-            for (int i = 0; i < correctWords.size(); i++) {
-                String expected = normalizeToken(correctWords.get(i));
-                String actual = normalizeToken(userWords.get(i));
-                if (!expected.equals(actual)) {
+        // Rebuild expected words by locating blanks in questionSentence and taking words
+        // from the original sentence at the same positions.
+        String[] originalWords = sentence.getEnglishSentence().split("\\s+");
+        String[] questionWords = fib.getQuestionSentence().split("\\s+");
+
+        List<String> expectedByPosition = new ArrayList<>();
+        for (int i = 0; i < Math.min(originalWords.length, questionWords.length); i++) {
+            if ("_____".equals(questionWords[i])) {
+                // remove trailing punctuation as in createFillInBlank
+                String w = originalWords[i].replaceAll("[.,!?;:]+$", "");
+                expectedByPosition.add(normalizeToken(w));
+            }
+        }
+
+        boolean correct = false;
+
+        // Nếu số lượng blank khớp số lượng user trả lời thì so sánh theo đúng thứ tự vị trí blank
+        if (expectedByPosition.size() == normalizedUser.size()) {
+            correct = true;
+            for (int i = 0; i < expectedByPosition.size(); i++) {
+                if (!expectedByPosition.get(i).equals(normalizedUser.get(i))) {
                     correct = false;
                     break;
                 }
@@ -103,6 +135,7 @@ public class FillInBlankService {
         );
     }
 
+
     // Chuẩn hoá 1 từ: lowercase, chuyển đổi và bỏ toàn bộ dấu nháy, bỏ dấu câu đầu/cuối
     private String normalizeToken(String s) {
         if (s == null) return "";
@@ -110,9 +143,7 @@ public class FillInBlankService {
                 .toLowerCase(Locale.ROOT)
                 .replace('’', '\'')
                 .replace('‘', '\'');
-        // bỏ nháy trong từ
         x = x.replace("'", "");
-        // bỏ dấu câu đầu/cuối (.,!?;: và tương tự)
         x = x.replaceAll("^[\\p{Punct}]+|[\\p{Punct}]+$", "");
         return x;
     }
