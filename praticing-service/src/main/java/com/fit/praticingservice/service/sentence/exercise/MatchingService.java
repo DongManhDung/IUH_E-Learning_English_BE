@@ -51,18 +51,32 @@ public class MatchingService {
             answerMap.put(s.getEnglishSentence(), s.getVietnameseTranslation());
         }
 
+        List<Map<String, String>> correctPairs = new ArrayList<>();
+
         for (Map<String, String> pair : userPairs) {
             String viet = pair.get("vietnamese");
             String eng = pair.get("english");
 
             boolean isCorrect = answerMap.containsKey(eng) && answerMap.get(eng).equals(viet);
             correctness.add(isCorrect);
-            if (isCorrect) correctCount++;
+
+            if (isCorrect) {
+                // Câu đúng
+                correctCount++;
+            } else {
+                // Câu sai → Trả về cặp đúng từ DB cho người dùng xem
+                String correctViet = answerMap.getOrDefault(eng, "(Không tìm thấy)");
+                correctPairs.add(Map.of(
+                        "english", eng,
+                        "correctVietnamese", correctViet
+                ));
+            }
         }
 
         result.put("correctCount", correctCount);
         result.put("total", userPairs.size());
         result.put("correctness", correctness);
+        result.put("correctPairs", correctPairs);
 
         return result;
     }
