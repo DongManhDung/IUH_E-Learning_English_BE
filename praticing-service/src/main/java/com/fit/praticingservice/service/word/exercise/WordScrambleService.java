@@ -47,6 +47,7 @@ public class WordScrambleService {
         ScrambleWordQuestion question = new ScrambleWordQuestion();
         question.setWordId(word.getId());
         question.setName(word.getName());
+        question.setMeaning(word.getMeaning());
         question.setScrambledLetters(letters);
         return question;
     }

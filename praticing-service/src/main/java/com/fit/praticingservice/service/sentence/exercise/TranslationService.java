@@ -59,6 +59,29 @@ public class TranslationService {
         return exercise;
     }
 
+    // Tạo bài tập dịch câu từ topic theo id và direction
+    public Map<String, Object> generateTranslationExerciseById(Long sentenceId, String direction) {
+        Sentence sentence = sentenceRepository.findById(sentenceId)
+                .orElseThrow(() -> new RuntimeException("Sentence not found"));
+
+        Map<String, Object> exercise = new LinkedHashMap<>();
+        exercise.put("sentence_id", sentence.getId());
+
+        if ("eng_to_vie".equalsIgnoreCase(direction)) {
+            exercise.put("question", "Translate this sentence into Vietnamese:");
+            exercise.put("english_sentence", sentence.getEnglishSentence());
+            exercise.put("direction", "eng_to_vie");
+        } else if ("vie_to_eng".equalsIgnoreCase(direction)) {
+            exercise.put("question", "Translate this sentence into English:");
+            exercise.put("vietnamese_sentence", sentence.getVietnameseTranslation());
+            exercise.put("direction", "vie_to_eng");
+        } else {
+            throw new IllegalArgumentException("Invalid direction: " + direction);
+        }
+
+        return exercise;
+    }
+
     // Kiểm tra đáp án dịch câu
     /* Vì bài dịch này khó nên quy ước độ chính xác rằng:
     * accuracy >= 90% -> Correct
