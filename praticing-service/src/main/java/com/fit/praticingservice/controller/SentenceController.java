@@ -170,9 +170,9 @@ public class SentenceController {
 
     // Bài tập: Sắp xêp từ (Word Order)
     // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
-    @GetMapping("/exercise/word-order/by-topic")
-    public Map<String, Object> getWordOrderExercise(@RequestParam String topic) {
-        return wordOrderService.generateWordOrderExercise(topic);
+    @GetMapping("/exercise/word-order/random")
+    public Map<String, Object> getWordOrderExercise() {
+        return wordOrderService.generateRandomWordOrderExercise();
     }
 
     // Tạo bài tập sắp xếp từ duy nhất theo id
