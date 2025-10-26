@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -90,19 +91,19 @@ public class ToeicSpeakingService {
         try {
             JsonNode evaluationNode = objectMapper.readTree(evaluationJson);
 
-            Map<String, Object> result = Map.of(
-                    "question", Map.of(
-                            "id", question.getId(),
-                            "type", question.getQuestionType().name(),
-                            "content", question.getQuestionContent(),
-                            "image_url", question.getImageUrl(),
-                            "level", question.getQuestionLevel().name()
-                    ),
-                    "transcript", Map.of(
-                            "original", transcript
-                    ),
-                    "evaluation", evaluationNode
-            );
+            Map<String, Object> questionInfo = new HashMap<>();
+            questionInfo.put("id", question.getId());
+            questionInfo.put("type", question.getQuestionType() != null ? question.getQuestionType().name() : null);
+            questionInfo.put("content", question.getQuestionContent());
+            questionInfo.put("image_url", question.getImageUrl());
+            questionInfo.put("level", question.getQuestionLevel() != null ? question.getQuestionLevel().name() : null);
+
+            Map<String, Object> transcriptInfo = Map.of("original", transcript);
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("question", questionInfo);
+            result.put("transcript", transcriptInfo);
+            result.put("evaluation", evaluationNode);
 
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(result);
 
