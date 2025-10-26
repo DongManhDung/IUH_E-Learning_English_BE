@@ -19,26 +19,18 @@ public class TranslationService {
     private static final Map<String, List<String>> topicKeywords = SentenceService.topicKeywords;
 
     // Tạo bài tập dịch câu từ topic đã chọn, từ tiếng Anh sang tiếng Việt hoặc ngược lại
-    public Map<String, Object> generateTranslationExercise(String topic) {
-        if (!topicKeywords.containsKey(topic)) {
-            throw new IllegalArgumentException("Topic not found: " + topic);
-        }
+    public Map<String, Object> generateRandomTranslationExercise() {
+        // Lấy tất cả các câu từ cơ sở dữ liệu
+        List<Sentence> allSentences = sentenceRepository.findAll();
 
-        List<String> keywords = topicKeywords.get(topic);
-
-        // Tìm câu có chứa ít nhất 1 keyword
-        List<Sentence> matchedSentences = sentenceRepository.findAll().stream()
-                .filter(s -> keywords.stream().anyMatch(k ->
-                        s.getEnglishSentence().toLowerCase().contains(k.toLowerCase())
-                                || s.getVietnameseTranslation().toLowerCase().contains(k.toLowerCase())))
-                .collect(Collectors.toList());
-
-        if (matchedSentences.isEmpty()) {
-            throw new RuntimeException("No sentences found for topic: " + topic);
+        if (allSentences.isEmpty()) {
+            throw new RuntimeException("No sentences found in the database.");
         }
 
         Random random = new Random();
-        Sentence selected = matchedSentences.get(random.nextInt(matchedSentences.size()));
+
+        // Chọn một câu ngẫu nhiên
+        Sentence selected = allSentences.get(random.nextInt(allSentences.size()));
 
         Map<String, Object> exercise = new LinkedHashMap<>();
         exercise.put("sentence_id", selected.getId());
@@ -59,24 +51,25 @@ public class TranslationService {
         return exercise;
     }
 
-    // Tạo bài tập dịch câu từ topic theo id và direction
-    public Map<String, Object> generateTranslationExerciseById(Long sentenceId, String direction) {
+    // Tạo bài tập dịch câu theo id, random direction
+    public Map<String, Object> generateTranslationExerciseById(Long sentenceId) {
         Sentence sentence = sentenceRepository.findById(sentenceId)
                 .orElseThrow(() -> new RuntimeException("Sentence not found"));
 
         Map<String, Object> exercise = new LinkedHashMap<>();
         exercise.put("sentence_id", sentence.getId());
 
-        if ("eng_to_vie".equalsIgnoreCase(direction)) {
+        // Random chọn hướng dịch
+        boolean engToVie = random.nextBoolean();
+
+        if (engToVie) {
             exercise.put("question", "Translate this sentence into Vietnamese:");
             exercise.put("english_sentence", sentence.getEnglishSentence());
             exercise.put("direction", "eng_to_vie");
-        } else if ("vie_to_eng".equalsIgnoreCase(direction)) {
+        } else {
             exercise.put("question", "Translate this sentence into English:");
             exercise.put("vietnamese_sentence", sentence.getVietnameseTranslation());
             exercise.put("direction", "vie_to_eng");
-        } else {
-            throw new IllegalArgumentException("Invalid direction: " + direction);
         }
 
         return exercise;
@@ -84,9 +77,9 @@ public class TranslationService {
 
     // Kiểm tra đáp án dịch câu
     /* Vì bài dịch này khó nên quy ước độ chính xác rằng:
-    * accuracy >= 90% -> Correct
-    * 60% <= accuracy < 90% → "Almost correct"
-    * và < 60% → "Incorrect" */
+     * accuracy >= 90% -> Correct
+     * 60% <= accuracy < 90% → "Almost correct"
+     * và < 60% → "Incorrect" */
     // Có màu sắc theo kết quả sau khi làm bài đẩy lên FE (đỏ, vàng cam, xanh lá)
     public Map<String, Object> checkTranslationAnswer(Long sentenceId, String userAnswer, String direction) {
         Sentence sentence = sentenceRepository.findById(sentenceId)

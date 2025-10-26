@@ -170,9 +170,9 @@ public class SentenceController {
 
     // Bài tập: Sắp xêp từ (Word Order)
     // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
-    @GetMapping("/exercise/word-order/by-topic")
-    public Map<String, Object> getWordOrderExercise(@RequestParam String topic) {
-        return wordOrderService.generateWordOrderExercise(topic);
+    @GetMapping("/exercise/word-order/random")
+    public Map<String, Object> getWordOrderExercise() {
+        return wordOrderService.generateRandomWordOrderExercise();
     }
 
     // Tạo bài tập sắp xếp từ duy nhất theo id
@@ -207,16 +207,15 @@ public class SentenceController {
     // Tạo bài tập dịch câu từ topic đã chọn, từ tiếng Anh sang tiếng Việt hoặc ngược lại
     // Vẫn phải dùng request getAllTopics trong SentenceService trước để lấy các topic cho người dùng trước khi thực thi request này
     @GetMapping("/exercise/translation/by-topic")
-    public Map<String, Object> generateTranslationExercise(@RequestParam String topic) {
-        return translationService.generateTranslationExercise(topic);
+    public Map<String, Object> generateTranslationExercise() {
+        return translationService.generateRandomTranslationExercise();
     }
 
     // Tạo bài tập dịch câu từ topic theo id và direction
     @GetMapping("/exercise/translation/by-sentence-id")
     public Map<String, Object> generateTranslationExerciseById(
-            @RequestParam Long sentenceId,
-            @RequestParam String direction) {
-        return translationService.generateTranslationExerciseById(sentenceId, direction);
+            @RequestParam Long sentenceId) {
+        return translationService.generateTranslationExerciseById(sentenceId);
     }
 
     // Kiểm tra đáp án dịch câu

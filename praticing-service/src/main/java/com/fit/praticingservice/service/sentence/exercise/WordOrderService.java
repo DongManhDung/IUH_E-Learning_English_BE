@@ -25,37 +25,10 @@ public class WordOrderService {
     // Sử dụng lại topicKeywords từ SentenceService
     private static final Map<String, List<String>> topicKeywords = SentenceService.topicKeywords;
 
-    // Tạo bài tập sắp xếp từ (Word Order) dựa trên topic người dùng chọn
-    public Map<String, Object> generateWordOrderExercise(String userTopic) {
-        List<Sentence> sentences = sentenceRepository.findAll();
-        List<Sentence> matchedSentences = new ArrayList<>();
-
-        // Detect topic cho từng câu
-        for (Sentence s : sentences) {
-            String text = (s.getEnglishSentence() + " " + s.getVietnameseTranslation()).toLowerCase();
-            String detectedTopic = "General";
-
-            for (Map.Entry<String, List<String>> entry : topicKeywords.entrySet()) {
-                for (String keyword : entry.getValue()) {
-                    if (text.contains(keyword.toLowerCase())) {
-                        detectedTopic = entry.getKey();
-                        break;
-                    }
-                }
-                if (!detectedTopic.equals("General")) break;
-            }
-
-            if (detectedTopic.equalsIgnoreCase(userTopic)) {
-                matchedSentences.add(s);
-            }
-        }
-
-        if (matchedSentences.isEmpty()) {
-            throw new RuntimeException("Không tìm thấy câu nào cho topic: " + userTopic);
-        }
-
-        // Random 1 câu
-        Sentence sentence = matchedSentences.get(new Random().nextInt(matchedSentences.size()));
+    // Tạo bài tập sắp xếp từ (Word Order) ngẫu nhiên
+    public Map<String, Object> generateRandomWordOrderExercise() {
+        // Lấy 1 câu ngẫu nhiên
+        Sentence sentence = sentenceRepository.findRandomSentences();
 
         // Tách từ & shuffle
         String[] words = sentence.getEnglishSentence().split(" ");
@@ -70,8 +43,9 @@ public class WordOrderService {
 
         // Trả về client
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("SentenceId", sentence.getId());
+        result.put("sentenceId", sentence.getId());
         result.put("question", "Arrange the words to form a correct sentence:");
+        result.put("vietnameseTranslation", sentence.getVietnameseTranslation());
         result.put("shuffledWords", shuffledWords);
 
         return result;
@@ -97,6 +71,7 @@ public class WordOrderService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("SentenceId", sentence.getId());
         result.put("question", "Arrange the words to form a correct sentence:");
+        result.put("vietnameseTranslation", sentence.getVietnameseTranslation());
         result.put("shuffledWords", shuffledWords);
 
         return result;
