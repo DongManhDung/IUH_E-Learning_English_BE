@@ -1,5 +1,6 @@
 package com.fit.progresstrackingservice.repository;
 
+import com.fit.progresstrackingservice.entity.ReadingToeicSession;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -14,6 +15,7 @@ import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -72,6 +74,15 @@ public class WritingSessionRepository {
             .stream()
             .filter(session -> session.getWritingId() != null && session.getWritingId().equals(writingId))
             .collect(Collectors.toList());
+    }
+    public Optional<WritingSession> findIncompleteSessionByUserIdAndWritingId(String userId, Long writingId) {
+        return findByUserId(userId).stream()
+                .filter(session ->
+                        Objects.equals(writingId, session.getWritingId())
+                )
+                .filter(session -> session.getEndTime() == null) // chỉ lấy session chưa hoàn thành
+                .findFirst();// chỉ lấy 1 phần tử đầu tiên
+
     }
     public List<WritingSession> findByUserIdAndCompletedAtBetween(String userId, Long writingId, LocalDateTime start, LocalDateTime end) {
         return findByUserId(userId)

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.listeningservice.configuration.RabbitConfig;
 import com.fit.listeningservice.dto.ListeningProgressDto;
+import com.fit.listeningservice.dto.ListeningToeicProgressDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -16,7 +17,33 @@ public class MessageProducer {
     
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
-    
+    /**
+     * Gửi thông tin tiến độ listening toeic
+     */
+    public void sendListeningToeicProgress(ListeningToeicProgressDTO progressData) {
+        try {
+
+            String jsonMessage = objectMapper.writeValueAsString(progressData);
+
+
+            rabbitTemplate.convertAndSend(
+                    RabbitConfig.LEARNING_EXCHANGE,
+                    RabbitConfig.LISTENING_ROUTING_KEY,
+                    progressData
+            );
+
+            log.info("✅ Sent listening progress message for user: {} conversation: {}",jsonMessage);
+
+
+        } catch (JsonProcessingException e) {
+            log.error(" Failed to serialize listening progress message", e);
+        } catch (Exception e) {
+            log.error(" Failed to send listening progress for user: {} conversation: {} - Error: {}",
+                    progressData.getUserId(), e.getMessage(), e);
+        }
+    }
+
+
     /**
      * Gửi thông tin tiến độ listening đến progress-tracking-service
      */

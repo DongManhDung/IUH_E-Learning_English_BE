@@ -1,10 +1,10 @@
 package com.fit.progresstrackingservice.controller;
 
-import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
+import com.fit.progresstrackingservice.dto.SpeakingToeicSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
-import com.fit.progresstrackingservice.entity.SpeakingSession;
-import com.fit.progresstrackingservice.service.SpeakingSessionService;
+import com.fit.progresstrackingservice.entity.SpeakingToeicSession;
+import com.fit.progresstrackingservice.service.SpeakingToeicSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -16,148 +16,116 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * Controller để quản lý API liên quan đến Speaking Progress
- * Cung cấp endpoints để truy vấn và phân tích tiến độ speaking
- */
 @RestController
-@RequestMapping("/progress-tracking/api/speaking")
+@RequestMapping("/progress-tracking-service/api/speaking-toeic")
 @RequiredArgsConstructor
 @Slf4j
-public class SpeakingController {
-    
-    private final SpeakingSessionService speakingSessionService;
-    
+public class SpeakingToeicController {
+    private final SpeakingToeicSessionService speakingToeicSessionService;
     /**
      * Lấy tất cả speaking sessions của user
      * GET /progress-tracking/api/speaking/user/{userId}
      */
     @GetMapping("/user/{userId}")
-    public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getUserSpeakingSessions(
+    public ResponseEntity<ApiResponse<List<SpeakingToeicSessionDTO>>> getUserSpeakingSessions(
             @PathVariable String userId) {
-        
+
         try {
-            List<SpeakingSession> sessions = speakingSessionService.getSessionsByUserId(userId);
-            List<SpeakingSessionDTO> sessionDTOs = sessions.stream()
+            List<SpeakingToeicSession> sessions = speakingToeicSessionService.getSessionsByUserId(userId);
+            List<SpeakingToeicSessionDTO> sessionDTOs = sessions.stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
-            
-            return ResponseEntity.ok(ApiResponse.success(sessionDTOs, 
+
+            return ResponseEntity.ok(ApiResponse.success(sessionDTOs,
                     "Lấy danh sách speaking sessions thành công"));
-                    
+
         } catch (Exception e) {
             log.error("Lỗi khi lấy speaking sessions cho user {}: {}", userId, e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể lấy dữ liệu speaking sessions"));
         }
     }
-    
+
     /**
      * Lấy speaking session theo ID
      * GET /progress-tracking/api/speaking/{sessionId}
      */
     @GetMapping("/{sessionId}")
-    public ResponseEntity<ApiResponse<SpeakingSessionDTO>> getSpeakingSession(
+    public ResponseEntity<ApiResponse<SpeakingToeicSessionDTO>> getSpeakingSession(
             @PathVariable Long sessionId) {
-        
+
         try {
-            Optional<SpeakingSession> sessionOpt = speakingSessionService.getSessionById(sessionId);
-            
+            Optional<SpeakingToeicSession> sessionOpt = speakingToeicSessionService.getSessionById(sessionId);
+
             if (sessionOpt.isPresent()) {
-                SpeakingSessionDTO dto = convertToDTO(sessionOpt.get());
-                return ResponseEntity.ok(ApiResponse.success(dto, 
+                SpeakingToeicSessionDTO dto = convertToDTO(sessionOpt.get());
+                return ResponseEntity.ok(ApiResponse.success(dto,
                         "Lấy thông tin speaking session thành công"));
             } else {
                 return ResponseEntity.notFound().build();
             }
-            
+
         } catch (Exception e) {
             log.error("Lỗi khi lấy speaking session {}: {}", sessionId, e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể lấy thông tin speaking session"));
         }
     }
-    
+
     /**
      * Lấy speaking sessions trong khoảng thời gian
      * GET /progress-tracking/api/speaking/user/{userId}/date-range
      */
     @GetMapping("/user/{userId}/date-range")
-    public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getSessionsByDateRange(
+    public ResponseEntity<ApiResponse<List<SpeakingToeicSessionDTO>>> getSessionsByDateRange(
             @PathVariable String userId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
-        
+
         try {
-            List<SpeakingSession> sessions = speakingSessionService
+            List<SpeakingToeicSession> sessions = speakingToeicSessionService
                     .getSessionsByUserAndDateRange(userId, startDate, endDate);
-                    
-            List<SpeakingSessionDTO> sessionDTOs = sessions.stream()
+
+            List<SpeakingToeicSessionDTO> sessionDTOs = sessions.stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
-            
-            return ResponseEntity.ok(ApiResponse.success(sessionDTOs, 
+
+            return ResponseEntity.ok(ApiResponse.success(sessionDTOs,
                     "Lấy speaking sessions theo thời gian thành công"));
-                    
+
         } catch (Exception e) {
             log.error("Lỗi khi lấy speaking sessions theo thời gian: {}", e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể lấy dữ liệu theo thời gian"));
         }
     }
-    
-    /**
-     * Lấy speaking sessions theo topic
-     * GET /progress-tracking/api/speaking/user/{userId}/topic/{topicId}
-     */
-    @GetMapping("/user/{userId}/topic/{topicId}")
-    public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getSessionsByTopic(
-            @PathVariable String userId,
-            @PathVariable Long topicId) {
-        
-        try {
-            List<SpeakingSession> sessions = speakingSessionService
-                    .getSessionsByUserAndTopic(userId, topicId);
-                    
-            List<SpeakingSessionDTO> sessionDTOs = sessions.stream()
-                    .map(this::convertToDTO)
-                    .collect(Collectors.toList());
-            
-            return ResponseEntity.ok(ApiResponse.success(sessionDTOs, 
-                    "Lấy speaking sessions theo topic thành công"));
-                    
-        } catch (Exception e) {
-            log.error("Lỗi khi lấy speaking sessions theo topic: {}", e.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(ApiResponse.error("Không thể lấy dữ liệu theo topic"));
-        }
-    }
-    
+
+
     /**
      * Lấy sessions gần đây nhất
      * GET /progress-tracking/api/speaking/user/{userId}/recent
      */
     @GetMapping("/user/{userId}/recent")
-    public ResponseEntity<ApiResponse<List<SpeakingSessionDTO>>> getRecentSessions(
+    public ResponseEntity<ApiResponse<List<SpeakingToeicSessionDTO>>> getRecentSessions(
             @PathVariable String userId,
             @RequestParam(defaultValue = "10") int limit) {
-        
+
         try {
-            List<SpeakingSession> sessions = speakingSessionService.getRecentSessions(userId, limit);
-            List<SpeakingSessionDTO> sessionDTOs = sessions.stream()
+            List<SpeakingToeicSession> sessions = speakingToeicSessionService.getRecentSessions(userId, limit);
+            List<SpeakingToeicSessionDTO> sessionDTOs = sessions.stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
-            
-            return ResponseEntity.ok(ApiResponse.success(sessionDTOs, 
+
+            return ResponseEntity.ok(ApiResponse.success(sessionDTOs,
                     "Lấy speaking sessions gần đây thành công"));
-                    
+
         } catch (Exception e) {
             log.error("Lỗi khi lấy recent speaking sessions: {}", e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể lấy dữ liệu sessions gần đây"));
         }
     }
-    
+
     /**
      * Lấy thống kê speaking của user
      * GET /progress-tracking/api/speaking/user/{userId}/stats
@@ -165,15 +133,15 @@ public class SpeakingController {
     @GetMapping("/user/{userId}/stats")
     public ResponseEntity<ApiResponse<AnalyticStatsDTO>> getSpeakingStats(
             @PathVariable String userId) {
-        
+
         try {
             // Tính toán các thống kê
-            Double avgAccuracy = speakingSessionService.calculateAverageAccuracy(userId);
-            Long completedDialogues = speakingSessionService.countCompletedDialogues(userId);
-            Long totalTime = speakingSessionService.calculateTotalSpeakingTime(userId);
-            Double highestAccuracy = speakingSessionService.getHighestAccuracy(userId);
-            Double improvementTrend = speakingSessionService.calculateImprovementTrend(userId, 30);
-            
+            Double avgAccuracy = speakingToeicSessionService.calculateAverageAccuracy(userId);
+            Long completedDialogues = speakingToeicSessionService.countCompletedDialogues(userId);
+            Long totalTime = speakingToeicSessionService.calculateTotalSpeakingTime(userId);
+            Double highestAccuracy = speakingToeicSessionService.getHighestAccuracy(userId);
+            Double improvementTrend = speakingToeicSessionService.calculateImprovementTrend(userId, 30);
+
             AnalyticStatsDTO stats = AnalyticStatsDTO.builder()
                     .userId(userId)
                     .averageAccuracy(avgAccuracy)
@@ -182,17 +150,17 @@ public class SpeakingController {
                     .highestAccuracy(highestAccuracy)
                     .improvementTrend(improvementTrend)
                     .build();
-            
-            return ResponseEntity.ok(ApiResponse.success(stats, 
+
+            return ResponseEntity.ok(ApiResponse.success(stats,
                     "Lấy thống kê speaking thành công"));
-                    
+
         } catch (Exception e) {
             log.error("Lỗi khi lấy thống kê speaking cho user {}: {}", userId, e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể lấy thống kê speaking"));
         }
     }
-    
+
     /**
      * Xóa speaking session
      * DELETE /progress-tracking/api/speaking/{sessionId}
@@ -201,40 +169,37 @@ public class SpeakingController {
     public ResponseEntity<ApiResponse<Void>> deleteSpeakingSession(
             @PathVariable Long sessionId,
             @RequestParam String userId) {
-        
+
         try {
-            boolean deleted = speakingSessionService.deleteSession(sessionId, userId);
-            
+            boolean deleted = speakingToeicSessionService.deleteSession(sessionId, userId);
+
             if (deleted) {
                 return ResponseEntity.ok(ApiResponse.success("Xóa speaking session thành công"));
             } else {
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error("Không tìm thấy session hoặc không có quyền xóa"));
             }
-            
+
         } catch (Exception e) {
             log.error("Lỗi khi xóa speaking session {}: {}", sessionId, e.getMessage());
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error("Không thể xóa speaking session"));
         }
     }
-    
+
     /**
      * Chuyển đổi Entity sang DTO
      */
-    private SpeakingSessionDTO convertToDTO(SpeakingSession session) {
-        return SpeakingSessionDTO.builder()
+    private SpeakingToeicSessionDTO convertToDTO(SpeakingToeicSession session) {
+        return SpeakingToeicSessionDTO.builder()
                 .id(session.getId())
                 .userId(session.getUserId())
-                .topicId(session.getTopicId())
-                .dialogueId(session.getDialogueId())
+                .questionId(session.getQuestionId())
                 .status(session.getStatus())
-                .difficulty(session.getDifficulty())
-                .isCompleted(session.getIsCompleted())
+                .questionType(session.getQuestionType())
+                .resultDiagues(session.getResultDiagues())
                 .startTime(session.getStartTime())
                 .completedAt(session.getCompletedAt())
                 .build();
     }
-    
-
 }

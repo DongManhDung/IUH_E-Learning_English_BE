@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.speakingservice.config.RabbitConfig;
 import com.fit.speakingservice.dto.SpeakingProgressDto;
+import com.fit.speakingservice.dto.SpeakingToeicProgressDTO;
 import com.fit.speakingservice.dto.response.ResultDialogueDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +21,23 @@ public class MessageProducer {
     
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
-    
+    /**
+     * Gửi thông tin tiến độ speaking toeic đến progress-tracking-service
+     */
+    public void sendSpeakingToeicProgressMessage(SpeakingToeicProgressDTO progressDto) {
+        try {
+
+            rabbitTemplate.convertAndSend(
+                    RabbitConfig.LEARNING_EXCHANGE,
+                    RabbitConfig.SPEAKING_ROUTING_KEY,
+                    progressDto
+            );
+
+        } catch (Exception e) {
+
+            throw new RuntimeException("Failed to send speaking progress message", e);
+        }
+    }
     /**
      * Gửi thông tin tiến độ speaking đến progress-tracking-service
      */

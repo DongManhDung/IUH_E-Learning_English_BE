@@ -13,7 +13,7 @@ app:
       listening: learning.listening
     activate:
         on-profile: local
-    import: "optional:configserver:http://localhost:8888"
+
 
 ---
 # Docker Profile

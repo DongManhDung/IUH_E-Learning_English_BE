@@ -19,10 +19,10 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AnalyticsService {
     
-    private final ListeningSessionService listeningSessionService;
-    private final SpeakingSessionService speakingSessionService;
+    private final ListeningToeicSessionService listeningSessionService;
+    private final SpeakingToeicSessionService speakingSessionService;
     private final WritingSessionService writingSessionService;
-    private final ReadingSessionService readingSessionService;
+    private final ReadingToeicSessionService readingSessionService;
     private final PracticingSessionService practicingSessionService;
     
     /**
@@ -496,7 +496,7 @@ public class AnalyticsService {
                 .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
         
         Long readingTime = readingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getTimeSpent() != null).mapToLong(s -> s.getTimeSpent()).sum();
+                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
         
         Long practicingTime = practicingSessionService.getSessionsByUserAndDateRange(userId, start, end)
                 .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
@@ -516,12 +516,12 @@ public class AnalyticsService {
         List<Double> accuracies = new ArrayList<>();
         
         listeningSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getAccuracyPercent() != null)
-                .forEach(s -> accuracies.add(s.getAccuracyPercent()));
+                .stream().filter(s -> s.getCompletionPercentage() != null)
+                .forEach(s -> accuracies.add(Double.valueOf(s.getCompletionPercentage())));
         
         speakingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getPronunciationScore() != null)
-                .forEach(s -> accuracies.add(s.getPronunciationScore()));
+                .stream().filter(s -> s.getResultDiagues().getPronunciationScore() != 0.0)
+                .forEach(s -> accuracies.add(s.getResultDiagues().getPronunciationScore()));
         
         practicingSessionService.getSessionsByUserAndDateRange(userId, start, end)
                 .stream().filter(s -> s.getAccuracy() != null)
@@ -542,7 +542,7 @@ public class AnalyticsService {
         skillMinutes.put("writing", (int) (writingSeconds / 60));
         
         long readingSeconds = readingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().filter(s -> s.getTimeSpent() != null).mapToLong(s -> s.getTimeSpent()).sum();
+                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
         skillMinutes.put("reading", (int) (readingSeconds / 60));
         
         long practicingSeconds = practicingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)

@@ -1,13 +1,21 @@
 package com.fit.progresstrackingservice.listener;
 
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.ListeningSessionDTO;
-import com.fit.progresstrackingservice.entity.ListeningSession;
-import com.fit.progresstrackingservice.service.ListeningSessionService;
+import com.fit.progresstrackingservice.dto.IncorrectQuestionDTO;
+import com.fit.progresstrackingservice.dto.ListeningToeicSessionDTO;
+import com.fit.progresstrackingservice.entity.IncorrectQuestion;
+import com.fit.progresstrackingservice.entity.ListeningToeicSession;
+import com.fit.progresstrackingservice.service.ListeningToeicSessionService;
+import com.fit.progresstrackingservice.utils.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Listener để nhận message tiến độ listening từ listening-service
@@ -18,19 +26,23 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class ListeningProgressListener {
     
-    private final ListeningSessionService listeningSessionService;
-    
+
+    private final ListeningToeicSessionService listeningToeicSessionService;
+
+
+
+
     @RabbitListener(queues = RabbitConfig.LISTENING_QUEUE)
-    public void handleListeningProgress(ListeningSessionDTO progressDto) {
+    public void handleListeningProgress(ListeningToeicSessionDTO progressDto) {
         try {
             log.info("Nhận message tiến độ listening cho userId: {}, conversationId: {}, testId: {}", 
-                progressDto.getUserId(), progressDto.getConversationId(), progressDto.getTestId());
+                progressDto.getUserId() );
             
             // Chuyển đổi DTO thành entity
-            ListeningSession listeningSession = convertToEntity(progressDto);
+            ListeningToeicSession listeningSession = convertToEntityToeic(progressDto);
             
             // Lưu hoặc cập nhật session
-            listeningSessionService.saveOrUpdateSession(listeningSession);
+            listeningToeicSessionService.saveOrUpdateSessionToeic(listeningSession);
             
             log.info("Đã xử lý thành công message tiến độ listening cho userId: {}", progressDto.getUserId());
             
@@ -39,34 +51,7 @@ public class ListeningProgressListener {
         }
     }
     
-    /**
-     * Chuyển đổi ListeningProgressDto thành ListeningSession entity
-     */
-    private ListeningSession convertToEntity(ListeningSessionDTO dto) {
-        ListeningSession session = new ListeningSession();
-        
-        // Tạo unique ID
-        session.setId(generateSessionId(dto.getUserId(), dto.getConversationId(), dto.getTestId()));
-        session.setUserId(dto.getUserId());
-        session.setConversationId(dto.getConversationId());
-        session.setTestId(dto.getTestId());
-        session.setPartName(dto.getPartName());
-        session.setTestTitle(dto.getTestTitle());
-        session.setStatus(dto.getStatus());
-        session.setStartTime(dto.getStartTime());
-        session.setCompletedAt(dto.getCompletedAt());
-        
-        // Xử lý kết quả listening
-        session.setScore(dto.getScore());
-        session.setTotalQuestions(dto.getTotalQuestions());
-        session.setCorrectAnswers(dto.getCorrectAnswers());
-        session.setAccuracyPercent(dto.getAccuracyPercent());
-        session.setTimeSpent(dto.getTimeSpent());
-        session.setTranscript(dto.getTranscript());
-        
-        return session;
-    }
-    
+
     /**
      * Tạo unique session ID từ userId, conversationId và testId
      */
@@ -77,6 +62,49 @@ public class ListeningProgressListener {
                 conversationId != null ? conversationId : 0,
                 testId != null ? testId : 0,
                 System.currentTimeMillis() % 1000));
+
     }
+    private ListeningToeicSession convertToEntityToeic(ListeningToeicSessionDTO dto) {
+        ListeningToeicSession session = new ListeningToeicSession();
+
+        // Tạo unique ID
+        session.setId(IdGenerator.generateRandomId());
+        session.setUserId(dto.getUserId());
+        session.setPartName(dto.getPartName());
+        session.setCorrectAnswers(dto.getCorrectAnswers());
+        session.setStatus(dto.getStatus());
+        session.setCompletionPercentage(dto.getCompletionPercentage());
+        session.setStartTime(dto.getStartTime());
+        session.setCompletedAt(dto.getCompletedAt());
+        // Xử lý kết quả listening
+        session.setScore(dto.getScore());
+        session.setTotalQuestions(dto.getTotalQuestions());
+        session.setCorrectAnswers(dto.getCorrectAnswers());
+        session.setTimeSpent(dto.getTimeSpent());
+        session.setWrongCount(dto.getWrongCount());
+//        session.se;
+        if(dto.getIncorrectQuestions()!=null && dto.getIncorrectQuestions().size()>0){
+            List<IncorrectQuestionDTO> incorrectQuestions= Optional.ofNullable(dto.getIncorrectQuestions())
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .toList();
+            if(!incorrectQuestions.isEmpty()){
+                List<IncorrectQuestion> questions=incorrectQuestions.stream()
+                        .map(a->{
+                            IncorrectQuestion entity= new IncorrectQuestion();
+                            entity.setQuestionId(a.getQuestionId());
+                            entity.setSelectedAnswer(a.getSelectedAnswer());
+                            return entity;
+                        })
+                        .toList();
+                session.setIncorrectQuestions(questions);
+            }
+        }
+
+        return session;
+    }
+
+
 
 }
