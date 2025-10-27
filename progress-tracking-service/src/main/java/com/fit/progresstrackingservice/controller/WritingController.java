@@ -1,9 +1,6 @@
 package com.fit.progresstrackingservice.controller;
 
-import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
-import com.fit.progresstrackingservice.dto.WritingSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
-import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import com.fit.progresstrackingservice.repository.WritingSessionRepository;
 import com.fit.progresstrackingservice.service.WritingSessionService;
@@ -15,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Controller quản lý Writing Session - Tiến độ luyện tập kỹ năng viết
@@ -23,7 +19,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestController
-@RequestMapping("/progress-tracking/api/writing")
+@RequestMapping("/progress-tracking-service/api/writing")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class WritingController {

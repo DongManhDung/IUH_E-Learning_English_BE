@@ -21,13 +21,16 @@ public class DynamoDBInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-       createTableIfNotExists(ListeningSession.class,"ListeningSession");
-       createTableIfNotExists(SpeakingSession.class,"SpeakingSession");
+//       createTableIfNotExists(ListeningSession.class,"ListeningSession");
+//       createTableIfNotExists(SpeakingSession.class,"SpeakingSession");
+        createTableIfNotExists(SpeakingToeicSession.class,"SpeakingToeicSession");
+        createTableIfNotExists(ListeningToeicSession.class,"ListeningToeicSession");
+        createTableIfNotExists(ReadingToeicSession.class,"ReadingToeicSession");
        createTableIfNotExists(WritingSession.class,"WritingSession");
        createTableIfNotExists(PracticingSession.class,"PracticingSession");
 
        createTableIfNotExists(DailyGoal.class,"DailyGoal");
-       createTableIfNotExists(ReadingSession.class,"ReadingSession");
+//       createTableIfNotExists(ReadingSession.class,"ReadingSession");
        createTableIfNotExists(AIConversation.class,"AIConversation");
 
 

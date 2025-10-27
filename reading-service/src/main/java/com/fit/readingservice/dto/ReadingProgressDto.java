@@ -58,4 +58,7 @@ public class ReadingProgressDto {
     public Double getScore() {
         return accuracy; // Map accuracy to score
     }
+
+    public static class ReadingProgressToeicDTO {
+    }
 }

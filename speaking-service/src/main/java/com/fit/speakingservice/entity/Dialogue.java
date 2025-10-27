@@ -34,4 +34,5 @@ public class Dialogue {
     @JoinColumn(name = "topic_id")
     @JsonBackReference
     private Topic topic;
+
 }

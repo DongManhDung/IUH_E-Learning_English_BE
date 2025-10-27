@@ -1,6 +1,9 @@
 package com.fit.readingservice.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fit.readingservice.dto.ReadingProgressDto;
+import com.fit.readingservice.dto.ReadingProgressToeicDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -24,7 +27,19 @@ public class MessageProducer {
     
     @Value("${app.rabbitmq.routing-key.reading:learning.reading}")
     private String readingRoutingKey;
-    
+
+    public void sendReadingProgressToeic(ReadingProgressToeicDTO progressToeicDTO){
+        try{
+            ObjectMapper mapper=new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            String jsonprogressMessage= mapper.writeValueAsString(progressToeicDTO);
+        }catch (Exception jsonEx) {
+            log.warn("Could not serialize message to JSON for logging: {}", jsonEx.getMessage());
+        }
+
+        // Gửi đến learning.exchange với routing key learning.reading
+        rabbitTemplate.convertAndSend(learningExchange, readingRoutingKey, progressToeicDTO);
+    }
     /**
      * Gửi thông tin tiến độ reading đến progress-tracking-service
      */

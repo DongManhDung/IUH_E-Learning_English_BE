@@ -28,12 +28,13 @@ public class MailController {
     public ApiResponse<Map<String, String>> sendOtp(@RequestParam String email) {
         try {
             String otp = Otpgener.generateOtp();
+            log.info("infor Otp" +otp);
             otpEmailService.sendOtpEmail(email, otp);
             
             Map<String, String> result = new HashMap<>();
             result.put("message", "OTP đã gửi tới email: " + email);
             result.put("email", email);
-            result.put("otp", otp); // Chỉ để test, production nên bỏ
+
             result.put("expiryMinutes", "5");
             
             return ApiResponse.<Map<String, String>>builder()
@@ -45,7 +46,7 @@ public class MailController {
         }
     }
     
-    @PostMapping("/verifyOtp")
+    @PostMapping("/vertifyOtp")
     public ApiResponse<Map<String, Object>> verifyOtp(@RequestBody VerifyOtpRequest request) {
         Map<String, Object> result = new HashMap<>();
         

@@ -1,7 +1,8 @@
 spring:
   application:
     name: listening-service
-
+  config:
+    import: "optional:configserver:http://localhost:8888"
 
 app:
   rabbitmq:
@@ -12,7 +13,7 @@ app:
       listening: learning.listening
     activate:
         on-profile: local
-    import: "optional:configserver:http://localhost:8888"
+
 
 ---
 # Docker Profile

@@ -2,12 +2,13 @@ package com.fit.progresstrackingservice.listener;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fit.progresstrackingservice.config.RabbitConfig;
-import com.fit.progresstrackingservice.dto.ResultDialogueDTO;
 //import com.fit.progresstrackingservice.dto.SpeakingProgressDto;
-import com.fit.progresstrackingservice.dto.SpeakingSessionDTO;
+import com.fit.progresstrackingservice.dto.SpeakingToeicSessionDTO;
 import com.fit.progresstrackingservice.entity.ResultDialogueSpeaking;
-import com.fit.progresstrackingservice.entity.SpeakingSession;
-import com.fit.progresstrackingservice.service.SpeakingSessionService;
+import com.fit.progresstrackingservice.entity.SpeakingEvaluationResponse;
+import com.fit.progresstrackingservice.entity.SpeakingToeicSession;
+import com.fit.progresstrackingservice.service.SpeakingToeicSessionService;
+import com.fit.progresstrackingservice.utils.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -21,21 +22,21 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
 public class SpeakingProgressListener {
-    
-    private final SpeakingSessionService speakingSessionService;
+
+    private  final SpeakingToeicSessionService speakingToeicSessionService;
     private final ObjectMapper objectMapper;
     
     @RabbitListener(queues = RabbitConfig.SPEAKING_QUEUE)
-    public void handleSpeakingProgress(SpeakingSessionDTO progressDto) {
+    public void handleSpeakingToeicProgress(SpeakingToeicSessionDTO progressDto) {
         try {
-            log.info("Nhận message tiến độ speaking cho userId: {}, topicId: {}, dialogueId: {}", 
-                progressDto.getUserId(), progressDto.getTopicId(), progressDto.getDialogueId());
+            log.info("Nhận message tiến độ speaking cho userId: {}, questionId: {}",
+                progressDto.getUserId(), progressDto.getQuestionId());
             
             // Chuyển đổi DTO thành entity
-            SpeakingSession speakingSession = convertToEntity(progressDto);
+            SpeakingToeicSession speakingSession = convertToToeicEntity(progressDto);
             
             // Lưu hoặc cập nhật session
-            speakingSessionService.saveOrUpdateSession(speakingSession);
+            speakingToeicSessionService.saveOrUpdateSession(speakingSession);
             
             log.info("Đã xử lý thành công message tiến độ speaking cho userId: {}", progressDto.getUserId());
             
@@ -44,41 +45,38 @@ public class SpeakingProgressListener {
             // Có thể implement retry mechanism hoặc dead letter queue ở đây
         }
     }
-    
     /**
-     * Chuyển đổi SpeakingProgressDto thành SpeakingSession entity
+     * Chuyển đổi SpeakingProgressToeicDto thành SpeakingToeicSession entity
      */
-    private SpeakingSession convertToEntity(SpeakingSessionDTO dto) {
-        SpeakingSession session = new SpeakingSession();
-        
+    private SpeakingToeicSession convertToToeicEntity(SpeakingToeicSessionDTO dto) {
+        SpeakingToeicSession session = new SpeakingToeicSession();
+
         // Tạo unique ID từ userId, topicId và dialogueId
-        session.setId(generateSessionId(dto.getUserId(), dto.getTopicId(), dto.getDialogueId()));
+        session.setId(IdGenerator.generateRandomId());
         session.setUserId(dto.getUserId());
-        session.setTopicId(dto.getTopicId());
-        session.setDialogueId(dto.getDialogueId());
+        session.setQuestionId(dto.getQuestionId());
         session.setStatus(dto.getStatus());
-        session.setDifficulty(dto.getDifficulty());
-        session.setIsCompleted(dto.getIsCompleted());
+        session.setQuestionType(dto.getQuestionType());
         session.setStartTime(dto.getStartTime());
         session.setCompletedAt(dto.getCompletedAt());
-        
+
         // Xử lý kết quả dialogue nếu có
-        if (dto.getResultDialogueDTO() != null) {
+        if (dto.getResultDiagues() != null) {
             // Convert ResultDialogueDTO to ResultDialogueSpeaking entity
-           ResultDialogueSpeaking resultDialogueDTO = new ResultDialogueSpeaking();
-            resultDialogueDTO.setDialogueId(dto.getDialogueId());
-            resultDialogueDTO.setExpectedAnswer(dto.getResultDialogueDTO().getExpectedAnswer());
-            resultDialogueDTO.setQuestionText(dto.getResultDialogueDTO().getQuestionText());
-            resultDialogueDTO.setQuestionAudioUrl(dto.getResultDialogueDTO().getQuestionAudioUrl());
-            resultDialogueDTO.setUserTranscript(dto.getResultDialogueDTO().getUserTranscript());
-            resultDialogueDTO.setAccuracyPercent(dto.getResultDialogueDTO().getAccuracyPercent());
-            resultDialogueDTO.setFeedback(dto.getResultDialogueDTO().getFeedback());
-            session.setResultDialogueSpeaking(resultDialogueDTO);
+            SpeakingEvaluationResponse resultDialogueDTO = new SpeakingEvaluationResponse();
+            resultDialogueDTO.setFeedback(dto.getResultDiagues().getFeedback());
+            resultDialogueDTO.setTranscript(dto.getResultDiagues().getTranscript());
+            resultDialogueDTO.setContentScore(dto.getResultDiagues().getContentScore());
+            resultDialogueDTO.setGrammarScore(dto.getResultDiagues().getGrammarScore());
+            resultDialogueDTO.setOverallScore(dto.getResultDiagues().getOverallScore());
+            resultDialogueDTO.setPronunciationScore(dto.getResultDiagues().getPronunciationScore());
+            session.setResultDiagues(resultDialogueDTO);
         }
-        
+
         return session;
     }
-    
+
+
     /**
      * Tạo unique session ID từ userId, topicId và dialogueId
      */

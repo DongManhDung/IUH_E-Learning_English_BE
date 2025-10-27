@@ -2,11 +2,14 @@ package com.fit.progresstrackingservice.listener;
 
 import com.fit.progresstrackingservice.config.RabbitConfig;
 
-import com.fit.progresstrackingservice.dto.ReadingSessionDTO;
+import com.fit.progresstrackingservice.dto.IncorrectQuestionDTO;
+import com.fit.progresstrackingservice.dto.ReadingToeicSessionDTO;
 import com.fit.progresstrackingservice.dto.UserAnswerDto;
-import com.fit.progresstrackingservice.entity.ReadingSession;
+import com.fit.progresstrackingservice.entity.IncorrectQuestion;
+import com.fit.progresstrackingservice.entity.ReadingToeicSession;
 import com.fit.progresstrackingservice.entity.UserAnswerReading;
-import com.fit.progresstrackingservice.service.ReadingSessionService;
+import com.fit.progresstrackingservice.service.ReadingToeicSessionService;
+import com.fit.progresstrackingservice.utils.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -16,7 +19,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Listener để nhận message tiến độ reading từ reading-service
@@ -26,20 +28,20 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class ReadingProgressListener {
-    
-    private final ReadingSessionService readingSessionService;
+
+    private final ReadingToeicSessionService readingToeicSessionService;
     
     @RabbitListener(queues = RabbitConfig.READING_QUEUE)
-    public void handleReadingProgress(ReadingSessionDTO progressDto) {
+    public void handleReadingToeicProgress(ReadingToeicSessionDTO progressDto) {
         try {
-            log.info("Nhận message tiến độ reading cho userId: {}, testId: {}", 
-                progressDto.getUserId(), progressDto.getTestId());
+            log.info("Nhận message tiến độ reading cho userId: {}",
+                progressDto.getUserId());
             
             // Chuyển đổi DTO thành entity
-            ReadingSession readingSession = convertToEntity(progressDto);
+            ReadingToeicSession readingSession = convertToToeicEntity(progressDto);
             
             // Lưu hoặc cập nhật session
-            readingSessionService.saveOrUpdateSession(readingSession);
+            readingToeicSessionService.saveOrUpdateSessionToeic(readingSession);
             
             log.info("Đã xử lý thành công message tiến độ reading cho userId: {}", progressDto.getUserId());
             
@@ -47,67 +49,56 @@ public class ReadingProgressListener {
             log.error("Lỗi khi xử lý message tiến độ reading: {}", e.getMessage(), e);
         }
     }
-    
+
     /**
      * Chuyển đổi ReadingProgressDto thành ReadingSession entity
      */
-    private ReadingSession convertToEntity(ReadingSessionDTO dto) {
-        ReadingSession session = new ReadingSession();
-        
+    private ReadingToeicSession convertToToeicEntity(ReadingToeicSessionDTO dto) {
+        ReadingToeicSession session = new ReadingToeicSession();
+
         // Tạo unique ID
-        session.setId(generateSessionId(dto.getUserId(), dto.getTestId()));
+        session.setId(IdGenerator.generateRandomId());
         session.setUserId(dto.getUserId());
-        session.setSectionId(dto.getSectionId());
-        session.setTestId(dto.getTestId());
-        session.setSectionId(dto.getSectionId());
-        session.setQuestionId(dto.getQuestionId());
         session.setItemId(dto.getItemId());
-        session.setSectionType(dto.getSectionType());
+        session.setSectionId(dto.getSectionId());
+        session.setPart(dto.getPart());
         session.setStatus(dto.getStatus());
         session.setStartTime(dto.getStartTime());
         session.setEndTime(dto.getEndTime());
-        session.setCompletedAt(dto.getCompletedAt());
-        session.setIsCompleted(dto.getIsCompleted());
-        
+        session.setWrongCount(dto.getWrongCount());
+
         // Xử lý kết quả bài test
         session.setTotalQuestions(dto.getTotalQuestions());
         session.setCorrectAnswers(dto.getCorrectAnswers());
-        session.setAccuracy(dto.getAccuracy());
         session.setCompletionPercentage(dto.getCompletionPercentage());
         session.setTimeSpentSeconds(dto.getTimeSpentSeconds());
-        session.setTimeSpent(dto.getTimeSpent());
-        session.setDifficulty(dto.getDifficulty());
 
-        if (dto.getAnswers() != null && !dto.getAnswers().isEmpty()) {
-            // Lọc bỏ answers null
-            List<UserAnswerDto> validAnswers = Optional.ofNullable(dto.getAnswers())
-                    .orElse(Collections.emptyList())
-                    .stream()
-                    .filter(Objects::nonNull) // viết gọn thay vì answer -> answer != null
-                    .toList(); // Java 16+
-
-            if (!validAnswers.isEmpty()) {
-                // Convert từ DTO sang entity
-                List<UserAnswerReading> answerReadings = validAnswers.stream()
-                        .map(a -> {
-                            UserAnswerReading entity = new UserAnswerReading();
-                            entity.setUserAnswer(a.getUserAnswer()); // gán field cần thiết
-                            entity.setCorrectAnswer(a.getCorrectAnswer()); // ví dụ có correctAnswer
-                            entity.setIsCorrect(a.getIsCorrect());
-                            entity.setQuestionNumber(a.getQuestionNumber());
-                            return entity;
-                        })
+        if(dto.getIncorrectQuestions()!=null && dto.getIncorrectQuestions().size()>0){
+                List<IncorrectQuestionDTO> incorrectQuestions= Optional.ofNullable(dto.getIncorrectQuestions())
+                        .orElse(Collections.emptyList())
+                        .stream()
+                        .filter(Objects::nonNull)
                         .toList();
+                if(!incorrectQuestions.isEmpty()){
+                    List<IncorrectQuestion> questions=incorrectQuestions.stream()
+                            .map(a->{
+                                IncorrectQuestion entity= new IncorrectQuestion();
+                                entity.setQuestionId(a.getQuestionId());
+                                entity.setSelectedAnswer(a.getSelectedAnswer());
+                                return entity;
+                            })
+                            .toList();
+                    session.setIncorrectQuestions(questions);
+                }
 
-                // Gắn vào session
-                session.setAnswers(answerReadings);
-            }
+
         }
 
 
         return session;
     }
-    
+
+
     /**
      * Tạo unique session ID từ userId và testId
      */

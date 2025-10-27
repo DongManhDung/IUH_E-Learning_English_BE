@@ -1,9 +1,6 @@
 package com.fit.progresstrackingservice.controller;
 
-import com.fit.progresstrackingservice.dto.ListeningSessionDTO;
-import com.fit.progresstrackingservice.dto.PracticingSessionDTO;
 import com.fit.progresstrackingservice.dto.response.ApiResponse;
-import com.fit.progresstrackingservice.entity.ListeningSession;
 import com.fit.progresstrackingservice.entity.PracticingSession;
 import com.fit.progresstrackingservice.repository.PracticingSessionRepository;
 import com.fit.progresstrackingservice.service.PracticingSessionService;
@@ -15,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Controller quản lý Practicing Session - Tiến độ luyện tập (Grammar, Vocabulary, Quiz)
@@ -23,7 +19,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestController
-@RequestMapping("/progress-tracking/api/practicing")
+@RequestMapping("progress-tracking-service/api/practicing")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class PracticingController {
