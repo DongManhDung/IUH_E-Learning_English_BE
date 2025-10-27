@@ -25,7 +25,8 @@ spring:
         enabled: true
         initial-interval: 1000
         max-attempts: 3
-
+server:
+  port: 8003
 openai:
   api-key: ${OPENAI_API_KEY}
   api-url: https://api.openai.com/v1

@@ -1,6 +1,8 @@
 package com.fit.listeningservice.controller;
 
+import com.fit.listeningservice.dto.IncorrectQuestionDTO;
 import com.fit.listeningservice.dto.ListeningProgressDto;
+import com.fit.listeningservice.dto.ListeningToeicProgressDTO;
 import com.fit.listeningservice.dto.UserAnswer;
 import com.fit.listeningservice.entity.Conversation;
 import com.fit.listeningservice.entity.Test;
@@ -19,7 +21,37 @@ import java.util.List;
 public class ListeningController {
     
     private final ListeningService listeningService;
-    
+    @PostMapping("/part-toeic/start")
+    public ResponseEntity<Object> startPartToeicReading(
+            @RequestParam String userId,
+            @RequestParam String partName,
+            @RequestParam Integer totalQuestions) {
+
+        Object question = listeningService.startPartToeic(userId, partName, totalQuestions);
+        return ResponseEntity.ok(question);
+    }
+
+    @PostMapping("/part-toeic/complete")
+    public ResponseEntity<ListeningToeicProgressDTO> completePartToeic(
+            @RequestParam String userId,
+            @RequestParam String partName,
+            @RequestParam Integer totalQuestions,
+            @RequestParam(required = false) Long timeCompleted,
+            @RequestBody(required = false) List<IncorrectQuestionDTO> incorrectQuestionDTOS
+    ) {
+        log.info("===> User {} completing TOEIC part {} [sectionId={}, itemId={}]",
+                userId,partName,timeCompleted);
+
+        ListeningToeicProgressDTO result = listeningService.completePartToeic(
+                userId,
+                 partName,
+                totalQuestions,
+                incorrectQuestionDTOS,
+                timeCompleted
+        );
+
+        return ResponseEntity.ok(result);
+    }
     /**
      * Bắt đầu một conversation listening
      */

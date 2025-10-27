@@ -1,6 +1,8 @@
 package com.fit.listeningservice.service;
 
+import com.fit.listeningservice.dto.IncorrectQuestionDTO;
 import com.fit.listeningservice.dto.ListeningProgressDto;
+import com.fit.listeningservice.dto.ListeningToeicProgressDTO;
 import com.fit.listeningservice.dto.UserAnswer;
 import com.fit.listeningservice.entity.Conversation;
 import com.fit.listeningservice.entity.Test;
@@ -12,7 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +26,69 @@ public class ListeningService {
     private final ConversationRepository conversationRepository;
     private final TestRepository testRepository;
     private final MessageProducer messageProducer;
+    //    Bắt đầu part trong reading
+    public ListeningToeicProgressDTO startPartToeic(String userId, String partName, Integer totalQuestions){
 
+        log.info("User {} starting section {} with item {}", userId, partName);
+        ListeningToeicProgressDTO progressToeicDTO=ListeningToeicProgressDTO.builder()
+                .userId(userId)
+                .partName(partName)
+                .totalQuestions(totalQuestions)
+                .startTime(LocalDateTime.now())
+                .status("START")
+                .wrongCount(0)
+                .timeSpent(0L)
+                .completionPercentage(0)
+                .correctAnswers(0)
+                .build();
+        messageProducer.sendListeningToeicProgress(progressToeicDTO);
+        return progressToeicDTO;
+    }
+
+    //    Hoàn thành part trong reading
+    public ListeningToeicProgressDTO completePartToeic(
+            String userId, String partName, Integer totalQuestions,
+            List<IncorrectQuestionDTO> incorrectQuestions,Long timeSpent
+    ) {
+        log.info("User {} completed section {} with item {}", userId, partName);
+
+        // Đảm bảo danh sách câu sai không null
+        List<IncorrectQuestionDTO> incorrects =
+                (incorrectQuestions != null) ? incorrectQuestions : new ArrayList<>();
+
+        // Tính số câu sai và đúng
+        int wrongCount = incorrects.size();
+        int correctCount = (totalQuestions != null) ? totalQuestions - wrongCount : 0;
+        if (correctCount < 0) correctCount = 0; // tránh âm nếu dữ liệu không hợp lệ
+
+        // Tính phần trăm hoàn thành
+        int completionPercentage = 0;
+        if (totalQuestions != null && totalQuestions > 0) {
+            completionPercentage = (int) Math.round(((double) (correctCount ) / totalQuestions) * 100);
+        }
+
+        // Xây DTO
+        ListeningToeicProgressDTO progressToeicDTO = ListeningToeicProgressDTO.builder()
+                .userId(userId)
+                .partName(partName)
+                .totalQuestions(totalQuestions)
+                .correctAnswers(correctCount)
+                .incorrectQuestions(incorrects)
+                .wrongCount(wrongCount)
+                .completionPercentage(completionPercentage)
+                .timeSpent(timeSpent)
+                .status("COMPLETED")
+                .completedAt(LocalDateTime.now())
+                .build();
+
+        // Cập nhật lại chỉ số thống kê (nếu có thay đổi sau khi gán)
+        progressToeicDTO.recomputeStats();
+        messageProducer.sendListeningToeicProgress(progressToeicDTO);
+        log.info("User {}: correct={}, wrong={}, completion={}%",
+                userId, correctCount, wrongCount, completionPercentage);
+
+        return progressToeicDTO;
+    }
     /**
      * Bắt đầu một conversation listening
      */

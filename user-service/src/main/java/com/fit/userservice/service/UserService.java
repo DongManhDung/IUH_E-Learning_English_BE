@@ -255,6 +255,14 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         return userMapper.toUserResponse(userReponsitory.save(user));
     }
+    @Transactional
+    public UserResponse forgetPassword (String email, String password){
+        User user=userReponsitory.findByEmail(email)
+                .orElseThrow(()-> new AppException(ErrorCode.USER_NOT_EXISTED));
+        user.setPassword(passwordEncoder.encode(password));
+        return userMapper.toUserResponse(userReponsitory.save(user));
+
+    }
 
 
 

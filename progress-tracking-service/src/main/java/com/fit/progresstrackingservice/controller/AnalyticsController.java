@@ -18,7 +18,7 @@ import java.time.LocalDate;
  * Chức năng chính: thống kê tổng quan, báo cáo tiến độ, insights và recommendations
  */
 @RestController
-@RequestMapping("/progress-tracking/api/analytics")
+@RequestMapping("/progress-tracking-service/api/analytics")
 @RequiredArgsConstructor
 @Slf4j
 public class AnalyticsController {

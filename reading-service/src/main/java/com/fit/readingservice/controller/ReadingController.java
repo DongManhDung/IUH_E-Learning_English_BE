@@ -1,6 +1,9 @@
 package com.fit.readingservice.controller;
 
+import com.fit.readingservice.constant.SectionTitle;
+import com.fit.readingservice.dto.IncorrectQuestionDTO;
 import com.fit.readingservice.dto.ReadingProgressDto;
+import com.fit.readingservice.dto.ReadingProgressToeicDTO;
 import com.fit.readingservice.dto.UserAnswer;
 import com.fit.readingservice.entity.Section;
 import com.fit.readingservice.service.ReadingService;
@@ -18,7 +21,45 @@ import java.util.List;
 public class ReadingController {
     
     private final ReadingService readingService;
-    
+    /**
+     * Bắt đầu một part toeic
+     */
+    @PostMapping("/part-toeic/start")
+    public ResponseEntity<Object> startPartToeicReading(
+            @RequestParam String userId,
+            @RequestParam SectionTitle sectionTitle,
+            @RequestParam Integer totalQuestions,
+            @RequestParam(required = false) Long itemId,
+            @RequestParam(required = false) Long sectionId) {
+
+        Object question = readingService.startPartToeic(userId, itemId, sectionId, sectionTitle, totalQuestions);
+        return ResponseEntity.ok(question);
+    }
+    @PostMapping("/part-toeic/complete")
+    public ResponseEntity<ReadingProgressToeicDTO> completePartToeic(
+            @RequestParam String userId,
+            @RequestParam SectionTitle sectionTitle,
+            @RequestParam Integer totalQuestions,
+            @RequestParam(required = false) Long timeCompleted,
+            @RequestParam(required = false) Long itemId,
+            @RequestParam(required = false) Long sectionId,
+            @RequestBody(required = false) List<IncorrectQuestionDTO> incorrectQuestionDTOS
+    ) {
+        log.info("===> User {} completing TOEIC part {} [sectionId={}, itemId={}]",
+                userId, sectionTitle, sectionId, itemId);
+
+        ReadingProgressToeicDTO result = readingService.completePartToeic(
+                userId,
+                itemId,
+                sectionId,
+                sectionTitle,
+                totalQuestions,
+                timeCompleted,
+                incorrectQuestionDTOS
+        );
+
+        return ResponseEntity.ok(result);
+    }
     /**
      * Bắt đầu một section reading với item và question cụ thể
      */

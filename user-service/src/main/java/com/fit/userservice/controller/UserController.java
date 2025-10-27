@@ -1,9 +1,6 @@
 package com.fit.userservice.controller;
 
-import com.fit.userservice.dto.request.ApiResponse;
-import com.fit.userservice.dto.request.ChangePasswordRequest;
-import com.fit.userservice.dto.request.UserCreationRequest;
-import com.fit.userservice.dto.request.UserUpdateRequest;
+import com.fit.userservice.dto.request.*;
 import com.fit.userservice.dto.response.PageResponse;
 import com.fit.userservice.dto.response.UserResponse;
 import com.fit.userservice.service.UserService;
@@ -129,5 +126,13 @@ public class UserController {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.changePassword(request.getUserId(), request.getOldPassword(), request.getNewPassword()))
                 .build();
+    }
+    @PostMapping("/forget-password")
+    ApiResponse<UserResponse> forgetPassword(@RequestBody @Valid AuthenticationRequest request){
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.forgetPassword(request.getEmail(),request.getPassword()))
+                .build();
+
+
     }
 }

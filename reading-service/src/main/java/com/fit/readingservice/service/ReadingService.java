@@ -1,6 +1,9 @@
 package com.fit.readingservice.service;
 
+import com.fit.readingservice.constant.SectionTitle;
+import com.fit.readingservice.dto.IncorrectQuestionDTO;
 import com.fit.readingservice.dto.ReadingProgressDto;
+import com.fit.readingservice.dto.ReadingProgressToeicDTO;
 import com.fit.readingservice.dto.UserAnswer;
 import com.fit.readingservice.entity.Section;
 import com.fit.readingservice.entity.Item;
@@ -13,7 +16,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +29,81 @@ public class ReadingService {
     private final MessageProducer messageProducer;
     private final ItemRepository itemRepository;
     private final QuestionRepository questionRepository;
-    
+//    Bắt đầu part trong reading
+    public ReadingProgressToeicDTO startPartToeic(String userId, Long itemId, Long sectionId, SectionTitle sectionTitle,Integer totalQuestions){
+
+        log.info("User {} starting section {} with item {}", userId, sectionId, itemId);
+        ReadingProgressToeicDTO progressToeicDTO=ReadingProgressToeicDTO.builder()
+                .userId(userId)
+                .itemId(Optional.ofNullable(itemId).orElse(null))
+                .sectionId(Optional.ofNullable(sectionId).orElse(null))
+                .part(sectionTitle)
+                .totalQuestions(totalQuestions)
+                .startTime(LocalDateTime.now())
+                .status("START")
+                .wrongCount(0)
+                .timeSpentSeconds(0L)
+                .completionPercentage(0)
+                .correctAnswers(0)
+                .build();
+        messageProducer.sendReadingProgressToeic(progressToeicDTO);
+        return progressToeicDTO;
+    }
+
+
+    //    Hoàn thành part trong reading
+    public ReadingProgressToeicDTO completePartToeic(
+        String userId,
+        Long itemId,
+        Long sectionId,
+        SectionTitle sectionTitle,
+        Integer totalQuestions,
+        Long timeCompleted,
+        List<IncorrectQuestionDTO> incorrectQuestionDTOS
+) {
+    log.info("User {} completed section {} with item {}", userId, sectionId, itemId);
+
+    // Đảm bảo danh sách câu sai không null
+    List<IncorrectQuestionDTO> incorrects = 
+            (incorrectQuestionDTOS != null) ? incorrectQuestionDTOS : new ArrayList<>();
+
+    // Tính số câu sai và đúng
+    int wrongCount = incorrects.size();
+    int correctCount = (totalQuestions != null) ? totalQuestions - wrongCount : 0;
+    if (correctCount < 0) correctCount = 0; // tránh âm nếu dữ liệu không hợp lệ
+
+    // Tính phần trăm hoàn thành
+    int completionPercentage = 0;
+    if (totalQuestions != null && totalQuestions > 0) {
+        completionPercentage = (int) Math.round(((double) (correctCount ) / totalQuestions) * 100);
+    }
+
+    // Xây DTO
+    ReadingProgressToeicDTO progressToeicDTO = ReadingProgressToeicDTO.builder()
+            .userId(userId)
+            .itemId(itemId != null ? itemId : null)
+            .sectionId(sectionId != null ? sectionId : null)
+            .part(sectionTitle)
+            .totalQuestions(totalQuestions)
+            .correctAnswers(correctCount)
+            .incorrectQuestions(incorrects)
+            .wrongCount(wrongCount)
+            .completionPercentage(completionPercentage)
+            .timeSpentSeconds(timeCompleted)
+            .status("COMPLETED")
+            .endTime(LocalDateTime.now())
+            .build();
+
+    // Cập nhật lại chỉ số thống kê (nếu có thay đổi sau khi gán)
+    progressToeicDTO.recomputeStats();
+    messageProducer.sendReadingProgressToeic(progressToeicDTO);
+
+    log.info("User {}: correct={}, wrong={}, completion={}%",
+            userId, correctCount, wrongCount, completionPercentage);
+
+    return progressToeicDTO;
+}
+
     /**
      * Bắt đầu một section reading với itemId cụ thể
      */

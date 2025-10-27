@@ -1,15 +1,13 @@
 package com.fit.progresstrackingservice.service;
 
-import com.fit.progresstrackingservice.dto.response.ApiResponse;
 import com.fit.progresstrackingservice.dto.stats.AnalyticStatsDTO;
-import com.fit.progresstrackingservice.entity.SpeakingSession;
 import com.fit.progresstrackingservice.entity.WritingSession;
 import com.fit.progresstrackingservice.repository.WritingSessionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -50,26 +48,60 @@ public class WritingSessionService {
                     session.getUserId(), session.getWritingId());
             
             // Kiểm tra session đã tồn tại chưa
-            Optional<WritingSession> existingSession = writingSessionRepository.findById(session.getId());
+            Optional<WritingSession> existingSession = writingSessionRepository.findIncompleteSessionByUserIdAndWritingId(session.getUserId(),session.getWritingId());
             
             if (existingSession.isPresent()) {
                 // Cập nhật session hiện tại
-                WritingSession existing = existingSession.get();
-                existing.setCommentEval(session.getCommentEval());
-                existing.setIsCompleted(session.getIsCompleted());
-                existing.setCompletedAt(session.getCompletedAt());
-                existing.setStatus(session.getStatus());
-                existing.setStrengths(session.getStrengths());
-                existing.setGrammaticalAccuracy(session.getGrammaticalAccuracy());
-                existing.setCompletedAt(session.getCompletedAt());
-                existing.setIsCompleted(session.getIsCompleted());
-                existing.setWeaknesses(session.getWeaknesses());
-                existing.setTotalScore(session.getTotalScore());
-                existing.setRewrittenContent(session.getRewrittenContent());
 
-                
-                log.info("Cập nhật writing session có sẵn: {}", session.getId());
-                return writingSessionRepository.save(existing);
+                WritingSession existing = existingSession.get();
+
+
+                // Kiểm tra khoảng thời gian giữa startTime và completedAt
+                boolean shouldUpdate = false;
+
+                if (existing.getStartTime() != null && session.getEndTime() != null) {
+                    Duration duration = Duration.between(existing.getStartTime(), session.getEndTime());
+                    long hoursDifference = duration.toHours();
+
+                    log.info("Khoảng thời gian từ start đến completed: {} giờ", hoursDifference);
+
+                    // Nếu thời gian <= 1 giờ thì update, ngược lại tạo mới
+                    if (hoursDifference <= 1) {
+                        shouldUpdate = true;
+                        log.info("Thời gian trong khoảng 1 giờ, tiến hành cập nhật session");
+                    } else {
+                        log.info("Thời gian vượt quá 1 giờ, sẽ tạo session mới");
+                    }
+                } else {
+                    // Nếu không có đủ thông tin thời gian, mặc định update
+                    shouldUpdate = true;
+                    log.warn("Thiếu thông tin startTime hoặc completedAt, mặc định cập nhật session");
+                }
+
+                if (shouldUpdate) {
+                    // Cập nhật session hiện tại
+                    existing.setCommentEval(session.getCommentEval());
+                    existing.setIsCompleted(session.getIsCompleted());
+                    existing.setCompletedAt(session.getCompletedAt());
+                    existing.setStatus(session.getStatus());
+                    existing.setStrengths(session.getStrengths());
+                    existing.setGrammaticalAccuracy(session.getGrammaticalAccuracy());
+                    existing.setCompletedAt(session.getCompletedAt());
+                    existing.setIsCompleted(session.getIsCompleted());
+                    existing.setWeaknesses(session.getWeaknesses());
+                    existing.setTotalScore(session.getTotalScore());
+                    existing.setRewrittenContent(session.getRewrittenContent());
+
+
+
+                    log.info("Cập nhật writing session có sẵn: {}", existing.getId());
+                    return writingSessionRepository.save(existing);
+                }
+                else {
+                    // Tạo session mới vì thời gian vượt quá 1 giờ
+                    log.info("Tạo writing session mới do vượt quá thời gian cho phép");
+                    return writingSessionRepository.save(session);
+                }
             } else {
                 // Tạo session mới
                 log.info("Tạo writing session mới: {}", session.getId());
