@@ -121,4 +121,13 @@ public class DialogueService {
 
         return result;
     }
+
+    public String uploadAndTranscribeAudio(MultipartFile audioFile) {
+        if (audioFile.isEmpty()) {
+            throw new RuntimeException("File audio không được trống");
+        }
+
+        String transcript = assemblyAiClient.transcribe(audioFile);
+        return transcript;
+    }
 }
