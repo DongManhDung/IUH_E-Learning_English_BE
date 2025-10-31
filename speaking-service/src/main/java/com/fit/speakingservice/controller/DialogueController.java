@@ -89,4 +89,14 @@ public class DialogueController {
         AnswerResultDTO result = dialogueService.processAnswer(dialogueId, audioFile);
         return ResponseEntity.ok(result);
     }
+
+    @PostMapping("/transcribe-audio")
+    public ResponseEntity<String> transcribeAudio(@RequestParam("file") MultipartFile audioFile) {
+        try {
+            String transcript = dialogueService.uploadAndTranscribeAudio(audioFile);
+            return ResponseEntity.ok(transcript);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Lỗi khi xử lý file: " + e.getMessage());
+        }
+    }
 }
