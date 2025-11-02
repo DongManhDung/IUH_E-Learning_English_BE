@@ -61,6 +61,8 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 // gửi mail
 	implementation("org.springframework.boot:spring-boot-starter-mail")
+	implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+    implementation("com.sun.mail:jakarta.mail:2.0.1")
 
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 
