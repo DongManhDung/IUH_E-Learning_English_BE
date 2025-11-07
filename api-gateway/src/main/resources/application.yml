@@ -169,7 +169,7 @@ spring:
         - id: progress-tracking-service
           uri: http://progress-tracking-service:8007
           predicates:
-            - Path=/progress-tracking/**
+            - Path=/progress-tracking-service/**
           filters: [ ]
 
 #       Course Management Service
