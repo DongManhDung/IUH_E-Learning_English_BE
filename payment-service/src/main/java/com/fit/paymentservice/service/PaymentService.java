@@ -68,18 +68,17 @@ public class PaymentService {
 
     // Tạo phương thức thanh toán
     public PaymentResponse makePayment(PaymentRequest request) {
-        String orderId;
-
-        // Xử lý riêng cho MoMo
-        if (request.getPaymentMethod() == PaymentMethod.FAKE_MOMO) {
-            orderId = "MOMO" + System.currentTimeMillis();
-            request.setOrderId(orderId);
-            request.setTxnRef(orderId);
-        } else {
-            orderId = UUID.randomUUID().toString().replaceAll("-", "");
-            request.setOrderId(orderId);
-            request.setTxnRef(orderId);
-        }
+        // Tạo orderId theo phương thức thanh toán
+        String prefix = switch (request.getPaymentMethod()) {
+            case FAKE_MOMO -> "MOMO";
+            case FAKE_VN_PAY -> "VNPAY";
+            default -> "";
+        };
+        String orderId = prefix.isEmpty()
+                ? UUID.randomUUID().toString().replaceAll("-", "")
+                : prefix + System.currentTimeMillis();
+        request.setOrderId(orderId);
+        request.setTxnRef(orderId);
 
         // Kiểm tra course tồn tại và publish
         CourseInfoResponse course;
@@ -115,6 +114,7 @@ public class PaymentService {
         Payment payment = Payment.builder()
                 .userId(request.getUserId())
                 .courseId(request.getCourseId())
+                .orderId(orderId)
                 .amount(request.getAmount())
                 .currency(request.getCurrency())
                 .paymentMethod(request.getPaymentMethod())
@@ -128,10 +128,34 @@ public class PaymentService {
 
         paymentRepository.save(payment);
 
+        // Nếu là FAKE_CREDIT_CARD và thanh toán thành công -> tự động ghi danh
+        if (request.getPaymentMethod() == PaymentMethod.FAKE_CREDIT_CARD && status == PaymentStatus.SUCCESS) {
+            try {
+                enrollmentClient.createEnrollment(
+                        payment.getUserId(),
+                        payment.getCourseId(),
+                        course.getTitle(),
+                        course.getDescription(),
+                        course.getThumbnailUrl(),
+                        course.getPrice(),
+                        payment.getId(),
+                        payment.getAmount(),
+                        payment.getCurrency(),
+                        payment.getPaymentMethod()
+                );
+            } catch (Exception e) {
+                e.printStackTrace();
+                payment.setStatus(PaymentStatus.FAILED);
+                paymentRepository.save(payment);
+                throw new RuntimeException("Payment succeeded but enrollment failed");
+            }
+        }
+
         return PaymentResponse.builder()
                 .paymentId(payment.getId())
                 .userId(payment.getUserId())
                 .courseId(payment.getCourseId())
+                .orderId(orderId)
                 .status(payment.getStatus())
                 .amount(payment.getAmount())
                 .currency(payment.getCurrency())
