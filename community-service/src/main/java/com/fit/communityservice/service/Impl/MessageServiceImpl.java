@@ -47,14 +47,14 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public List<Message> getMessagesBetweenUsers(Long senderID, Long receiverID) {
+    public List<Message> getMessagesBetweenUsers(String senderID, String receiverID) {
         return repository.findMessagesBetweenUsers(senderID, receiverID);
     }
 
 
     //xét trạng thái đọc tin nhắn
     @Override
-    public List<Message> findUnreadMessages(Long receiverID, Long senderID) {
+    public List<Message> findUnreadMessages(String receiverID, String senderID) {
         return repository.findUnreadMessages(receiverID, senderID);
     }
 
@@ -63,14 +63,14 @@ public class MessageServiceImpl implements MessageService {
         repository.saveReadMess(messages);
     }
     @Override
-    public Message getLatestMessageBetweenUsers(Long senderID, Long receiverID) {
+    public Message getLatestMessageBetweenUsers(String senderID, String receiverID) {
         return repository.findLatestMessageBetweenUsers(senderID, receiverID);
     }
 
 
 
     @Override
-    public void deleteMessagesBetweenUsers(Long senderID, Long receiverID) {
+    public void deleteMessagesBetweenUsers(String senderID, String receiverID) {
         repository.deleteMessagesBetweenUsers(senderID, receiverID);
         try {
             MyWebSocketHandler myWebSocketHandler = myWebSocketHandlerProvider.getIfAvailable();
@@ -86,7 +86,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public void recallMessage(Long messageId, Long senderID, Long receiverID) {
+    public void recallMessage(Long messageId, String senderID, String receiverID) {
         // Xóa tin nhắn khỏi DynamoDB
         repository.recallMessage(messageId);
 
@@ -107,13 +107,13 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public void forwardMessage(Long originalMessageId, Long senderID, List<Long> receiverIDs) {
+    public void forwardMessage(Long originalMessageId, String senderID, List<String> receiverIDs) {
         Message original = repository.getMessageById(originalMessageId);
         if (original == null) {
             throw new RuntimeException("Không tìm thấy tin nhắn gốc");
         }
 
-        for (Long receiverId : receiverIDs) {
+        for (String receiverId : receiverIDs) {
             Message newMsg = new Message();
             newMsg.setId(IdGenerator.renderId());
             newMsg.setSenderID(senderID);
@@ -143,14 +143,14 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public void deleteMessageForUser(Long messageId, Long userId) {
+    public void deleteMessageForUser(Long messageId, String userId) {
         repository.deleteMessageForUser(messageId, userId);
     }
 
 
     //thêm react vào tin nhắn
     @Override
-    public void addReactToMessage(Long messageId, Long userId, ReactType reactType) {
+    public void addReactToMessage(Long messageId, String userId, ReactType reactType) {
         // Tìm tin nhắn theo ID
         Message message = repository.getMessageById(messageId);
         if(message == null) {
@@ -163,7 +163,7 @@ public class MessageServiceImpl implements MessageService {
 
         // Tạo reaction mới với ID duy nhất
         Reaction newReaction = new Reaction(userId, reactType); // Tạo reaction mới
-
+        message.setReactions(newReaction);
         // Lưu lại tin nhắn đã cập nhật reaction
         repository.save(message);  // Lưu tin nhắn với reactions mới
 
@@ -190,7 +190,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public void removeReactFromMessage(Long messageId, Long userId) {
+    public void removeReactFromMessage(Long messageId, String userId) {
         // Tìm tin nhắn theo ID
         Message message = repository.getMessageById(messageId);
         if (message == null) {
@@ -228,7 +228,7 @@ public class MessageServiceImpl implements MessageService {
 
 
     @NotNull
-    private Message getMessage(Long messageId, Long userId, Message message) throws GroupException {
+    private Message getMessage(Long messageId, String userId, Message message) throws GroupException {
         MyWebSocketHandler myWebSocketHandler = myWebSocketHandlerProvider.getIfAvailable();
         if (myWebSocketHandler != null) {
             // Userid người cần thông báo

@@ -9,6 +9,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttri
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @DynamoDbBean
@@ -16,8 +17,8 @@ public class Message {
     private Long id;
     private String content;
     private LocalDateTime sendDate;
-    private Long senderID;
-    private Long receiverID;
+    private String senderID;
+    private String receiverID;
     private Boolean isRead;
     private Media media;
     private String status;

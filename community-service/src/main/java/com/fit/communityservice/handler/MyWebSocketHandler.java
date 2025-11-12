@@ -33,9 +33,9 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
-        Long userId = getUserIdFromSession(session);
+        String userId = getUserIdFromSession(session);
         if (userId != null) {
-            sessions.put(String.valueOf(userId), session); // Convert Long to String
+            sessions.put(userId, session); // Convert Long to String
             System.out.println("User connected: " + userId);
         }
     }
@@ -48,10 +48,10 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
         try {
             Message chatMessage = objectMapper.readValue(payload, Message.class);
 
-            Long receiverId = chatMessage.getReceiverID();
+            String receiverId = chatMessage.getReceiverID();
 
 
-            WebSocketSession receiverSession = sessions.get(String.valueOf(receiverId));
+            WebSocketSession receiverSession = sessions.get(receiverId);
 
             if (receiverSession != null && receiverSession.isOpen()) {
                 receiverSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(chatMessage)));
@@ -69,19 +69,19 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, org.springframework.web.socket.CloseStatus status) throws Exception {
-        Long userId = getUserIdFromSession(session);
+        String userId = getUserIdFromSession(session);
         if (userId != null) {
-            sessions.remove(String.valueOf(userId)); // Convert Long to String
+            sessions.remove(userId); // Convert Long to String
             System.out.println("User disconnected: " + userId);
         }
 
     }
 
-    private Long getUserIdFromSession(WebSocketSession session) {
+    private String getUserIdFromSession(WebSocketSession session) {
         String query = session.getUri().getQuery();
         if (query != null && query.startsWith("userId=")) {
             try {
-                return Long.parseLong(query.replace("userId=", ""));
+                return query.substring("userId=".length());
             } catch (NumberFormatException e) {
                 System.err.println("Invalid userId format: " + query);
             }
@@ -104,7 +104,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
 
 
-    public void sendDeleteMessageNotification(Long receiverId, Long fromUserId) throws JsonProcessingException {
+    public void sendDeleteMessageNotification(String receiverId, String fromUserId) throws JsonProcessingException {
 
             // Nếu không phải nhóm (tin nhắn cá nhân), gửi thông báo đến receiverId
             WebSocketSession receiverSession = sessions.get(String.valueOf(receiverId));
@@ -126,7 +126,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
     }
 
-    public void sendRecallMessageNotification(Long receiverId, Long senderId, Long messageId) throws JsonProcessingException {
+    public void sendRecallMessageNotification(String receiverId, String senderId, Long messageId) throws JsonProcessingException {
 
             // Nếu không phải nhóm (tin nhắn cá nhân), gửi thông báo đến receiverId
             WebSocketSession session = sessions.get(String.valueOf(receiverId));
@@ -149,10 +149,10 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
     }
 
     public void sendChatMessage(Message message) throws JsonProcessingException {
-        Long receiverId = message.getReceiverID();
+        String receiverId = message.getReceiverID();
 
             // Nếu không phải nhóm (tin nhắn cá nhân), gửi tin nhắn đến receiverId
-            WebSocketSession session = sessions.get(String.valueOf(receiverId));
+            WebSocketSession session = sessions.get(receiverId);
             if (session != null && session.isOpen()) {
                 Map<String, Object> payload = new HashMap<>();
                 payload.put("type", "CHAT");
@@ -172,7 +172,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
 
     // Gửi thông báo khi người dùng gửi phản ứng (reaction) cho một tin nhắn
-    public void sendReactNotification(Long userId, Long messageId, String reactionType) throws JsonProcessingException {
+    public void sendReactNotification(String userId, Long messageId, String reactionType) throws JsonProcessingException {
 
             // Nếu không phải nhóm (tin nhắn cá nhân), gửi thông báo đến userId
             WebSocketSession userSession = sessions.get(String.valueOf(userId));
@@ -193,7 +193,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
     }
 
     // Gửi thông báo khi người dùng xóa phản ứng (reaction) cho một tin nhắn
-    public void sendRemoveReactNotification(Long userId, Long messageId) throws JsonProcessingException {
+    public void sendRemoveReactNotification(String userId, Long messageId) throws JsonProcessingException {
         // Kiểm tra xem userID có phải là groupId không
             // Nếu không phải nhóm (tin nhắn cá nhân), gửi thông báo đến userId
             WebSocketSession userSession = sessions.get(String.valueOf(userId));

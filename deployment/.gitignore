@@ -1,2 +1,17 @@
 data
 qdrant_storage
+
+# Redis files and data
+redis/
+redis_data/
+
+# Redis logs
+*.log
+
+# Redis backup files
+*.rdb
+*.aof
+
+# Environment files
+.env
+redis/.env
