@@ -13,6 +13,7 @@ import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,7 +36,7 @@ public class MessageRepository {
 
 
 
-    public List<Message> findMessagesBetweenUsers(Long currentUserId, Long otherUserId) {
+    public List<Message> findMessagesBetweenUsers(String currentUserId, String otherUserId) {
         return table.scan().items().stream()
                 .filter(message ->
                         message.getSenderID() != null &&
@@ -50,17 +51,21 @@ public class MessageRepository {
     }
 
     //hàm tăng tốc độ lấy tin nhắn
-    public List<Message> findUnreadMessages(Long receiverID, Long senderID) {
-        Key key = Key.builder().partitionValue(receiverID).build(); // Chỉ truy vấn tin nhắn đến receiverID
+    public List<Message> findUnreadMessages(String receiverID, String senderID) {
+        if (receiverID == null || senderID == null) {
+            return Collections.emptyList();
+        }
 
-        return table.query(r -> r.queryConditional(
-                        QueryConditional.keyEqualTo(key) // Điều kiện chính: receiverID là partition key
-                ))
+        return table.scan() // quét toàn bộ bảng
                 .items()
                 .stream()
-                .filter(message ->
-                        message.getSenderID().equals(senderID) && !message.getIsRead() // Chỉ lấy tin chưa đọc
-                )
+                .filter(message -> {
+                    boolean receiverMatch = receiverID.equals(message.getReceiverID());
+                    boolean senderMatch = senderID.equals(message.getSenderID());
+                    boolean unread = message.getIsRead() == null || !message.getIsRead();
+                    return receiverMatch && senderMatch && unread;
+                })
+                .sorted(Comparator.comparing(Message::getSendDate, Comparator.nullsLast(Comparator.naturalOrder()))) // sắp xếp theo thời gian
                 .collect(Collectors.toList());
     }
 
@@ -70,7 +75,7 @@ public class MessageRepository {
             table.putItem(message);
         }
     }
-    public Message findLatestMessageBetweenUsers(Long senderID, Long receiverID) {
+    public Message findLatestMessageBetweenUsers(String senderID, String receiverID) {
         ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh"); // Chuyển đổi về múi giờ Việt Nam
 
         return table.scan().items().stream()
@@ -82,7 +87,7 @@ public class MessageRepository {
                 .orElse(null);
     }
 
-    public int getUnreadMessagesCount(Long receiverID, Long senderID) {
+    public int getUnreadMessagesCount(String receiverID, String senderID) {
         List<Message> unreadMessages = table.scan().items().stream()
                 .filter(message ->
                         message.getReceiverID() != null &&
@@ -96,7 +101,7 @@ public class MessageRepository {
     }
 
 
-    public void deleteMessagesBetweenUsers(Long senderID, Long receiverID) {
+    public void deleteMessagesBetweenUsers(String senderID, String receiverID) {
         // Tìm tất cả tin nhắn giữa senderID và receiverID
         List<Message> messagesToDelete = findMessagesBetweenUsers(senderID, receiverID);
 
@@ -151,7 +156,7 @@ public class MessageRepository {
         }
     }
 
-    public void deleteMessageForUser(Long messageId, Long userId) {
+    public void deleteMessageForUser(Long messageId, String userId) {
         Message message = getMessageById(messageId);
         if (message == null) {
             System.out.println("Message not found");

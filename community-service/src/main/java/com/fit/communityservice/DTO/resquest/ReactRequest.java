@@ -9,6 +9,6 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ReactRequest {
-    private Long userId;
+    private String userId;
     private ReactType reactType;
 }
