@@ -46,6 +46,7 @@ public class PaymentService {
 //    private String enrollmentServiceUrl;
 
     private final String hashSecret;
+    private final String frontendUrl="http://localhost:3000";
 
     public PaymentService(PaymentRepository paymentRepository,
                           CourseClient courseClient,
@@ -64,6 +65,7 @@ public class PaymentService {
         this.momoGateway = momoGateway;
         this.enrollmentClient = enrollmentClient;
         this.hashSecret = dotenv.get("VNPAY_HASH_SECRET");
+
     }
 
     // Tạo phương thức thanh toán
@@ -144,7 +146,104 @@ public class PaymentService {
 
 
     // VNPay callback
-    public ResponseEntity<String> handleVNPayCallback(Map<String,String> params) {
+    public ResponseEntity<Void> handleVNPayCallback(Map<String,String> params) {
+        try {
+            // Lấy vnp_SecureHash và xóa khỏi map
+            String vnpSecureHash = params.remove("vnp_SecureHash");
+
+            // Sắp xếp các key alphabet, build hashData
+            List<String> fieldNames = new ArrayList<>(params.keySet());
+            Collections.sort(fieldNames);
+            StringBuilder hashData = new StringBuilder();
+            for (String fieldName : fieldNames) {
+                if (hashData.length() > 0) hashData.append("&");
+                hashData.append(fieldName).append("=").append(params.get(fieldName));
+            }
+
+            // Tính hash HMAC SHA512
+            String calculatedHash = hmacSHA512(hashSecret, hashData.toString());
+
+            // So sánh chữ ký
+            if (!calculatedHash.equalsIgnoreCase(vnpSecureHash)) {
+                // Redirect to error page
+                return ResponseEntity.status(302)
+                        .header("Location", frontendUrl + "/payment/error?reason=invalid_signature")
+                        .build();
+            }
+
+            // Lấy txnRef và tìm Payment
+            String txnRef = params.get("vnp_TxnRef");
+            Payment payment = paymentRepository.findByTxnRef(txnRef)
+                    .orElseThrow(() -> new RuntimeException("Payment not found"));
+
+            // Cập nhật status
+            String rspCode = params.get("vnp_ResponseCode");
+            if ("00".equals(rspCode)) {
+                payment.setStatus(PaymentStatus.SUCCESS);
+
+                // Gọi enrollment-service
+                try {
+                    // Lấy thông tin course từ courseClient
+                    CourseInfoResponse course = courseClient.getCourseById(payment.getCourseId());
+
+                    enrollmentClient.createEnrollment(
+                            payment.getUserId(),
+                            payment.getCourseId(),
+                            course.getTitle(),
+                            course.getDescription(),
+                            course.getThumbnailUrl(),
+                            course.getPrice(),
+                            payment.getId(),
+                            payment.getAmount(),
+                            payment.getCurrency(),
+                            payment.getPaymentMethod()
+                    );
+
+                    // Redirect to success page with payment info
+                    return ResponseEntity.status(302)
+                            .header("Location", frontendUrl + "/payment/success?txnRef=" + txnRef + "&courseId=" + payment.getCourseId())
+                            .build();
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    payment.setStatus(PaymentStatus.SUCCESS); // Payment still successful, but enrollment failed
+                    payment.setUpdatedAt(LocalDateTime.now());
+                    paymentRepository.save(payment);
+                    
+                    // Redirect to success page with warning
+                    return ResponseEntity.status(302)
+                            .header("Location", frontendUrl + "/payment/success?txnRef=" + txnRef + "&warning=enrollment_failed")
+                            .build();
+                }
+            } else {
+                payment.setStatus(PaymentStatus.FAILED);
+                payment.setUpdatedAt(LocalDateTime.now());
+                paymentRepository.save(payment);
+                
+                // Redirect to failed page
+                return ResponseEntity.status(302)
+                        .header("Location", frontendUrl + "/payment/failed?txnRef=" + txnRef + "&code=" + rspCode)
+                        .build();
+            }
+
+//            payment.setUpdatedAt(LocalDateTime.now());
+//            paymentRepository.save(payment);
+//
+//            // Redirect to success page
+//            return ResponseEntity.status(302)
+//                    .header("Location", frontendUrl + "/payment/success?txnRef=" + txnRef + "&courseId=" + payment.getCourseId())
+//                    .build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Redirect to error page
+            return ResponseEntity.status(302)
+                    .header("Location", frontendUrl + "/payment/error?reason=server_error")
+                    .build();
+        }
+    }
+
+    // VNPay callback API (returns JSON response instead of redirect)
+    public ResponseEntity<String> handleVNPayCallbackApi(Map<String,String> params) {
         try {
             // Lấy vnp_SecureHash và xóa khỏi map
             String vnpSecureHash = params.remove("vnp_SecureHash");

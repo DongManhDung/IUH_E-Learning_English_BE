@@ -29,21 +29,21 @@ public class MessageController {
     // lấy lịch sử tin nhắn giữa hai người.
     @GetMapping("/messages")
     public ResponseEntity<List<Message>> getMessages(
-            @RequestParam Long senderID,
-            @RequestParam Long receiverID) {
+            @RequestParam String senderID,
+            @RequestParam String receiverID) {
         List<Message> messages = service.getMessagesBetweenUsers(senderID, receiverID);
         return ResponseEntity.ok(messages);
     }
 
     //trạng thái đã xem / chưa xem message
     @GetMapping("/messages/unread/{receiverID}/{senderID}")
-    public ResponseEntity<List<Message>> getUnreadMessages(@PathVariable Long receiverID, @PathVariable Long senderID) {
+    public ResponseEntity<List<Message>> getUnreadMessages(@PathVariable String receiverID, @PathVariable String senderID) {
         List<Message> unreadMessages = service.findUnreadMessages(receiverID, senderID);
         return ResponseEntity.ok(unreadMessages);
     }
     // trạng thái đọc tin nhắn
     @PutMapping("/messages/read/{receiverID}/{senderID}")
-    public ResponseEntity<?> markMessagesAsRead(@PathVariable Long receiverID, @PathVariable Long senderID) {
+    public ResponseEntity<?> markMessagesAsRead(@PathVariable String receiverID, @PathVariable String senderID) {
         List<Message> messages = service.getMessagesBetweenUsers(receiverID, senderID);
 
         for (Message message : messages) {
@@ -59,8 +59,8 @@ public class MessageController {
     // tin nhăn mới nhất
     @GetMapping("/latest-message")
     public ResponseEntity<Message> getLatestMessage(
-            @RequestParam Long senderID,
-            @RequestParam Long receiverID) {
+            @RequestParam String senderID,
+            @RequestParam String receiverID) {
         Message latestMessage = service.getLatestMessageBetweenUsers(senderID, receiverID);
         return latestMessage != null ? ResponseEntity.ok(latestMessage) : ResponseEntity.noContent().build();
     }
@@ -70,8 +70,8 @@ public class MessageController {
     // Xóa đoạn chat giữa hai người
     @DeleteMapping("/delete-chat/{senderID}/{receiverID}")
     public ResponseEntity<String> deleteChatBetweenUsers(
-            @PathVariable Long senderID,
-            @PathVariable Long receiverID) {
+            @PathVariable String senderID,
+            @PathVariable String receiverID) {
         if (senderID == null || receiverID == null ) {
             return ResponseEntity.badRequest().body("senderID và receiverID không được để trống.");
         }
@@ -90,8 +90,8 @@ public class MessageController {
     // Thu hồi tin nhắn
     @DeleteMapping("/recall/{messageId}/{senderID}/{receiverID}")
     public ResponseEntity<String> recallMessage(@PathVariable Long messageId,
-                                                @PathVariable Long senderID,
-                                                @PathVariable Long receiverID) {
+                                                @PathVariable String senderID,
+                                                @PathVariable String receiverID) {
         try {
             service.recallMessage(messageId, senderID, receiverID);
             return ResponseEntity.ok("Tin nhắn được thu hồi thành công.");
@@ -123,7 +123,7 @@ public class MessageController {
 
 
     @DeleteMapping("/{messageId}/react/{userId}")
-    public ResponseEntity<Message> removeReact(@PathVariable Long messageId, @PathVariable Long userId) {
+    public ResponseEntity<Message> removeReact(@PathVariable Long messageId, @PathVariable String userId) {
         try {
             // Gọi service để xóa reaction của người dùng
             messageServiceImpl.removeReactFromMessage(messageId, userId);

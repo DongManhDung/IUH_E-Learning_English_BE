@@ -11,19 +11,19 @@ import java.util.List;
 public interface MessageService {
     void sendMessage(Message message) throws JsonProcessingException;
 
-    List<Message> getMessagesBetweenUsers(Long senderID, Long receiverID);
-    List<Message> findUnreadMessages(Long receiverID, Long senderID);
+    List<Message> getMessagesBetweenUsers(String senderID, String receiverID);
+    List<Message> findUnreadMessages(String receiverID, String senderID);
 
-    Message getLatestMessageBetweenUsers(Long senderID, Long receiverID);
+    Message getLatestMessageBetweenUsers(String senderID, String receiverID);
     void saveReadMess(List<Message> messages);
 
-    void deleteMessagesBetweenUsers(Long senderID, Long receiverID);
-    void recallMessage(Long messageId, Long senderID, Long receiverID);
-    void forwardMessage(Long originalMessageId, Long senderID, List<Long> receiverIDs);
-    void deleteMessageForUser(Long messageId, Long userId);
+    void deleteMessagesBetweenUsers(String senderID, String receiverID);
+    void recallMessage(Long messageId, String senderID, String receiverID);
+    void forwardMessage(Long originalMessageId, String senderID, List<String> receiverIDs);
+    void deleteMessageForUser(Long messageId, String userId);
 
     //hàm thêm react
-    void addReactToMessage (Long messageId, Long userId, ReactType reactType);
-    void removeReactFromMessage (Long messageId, Long userId);
+    void addReactToMessage (Long messageId, String userId, ReactType reactType);
+    void removeReactFromMessage (Long messageId, String userId);
 
 }

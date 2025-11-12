@@ -9,13 +9,13 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 @DynamoDbBean
 public class Reaction {
     private Long id;
-    private Long userId;
+    private String userId;
     private ReactType reactionType;
 
     public Reaction() {
     }
 
-    public Reaction( Long userId,ReactType reactionType) {
+    public Reaction( String userId,ReactType reactionType) {
         this.reactionType = reactionType;
         this.userId = userId;
     }
