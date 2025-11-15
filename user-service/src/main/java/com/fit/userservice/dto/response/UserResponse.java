@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.fit.userservice.constant.UserLevel;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,4 +31,5 @@ public class UserResponse {
 
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
+    UserLevel userLevel;
 }
