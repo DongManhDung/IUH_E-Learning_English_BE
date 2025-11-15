@@ -1,5 +1,6 @@
 package com.fit.userservice.entity;
 
+import com.fit.userservice.constant.UserLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -54,4 +55,7 @@ public class User {
     Set<Role> roles = new HashSet<>();
     @UpdateTimestamp
     LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    private UserLevel userLevel;
 }

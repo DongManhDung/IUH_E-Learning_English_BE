@@ -1,5 +1,6 @@
 package com.fit.userservice.controller;
 
+import com.fit.userservice.constant.UserLevel;
 import com.fit.userservice.dto.request.*;
 import com.fit.userservice.dto.response.PageResponse;
 import com.fit.userservice.dto.response.UserResponse;
@@ -134,5 +135,24 @@ public class UserController {
                 .build();
 
 
+    }
+
+    // Lấy level của user theo userId
+    @GetMapping("/{userId}/level")
+    ApiResponse<UserLevel> getUserLevel(@PathVariable UUID userId) {
+        return ApiResponse.<UserLevel>builder()
+                .result(userService.getUserLevel(userId))
+                .build();
+    }
+
+    // Cập nhật level cho user
+    @PutMapping("/{userId}/level")
+    ApiResponse<UserResponse> updateUserLevel(
+            @PathVariable UUID userId,
+            @RequestParam UserLevel value
+    ) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateUserLevel(userId, value))
+                .build();
     }
 }

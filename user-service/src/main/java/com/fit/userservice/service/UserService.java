@@ -1,6 +1,7 @@
 package com.fit.userservice.service;
 
 import com.fit.userservice.constant.PredefinedRole;
+import com.fit.userservice.constant.UserLevel;
 import com.fit.userservice.dto.request.UserCreationRequest;
 import com.fit.userservice.dto.request.UserUpdateRequest;
 import com.fit.userservice.dto.response.PageResponse;
@@ -53,6 +54,9 @@ public class UserService {
         }
         User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        // Mặc định đặt UserLevel là UNDETERMINED khi tạo user mới
+        user.setUserLevel(UserLevel.UNDETERMINED);
 
         HashSet<Role> roles = new HashSet<>();
         roleRepository.findByName(PredefinedRole.LEARNER_ROLE).ifPresent(role -> {
@@ -264,6 +268,24 @@ public class UserService {
 
     }
 
+    // Hiển thị level của user
+    public UserLevel getUserLevel(UUID userId) {
+        User user = userReponsitory.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        return user.getUserLevel();
+    }
+
+
+    // Cập nhật level của user (Áp dụng cho sau khi roadmap thành công)
+    public UserResponse updateUserLevel(UUID userId, UserLevel newLevel) {
+        User user = userReponsitory.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Cập nhật level
+        user.setUserLevel(newLevel);
+
+        return userMapper.toUserResponse(userReponsitory.save(user));
+    }
 
 
 }
