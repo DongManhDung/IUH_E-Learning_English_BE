@@ -16,6 +16,7 @@ import java.util.UUID;
 @Builder
 public class PaymentResponse {
     private UUID paymentId;
+    private String orderId;
     private UUID userId;
     private UUID courseId;
     private PaymentStatus status;
