@@ -17,6 +17,14 @@ public class TestService {
     private final TestRepository testRepository;
     private final PartContainerRepository partContainerRepository;
 
+    // Thêm test mới
+    public Test createTest(Test test, Long partId) {
+        PartContainer part = partContainerRepository.findById(partId)
+                .orElseThrow(() -> new RuntimeException("Part not found"));
+        test.setPartContainer(part);
+        return testRepository.save(test);
+    }
+
     // Cập nhật test
     public Test updateTest(Long id, TestUpdateRequest request) {
         Test test = testRepository.findById(id)

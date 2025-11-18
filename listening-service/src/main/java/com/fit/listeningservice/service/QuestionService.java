@@ -218,11 +218,37 @@ public class QuestionService {
 
     // Dành cho học viên đã đăng ký
     // Lấy tất cả các question theo part name và testId
-    public List<QuestionDTO> getAllQuestionsByPartAndTest(String part, Long testId) {
-        List<Question> questions = questionRepository.findAllByPartAndTestId(part, testId);
-        return questions.stream()
-                .map(this::toQuestionDTO)
-                .toList();
+    // Nếu là part 1 và 2 thì lấy câu lẻ, nếu là part 3 và 4 nhóm theo conversation
+    public Object getAllQuestionsByPartAndTest(String part, Long testId) {
+        // Part 1/2: câu độc lập
+        if (part.equals("part-1-photos") || part.equals("part-2-question-response")) {
+            List<Question> questions = questionRepository.findQuestionsByTestAndPart(part,testId);
+            return questions.stream()
+                    .map(this::toQuestionDTO)
+                    .toList();
+
+            // Part 3/4: câu trong conversation, nhóm theo 3 câu
+        } else if (part.equals("part-3-conversations") || part.equals("part-4-short-talks")) {
+            Test test = testRepository.findById(testId)
+                    .orElseThrow(() -> new RuntimeException("Test not found with id " + testId));
+
+            List<Conversation> conversations = test.getConversations().stream()
+                    .filter(c -> c.getTest().getPartContainer().getPart().equalsIgnoreCase(part))
+                    .collect(Collectors.toList());
+
+            List<ConversationDTO> result = new ArrayList<>();
+            for (Conversation conv : conversations) {
+                List<QuestionDTO> questionDTOs = conv.getQuestions().stream()
+                        .map(this::toQuestionDTO)
+                        .toList();
+
+                result.add(new ConversationDTO(conv.getConversationName(), conv.getAudioUrl(), questionDTOs));
+            }
+            return result;
+
+        } else {
+            throw new RuntimeException("Part not supported");
+        }
     }
 
 

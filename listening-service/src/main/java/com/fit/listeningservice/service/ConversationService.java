@@ -16,6 +16,15 @@ public class ConversationService {
     private final ConversationRepository conversationRepository;
     private final TestRepository testRepository;
 
+    // Thêm conversation mới
+    @Transactional
+    public Conversation createConversation(Conversation conversation, Long testId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new RuntimeException("Test not found"));
+        conversation.setTest(test);
+        return conversationRepository.save(conversation);
+    }
+
     // Cập nhật conversation
     public Conversation updateConversation(Long id, ConversationUpdateRequest request) {
         Conversation conv = conversationRepository.findById(id)
