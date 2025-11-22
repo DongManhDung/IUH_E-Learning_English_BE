@@ -18,7 +18,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/progress-tracking-service/api/reading-toeic")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class ReadingToeicController {
     private final ReadingToeicSessionService readingSessionService;
     private final ReadingSessionToeicRepository readingSessionRepository;

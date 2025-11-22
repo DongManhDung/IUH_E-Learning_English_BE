@@ -53,7 +53,8 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
             WebSocketSession receiverSession = sessions.get(receiverId);
 
-            if (receiverSession != null && receiverSession.isOpen()) {
+            if (receiverSession != null && receiverSession.isOpen()){
+
                 receiverSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(chatMessage)));
                 System.out.println("Message delivered to user: " + receiverId);
             } else {
@@ -80,11 +81,9 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
     private String getUserIdFromSession(WebSocketSession session) {
         String query = session.getUri().getQuery();
         if (query != null && query.startsWith("userId=")) {
-            try {
+
                 return query.substring("userId=".length());
-            } catch (NumberFormatException e) {
-                System.err.println("Invalid userId format: " + query);
-            }
+
         }
         return null; // Trả về null nếu không có userId hoặc định dạng không hợp lệ
     }

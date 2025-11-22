@@ -21,6 +21,7 @@ public class PracticingProgressService {
     
     private final UserPracticeAnswerRepository userPracticeAnswerRepository;
     private final MessageProducer messageProducer;
+    // completes Activity.
     
     /**
      * Start a new practicing activity
@@ -195,6 +196,39 @@ public class PracticingProgressService {
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+    
+    /**
+     * Mark activity as completed and send message to RabbitMQ
+     */
+    public PracticingProgressDto markActivityCompleted(String userId, String activityType, 
+                                                       Long activityId, String exerciseType) {
+        // Create progress DTO with minimal data
+        PracticingProgressDto progressDto = new PracticingProgressDto();
+        progressDto.setUserId(userId);
+        progressDto.setActivityType(activityType);
+        progressDto.setActivityId(activityId);
+        progressDto.setExerciseType(exerciseType);
+        
+        // Set default values for required fields
+        progressDto.setStartTime(LocalDateTime.now());
+        progressDto.setEndTime(LocalDateTime.now());
+        progressDto.setTotalQuestions(0);
+        progressDto.setCorrectAnswers(0);
+        progressDto.setAccuracy(0.0);
+        progressDto.setCompletionPercentage(0);
+        progressDto.setTimeSpentSeconds(0L);
+        progressDto.setDifficulty(null);
+        progressDto.setAnswers(null);
+        progressDto.setIsCompleted(true);
+        
+        // Send completion message to RabbitMQ
+        messageProducer.sendActivityCompletionMessage(progressDto);
+        
+        log.info("Marked activity as completed for user: {} - Activity: {} {} - Exercise: {}", 
+                userId, activityType, activityId, exerciseType);
+        
+        return progressDto;
     }
     
     private UserPracticeAnswerDto convertToAnswerDto(UserPracticeAnswer answer) {

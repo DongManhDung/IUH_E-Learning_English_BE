@@ -35,7 +35,7 @@ public class DataInitializer implements CommandLineRunner {
     static final String ADMIN_USER_NAME = "admin";
 
     @NonFinal
-    static final String ADMIN_PASSWORD = "admin";
+    static final String ADMIN_PASSWORD = "Admin12345@";
 
     @NonFinal
     static final String ADMIN_EMAIL = "admin@learningeng.vn";
@@ -44,7 +44,7 @@ public class DataInitializer implements CommandLineRunner {
     static final String TEACHER_USER_NAME = "teacher";
 
     @NonFinal
-    static final String TEACHER_PASSWORD = "teacher";
+    static final String TEACHER_PASSWORD = "teacher12@";
 
     @NonFinal
     static final String TEACHER_EMAIL = "teacher@learningeng.vn";
