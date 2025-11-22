@@ -50,6 +50,7 @@ def process_document_embedding(doc, api_key, model_name):
                     "course_duration": doc["metadata"]["course_duration"],
                     "course_rating": doc["metadata"]["course_rating"],
                     "course_thumbnail": doc["metadata"]["course_thumbnail"],
+                    "course_url": doc["metadata"].get("course_url", ""),
                     "chunk_index": doc["metadata"]["chunk_index"],
                     "total_chunks": doc["metadata"]["total_chunks"]
                 }

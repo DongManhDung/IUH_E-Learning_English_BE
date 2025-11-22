@@ -45,4 +45,10 @@ public class PermissionController {
                 .result(permissionService.update(permissionName, request))
                 .build();
     }
+    @GetMapping("/{permissionName}")
+    ApiResponse<PermissionResponse> getByName(@PathVariable String permissionName) {
+        return ApiResponse.<PermissionResponse>builder()
+                .result(permissionService.getPermissionByName(permissionName))
+                .build();
+    }
 }

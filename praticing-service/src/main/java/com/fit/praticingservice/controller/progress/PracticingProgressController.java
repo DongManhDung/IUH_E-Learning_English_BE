@@ -1,5 +1,6 @@
 package com.fit.praticingservice.controller.progress;
 
+import com.fit.praticingservice.dto.progress.CompletedActivityRequest;
 import com.fit.praticingservice.dto.progress.PracticingProgressDto;
 import com.fit.praticingservice.service.progress.PracticingProgressService;
 import lombok.RequiredArgsConstructor;
@@ -311,5 +312,31 @@ public class PracticingProgressController {
                 questionText, userAnswer, correctAnswer, isCorrect, questionType, timeSpentSeconds);
 
         return ResponseEntity.ok().build();
+    }
+    
+    /**
+     * Mark activity as completed and send message to RabbitMQ
+     * POST /api/practicing/progress/completed-activity
+     * 
+     * Request Body:
+     * {
+     *   "userId": "user123",
+     *   "activityType": "word",
+     *   "activityId": 456,
+     *   "exerciseType": "multiple_choice"
+     * }
+     */
+    @PostMapping("/completed-activity")
+    public ResponseEntity<PracticingProgressDto> completedActivity(
+             @RequestBody CompletedActivityRequest request) {
+        
+        PracticingProgressDto progress = practicingProgressService.markActivityCompleted(
+                request.getUserId(),
+                request.getActivityType(),
+                request.getActivityId(),
+                request.getExerciseType()
+        );
+        
+        return ResponseEntity.ok(progress);
     }
 }

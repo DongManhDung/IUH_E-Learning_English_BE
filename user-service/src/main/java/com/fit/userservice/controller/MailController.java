@@ -3,6 +3,7 @@ package com.fit.userservice.controller;
 import com.fit.userservice.dto.request.ApiResponse;
 import com.fit.userservice.dto.request.VerifyOtpRequest;
 import com.fit.userservice.service.OtpEmailService;
+import com.fit.userservice.service.UserService;
 import com.fit.userservice.utils.Otpgener;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,29 +24,55 @@ import java.util.Map;
 public class MailController {
     @Autowired
     private OtpEmailService otpEmailService;
+    private UserService userService;
+
+
 
     @GetMapping("/sendOtp")
-    public ApiResponse<Map<String, String>> sendOtp(@RequestParam String email) {
+    public ApiResponse<Map<String, String>> sendOtp(
+            @RequestParam String email,
+            @RequestParam(required = false) String status
+    ) {
         try {
+
+            // CASE 1: status = register → check email đã tồn tại chưa
+            if ("register".equalsIgnoreCase(status)) {
+                if (userService.existsByEmail(email)) {
+                    return ApiResponse.<Map<String, String>>builder()
+                            .code(1009)
+                            .message("Email already exists")
+                            .result(null)
+                            .build();
+                }
+            }
+
+            // CASE 2: Generate & send OTP
             String otp = Otpgener.generateOtp();
-            log.info("infor Otp" +otp);
+            log.info("Generated OTP: " + otp);
+
             otpEmailService.sendOtpEmail(email, otp);
-            
+
+            // Create response
             Map<String, String> result = new HashMap<>();
             result.put("message", "OTP đã gửi tới email: " + email);
             result.put("email", email);
-
             result.put("expiryMinutes", "5");
-            
+
             return ApiResponse.<Map<String, String>>builder()
                     .result(result)
                     .build();
+
         } catch (Exception e) {
             log.error("Error sending OTP to email: " + email, e);
-            throw new RuntimeException("Không thể gửi OTP. Vui lòng thử lại sau.");
+
+            return ApiResponse.<Map<String, String>>builder()
+                    .code(500)
+                    .message("Không thể gửi OTP. Vui lòng thử lại sau.")
+                    .build();
         }
     }
-    
+
+
     @PostMapping("/vertifyOtp")
     public ApiResponse<Map<String, Object>> verifyOtp(@RequestBody VerifyOtpRequest request) {
         Map<String, Object> result = new HashMap<>();

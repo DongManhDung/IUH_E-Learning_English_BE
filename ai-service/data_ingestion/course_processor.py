@@ -50,21 +50,19 @@ class CourseDataProcessor:
         if course.get('description'):
             searchable_parts.append(f"Mô tả: {course['description']}")
         
-        # Thêm level
-        if course.get('trình_độ_yêu_cầu'):
-            searchable_parts.append(f"Trình độ: {course['trình_độ_yêu_cầu']}")
+        # Thêm level (hỗ trợ cả 2 field names)
+        level = course.get('level') or course.get('trình_độ_yêu_cầu', '')
+        if level:
+            searchable_parts.append(f"Trình độ: {level}")
         
-        # Thêm duration
-        if course.get('thời_lượng'):
-            searchable_parts.append(f"Thời lượng: {course['thời_lượng']}")
+        # Thêm duration (hỗ trợ cả 2 field names)
+        duration = course.get('duration') or course.get('thời_lượng', '')
+        if duration:
+            searchable_parts.append(f"Thời lượng: {duration}")
         
         # Thêm rating
         if course.get('rating'):
             searchable_parts.append(f"Đánh giá: {course['rating']}/5 sao")
-        
-        # Thêm URL khóa học
-        if course.get('urlWeb'):
-            searchable_parts.append(f"Link khóa học: {course['urlWeb']}")
         
         return " | ".join(searchable_parts)
     
@@ -109,8 +107,8 @@ class CourseDataProcessor:
                 "metadata": {
                     "type": "course",
                     "course_title": course.get('title', ''),
-                    "course_level": course.get('trình_độ_yêu_cầu', ''),
-                    "course_duration": course.get('thời_lượng', ''),
+                    "course_level": course.get('level') or course.get('trình_độ_yêu_cầu', ''),
+                    "course_duration": course.get('duration') or course.get('thời_lượng', ''),
                     "course_rating": course.get('rating', 0),
                     "course_thumbnail": course.get('thumbnailURL', ''),
                     "course_url": course.get('urlWeb', ''),
@@ -143,10 +141,11 @@ class CourseDataProcessor:
                     # Tạo text content từ course data
                     title = course.get('title', f'Course {i+1}')
                     description = course.get('description', '')
-                    level = course.get('trình_độ_yêu_cầu', course.get('level', 'Unknown'))
-                    duration = course.get('thời_lượng', course.get('duration', 'Unknown'))
+                    level = course.get('level') or course.get('trình_độ_yêu_cầu', 'Unknown')
+                    duration = course.get('duration') or course.get('thời_lượng', 'Unknown')
                     rating = course.get('rating', 0)
                     thumbnail = course.get('thumbnailURL', '')
+                    url_web = course.get('urlWeb', '')
                     
                     # Tạo searchable text
                     searchable_parts = []
@@ -182,6 +181,7 @@ class CourseDataProcessor:
                                     "course_duration": duration,
                                     "course_rating": rating,
                                     "course_thumbnail": thumbnail,
+                                    "course_url": url_web,
                                     "chunk_index": chunk_idx,
                                     "total_chunks": len(chunks),
                                     "original_index": i

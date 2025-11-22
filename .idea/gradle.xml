@@ -6,6 +6,7 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/api-gateway" />
+        <option name="gradleHome" value="C:\gradle-8.10.2-bin\gradle-8.10.2" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/api-gateway" />
@@ -15,7 +16,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/community-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/community-service" />
@@ -25,7 +25,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/config-server" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/config-server" />
@@ -35,7 +34,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/course-management-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/course-management-service" />
@@ -45,7 +43,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/enrollment-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/enrollment-service" />
@@ -55,7 +52,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/listening-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/listening-service" />
@@ -65,7 +61,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/notification-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/notification-service" />
@@ -75,7 +70,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/payment-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/payment-service" />
@@ -85,7 +79,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/post-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/post-service" />
@@ -95,7 +88,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/praticing-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/praticing-service" />
@@ -105,7 +97,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/progress-tracking-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/progress-tracking-service" />
@@ -115,7 +106,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/reading-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/reading-service" />
@@ -125,7 +115,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/speaking-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/speaking-service" />
@@ -135,7 +124,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/user-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/user-service" />
@@ -145,7 +133,6 @@
       <GradleProjectSettings>
         <option name="distributionType" value="LOCAL" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/writing-service" />
-        <option name="gradleHome" value="C:\Program Files\Java\gradle-8.10-bin\gradle-8.10" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/writing-service" />

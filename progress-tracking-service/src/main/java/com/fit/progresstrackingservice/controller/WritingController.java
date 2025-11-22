@@ -21,7 +21,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/progress-tracking-service/api/writing")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class WritingController {
     
     private final WritingSessionService writingSessionService;

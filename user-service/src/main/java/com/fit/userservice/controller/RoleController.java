@@ -45,4 +45,10 @@ public class RoleController {
                 .result(roleService.update(roleName, request))
                 .build();
     }
+    @GetMapping("/{roleName}")
+    ApiResponse<RoleResponse> getById(@PathVariable String roleName) {
+        return ApiResponse.<RoleResponse>builder()
+                .result(roleService.getById(roleName))
+                .build();
+    }
 }
