@@ -90,7 +90,7 @@ public class UserService {
      * @param roleName Filter theo role name
      * @return PageResponse chứa danh sách users và thông tin phân trang
      */
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public PageResponse<UserResponse> getUsersWithPagination(
             int page, 
             int size, 

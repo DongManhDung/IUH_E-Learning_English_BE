@@ -1,4 +1,5 @@
 package com.fit.communityservice.entity;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.Getter;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
@@ -16,6 +17,8 @@ import java.util.UUID;
 public class Message {
     private Long id;
     private String content;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime sendDate;
     private String senderID;
     private String receiverID;

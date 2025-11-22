@@ -1,5 +1,6 @@
 package com.fit.communityservice.DTO.reponse;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fit.communityservice.entity.Media;
 import com.fit.communityservice.entity.Reaction;
 import lombok.*;
@@ -15,6 +16,7 @@ import java.util.List;
 public class MessageResponse {
     private String id;
     private String content;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime sendDate;
     private String senderID;
     private String receiverID;
