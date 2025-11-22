@@ -21,7 +21,7 @@ public class S3Controller {
     }
 
     @PostMapping("/avatar")
-    public ResponseEntity<Map<String, String>> uploadAvatar(@RequestParam("file") MultipartFile file,@RequestParam("username") String username) {
+    public ResponseEntity<Map<String, String>> uploadAvatar(@RequestParam("file") MultipartFile file) {
 
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "File không được để trống!"));

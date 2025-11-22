@@ -10,6 +10,13 @@ spring:
     import: "optional:configserver:http://localhost:8888"
   cloud:
     gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
       routes:
 #       Example test gateway
         - id: example-route

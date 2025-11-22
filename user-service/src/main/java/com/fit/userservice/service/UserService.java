@@ -43,6 +43,9 @@ public class UserService {
     RoleRepository roleRepository;
     UserMapper userMapper;
     PasswordEncoder  passwordEncoder;
+
+
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public UserResponse createUser(UserCreationRequest request){
         if(userReponsitory.existsByUsername(request.getUsername())){
@@ -241,6 +244,9 @@ public class UserService {
         User user = userReponsitory.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         return userMapper.toUserResponse(user);
+    }
+    public boolean existsByEmail(String email){
+        return userReponsitory.existsByEmail(email);
     }
     @Transactional
     @PreAuthorize("isAuthenticated()")

@@ -86,6 +86,7 @@ def search_courses(query: str, threshold: Optional[float] = None,
                 f"Trình độ: {payload.get('course_level', '')}\n"
                 f"Thời lượng: {payload.get('course_duration', '')}\n"
                 f"Đánh giá: {payload.get('course_rating', 0)}/5 sao\n"
+                f"Thumbnail: {payload.get('course_thumbnail', '')}\n"
                 f"Link khóa học: {payload.get('course_url', '')}"
             )
             formatted_results.append((score, course_info))
