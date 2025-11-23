@@ -4,11 +4,11 @@ import com.fit.readingservice.entity.ReadingContainer;
 import com.fit.readingservice.service.dataProcessing.DataProcessingService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFDataValidationHelper;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +30,9 @@ public class DataProcessingController {
         response.setHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
 
         try (Workbook workbook = new XSSFWorkbook()){
-            Sheet sheet = workbook.createSheet("Reading Template");
+            XSSFSheet sheet = (XSSFSheet) workbook.createSheet("Reading Template");
+            
+            // Create header row
             Row headerRow = sheet.createRow(0);
             String[] headers = {
                     "passage_number (Part 7)","passageTitle (Part 7)",
@@ -38,10 +40,77 @@ public class DataProcessingController {
                     "options", "correctAnswer", "explanation"
             };
 
+            CellStyle headerStyle = workbook.createCellStyle();
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
             for (int i = 0; i < headers.length; i++) {
                 Cell cell = headerRow.createCell(i);
                 cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
             }
+
+            // Create constraint/instruction row
+            Row constraintRow = sheet.createRow(1);
+            String[] constraints = {
+                    "Only for READING_COMPREHENSION (Part 7)",
+                    "Only for READING_COMPREHENSION (Part 7)",
+                    "Only for READING_COMPREHENSION (Part 7)",
+                    "Required: Select from dropdown",
+                    "Fixed: MULTIPLE_CHOICE (Do not change)",
+                    "Required: Select from dropdown",
+                    "Required: Enter question text",
+                    "Required: Separate options with semicolon (;)",
+                    "Required: Must match one option exactly",
+                    "Optional: Provide explanation"
+            };
+
+            CellStyle constraintStyle = workbook.createCellStyle();
+            Font constraintFont = workbook.createFont();
+            constraintFont.setItalic(true);
+            constraintFont.setColor(IndexedColors.DARK_BLUE.getIndex());
+            constraintStyle.setFont(constraintFont);
+            constraintStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+            constraintStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            constraintStyle.setWrapText(true);
+
+            for (int i = 0; i < constraints.length; i++) {
+                Cell cell = constraintRow.createCell(i);
+                cell.setCellValue(constraints[i]);
+                cell.setCellStyle(constraintStyle);
+            }
+
+            // Set row height for better visibility
+            constraintRow.setHeightInPoints(30);
+
+            // Freeze first 2 rows (header + constraint)
+            sheet.createFreezePane(0, 2);
+
+            // Add data validation for sectionTitle column (column index 3)
+            XSSFDataValidationHelper validationHelper = new XSSFDataValidationHelper(sheet);
+            
+            // SectionTitle dropdown (column 3, starting from row 2)
+            CellRangeAddressList sectionTitleRange = new CellRangeAddressList(2, 1000, 3, 3);
+            DataValidationConstraint sectionTitleConstraint = validationHelper.createExplicitListConstraint(
+                    new String[]{"INCOMPLETE_SENTENCES", "TEXT_COMPLETION", "READING_COMPREHENSION"}
+            );
+            DataValidation sectionTitleValidation = validationHelper.createValidation(sectionTitleConstraint, sectionTitleRange);
+            sectionTitleValidation.setShowErrorBox(true);
+            sectionTitleValidation.createErrorBox("Invalid Input", "Please select a valid section title from the dropdown.");
+            sheet.addValidationData(sectionTitleValidation);
+
+            // QuestionLevel dropdown (column 5, starting from row 2)
+            CellRangeAddressList questionLevelRange = new CellRangeAddressList(2, 1000, 5, 5);
+            DataValidationConstraint questionLevelConstraint = validationHelper.createExplicitListConstraint(
+                    new String[]{"BEGINNER", "INTERMEDIATE", "ADVANCED"}
+            );
+            DataValidation questionLevelValidation = validationHelper.createValidation(questionLevelConstraint, questionLevelRange);
+            questionLevelValidation.setShowErrorBox(true);
+            questionLevelValidation.createErrorBox("Invalid Input", "Please select a valid question level from the dropdown.");
+            sheet.addValidationData(questionLevelValidation);
 
             Object[][] exampleData = {
                     //Part 5
@@ -65,14 +134,14 @@ public class DataProcessingController {
                     },
                     // Part 7 Question 2
                     {
-                        "1", "Office Maintenance Schedule Announcement", "Dear Employees,\\nDue to scheduled maintenance, our office at 789 Elm Road will be closed from July 14 to July 15, 2025. All critical tasks must be finalized by July 11, and sensitive documents should be stored in the secure vault. Remote work is authorized during the closure. The office reopens on July 16. For urgent concerns, contact the facilities team at facilities@company.com or call 555-0123.\\n\\nSincerely,\\nFacilities Department",
+                        "2", "Office Maintenance Schedule Announcement", "Dear Employees,\\nDue to scheduled maintenance, our office at 789 Elm Road will be closed from July 14 to July 15, 2025. All critical tasks must be finalized by July 11, and sensitive documents should be stored in the secure vault. Remote work is authorized during the closure. The office reopens on July 16. For urgent concerns, contact the facilities team at facilities@company.com or call 555-0123.\\n\\nSincerely,\\nFacilities Department",
                             "READING_COMPREHENSION", "MULTIPLE_CHOICE", "INTERMEDIATE", "By when must critical tasks be completed?",
                             "July 10, 2025;July 11, 2025;July 14, 2025;July 15, 2025", "July 11, 2025",
                             "The passage states that all critical tasks must be finalized by July 11."
                     },
                     // Part 7 Question 3
                     {
-                        "1", "Office Maintenance Schedule Announcement", "Dear Employees,\\nDue to scheduled maintenance, our office at 789 Elm Road will be closed from July 14 to July 15, 2025. All critical tasks must be finalized by July 11, and sensitive documents should be stored in the secure vault. Remote work is authorized during the closure. The office reopens on July 16. For urgent concerns, contact the facilities team at facilities@company.com or call 555-0123.\\n\\nSincerely,\\nFacilities Department",
+                        "3", "Office Maintenance Schedule Announcement", "Dear Employees,\\nDue to scheduled maintenance, our office at 789 Elm Road will be closed from July 14 to July 15, 2025. All critical tasks must be finalized by July 11, and sensitive documents should be stored in the secure vault. Remote work is authorized during the closure. The office reopens on July 16. For urgent concerns, contact the facilities team at facilities@company.com or call 555-0123.\\n\\nSincerely,\\nFacilities Department",
                             "READING_COMPREHENSION", "MULTIPLE_CHOICE", "ADVANCED", "Where should sensitive documents be stored?",
                             "In desk drawers;In the secure vault;On shared drives;With the facilities team", "In the secure vault",
                             "The passage instructs employees to store sensitive documents in the secure vault."
@@ -80,15 +149,19 @@ public class DataProcessingController {
             };
 
             for (int i = 0; i < exampleData.length; i++) {
-                Row row = sheet.createRow(i + 1);
+                Row row = sheet.createRow(i + 2); // Start from row 2 (after header and constraint rows)
                 for (int j = 0; j < exampleData[i].length; j++) {
                     row.createCell(j).setCellValue(exampleData[i][j].toString());
                 }
             }
 
-            // Auto-size các cột cho đẹp
+            // Auto-size columns for better readability
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
+                // Ensure minimum width for better visibility
+                if (sheet.getColumnWidth(i) < 3000) {
+                    sheet.setColumnWidth(i, 3000);
+                }
             }
 
             // Ghi workbook ra response

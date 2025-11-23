@@ -111,7 +111,7 @@ public class DataProcessingService {
                 // Tạo Question
                 Question question = new Question();
                 question.setQuestionNumber(passageNumber != null && !passageNumber.isEmpty() ? passageNumber : String.valueOf(i));
-                question.setSectionTitle(sectionTitleStr);
+                question.setSectionTitle(sectionTitle.getValue());
                 question.setType(questionType);
                 question.setLevel(questionLevel);
                 question.setQuestionText(questionText);

@@ -33,6 +33,12 @@ public class WritingService {
         return writingRepository.findAll();
     }
 
+    // Hiển thị tất cả các bài viết với phân trang
+    public Page<Writing> getAllWritingsPageable(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        return writingRepository.findAll(pageable);
+    }
+
     // Tìm kiếm bài viết theo ID
     public Optional<Writing> getWritingById(Long id) {
         return writingRepository.findById(id);
@@ -103,19 +109,26 @@ public class WritingService {
         Row guideRow = sheet.createRow(1);
         guideRow.createCell(0).setCellValue("Nhập tiêu đề ngắn gọn cho đề writing (Tiếng Anh)");
         guideRow.createCell(1).setCellValue("Mô tả chi tiết yêu cầu viết (Tiếng Anh)");
-        guideRow.createCell(2).setCellValue("Chỉ cho phép nhập y chang 1 trong các Level: BEGINNER, INTERMEDIATE, ADVANCED");
+        guideRow.createCell(2).setCellValue("Chọn Level từ dropdown");
         guideRow.createCell(3).setCellValue("URL ảnh minh họa (có thể để trống)");
 
         for (int i = 0; i < 4; i++) {
             guideRow.getCell(i).setCellStyle(guideStyle);
         }
 
-        // Ví dụ
-        Row exampleRow = sheet.createRow(2);
-        exampleRow.createCell(0).setCellValue("My Dream House");
-        exampleRow.createCell(1).setCellValue("Write about your dream house, describe its rooms, location, and why you like it.");
-        exampleRow.createCell(2).setCellValue("BEGINNER");
-        exampleRow.createCell(3).setCellValue("https://example.com/house.png");
+        // Tạo dropdown cho cột Level (cột C, index 2)
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(
+                new String[]{"BEGINNER", "INTERMEDIATE", "ADVANCED"}
+        );
+        
+        // Áp dụng dropdown từ dòng 2 đến dòng 1000 cho cột Level
+        org.apache.poi.ss.util.CellRangeAddressList addressList = 
+                new org.apache.poi.ss.util.CellRangeAddressList(2, 1000, 2, 2);
+        DataValidation dataValidation = validationHelper.createValidation(constraint, addressList);
+        dataValidation.setShowErrorBox(true);
+        dataValidation.createErrorBox("Lỗi", "Vui lòng chọn một trong các giá trị: BEGINNER, INTERMEDIATE, ADVANCED");
+        sheet.addValidationData(dataValidation);
 
         for (int i = 0; i < 4; i++) {
             sheet.autoSizeColumn(i);
@@ -138,8 +151,8 @@ public class WritingService {
         Workbook workbook = new XSSFWorkbook(file.getInputStream());
         Sheet sheet = workbook.getSheetAt(0);
 
-        // Bỏ qua 3 dòng đầu
-        for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+        // Bỏ qua 2 dòng đầu (header và hướng dẫn)
+        for (int i = 2; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
 

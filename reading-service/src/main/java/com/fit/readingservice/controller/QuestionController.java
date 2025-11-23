@@ -76,4 +76,14 @@ public class QuestionController {
     ) {
         return questionService.searchQuestionsSmart(sectionTitle, keyword, page, size);
     }
+
+    // Update question by id
+    @PutMapping("/{id}")
+    public ResponseEntity<Question> updateQuestion(
+            @PathVariable Long id,
+            @RequestBody Question updatedQuestion
+    ) {
+        Question question = questionService.updateQuestion(id, updatedQuestion);
+        return ResponseEntity.ok(question);
+    }
 }

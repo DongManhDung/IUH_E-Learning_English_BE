@@ -31,6 +31,16 @@ public class WritingController {
     public List<Writing> getAllWritings() {
         return writingService.getAllWritings();
     }
+
+    // Hiển thị toàn bộ bài viết có phân trang
+    @GetMapping("/get-all-writings-with-pagination")
+    public ResponseEntity<Page<Writing>> getAllWritingsWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<Writing> result = writingService.getAllWritingsPageable(page, size);
+        return ResponseEntity.ok(result);
+    }
+
     @GetMapping("/get-writings-by-level-with-pagination")
     public ResponseEntity<Page<Writing>> getAllLevelPagination(
             @RequestParam String level,
@@ -145,5 +155,7 @@ public class WritingController {
         // Gom dữ liệu gửi cho AI
         return writingService.prepareWritingForAI(writing, userContent);
     }
+
+    
 
 }
