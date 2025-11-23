@@ -18,6 +18,12 @@ public class ConversationController {
         return conversationService.getAllConversations();
     }
 
+    // Thêm conversation mới
+    @PostMapping("/create")
+    public Conversation createConversation(@RequestBody Conversation conversation, @RequestParam("testId") Long testId) {
+        return conversationService.createConversation(conversation, testId);
+    }
+
     // Hiển thị conversation theo id
     @GetMapping("/{id}")
     public Conversation getConversationById(@PathVariable("id") Long id) {

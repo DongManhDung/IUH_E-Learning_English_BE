@@ -18,4 +18,6 @@ public interface TestRepository extends JpaRepository<Test, Long> {
     @Query("SELECT new com.fit.listeningservice.dto.TestSummaryDTO(t.id, t.testTitle, t.part) " +
             "FROM Test t JOIN t.partContainer p WHERE p.part = :part")
     List<TestSummaryDTO> findTestSummariesByPart(@Param("part") String part);
+
+    Optional<Test> findByTestTitleAndPart(String testTitle, String part);
 }

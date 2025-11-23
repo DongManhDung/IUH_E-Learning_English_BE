@@ -61,7 +61,7 @@ public class QuestionController {
     // Dành cho học viên đã đăng ký
     // Lấy tất cả các question theo part name và testId
     @GetMapping("/by-part-and-test/learner")
-    public List<QuestionDTO> getQuestionsByPartAndTest(
+    public Object getQuestionsByPartAndTest(
             @RequestParam("part") String part,
             @RequestParam("testId") Long testId
     ) {

@@ -52,4 +52,11 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query(value = "SELECT * FROM question ORDER BY RANDOM() LIMIT 1", nativeQuery = true)
     Question findRandomQuestion();
 
+    @Query("SELECT q FROM Question q " +
+            " JOIN q.conversation c " +
+            " JOIN c.test t " +
+            " JOIN t.partContainer p " +
+            " WHERE t.id = :testId AND p.part = :part")
+    List<Question> findQuestionsByTestAndPart(String part, Long testId);
+
 }

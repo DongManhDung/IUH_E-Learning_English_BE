@@ -9,7 +9,7 @@ import requests
 
 # Third-party Imports
 from fastapi import FastAPI, HTTPException, Body
-from fastapi.middleware.cors import CORSMiddleware
+# from fastapi.middleware.cors import CORSMiddleware  # Removed - handled by API Gateway
 from pydantic import BaseModel
 import google.generativeai as genai
 from openai import OpenAI
@@ -40,14 +40,19 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS Middleware Configuration
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS Middleware Configuration - REMOVED
+# API Gateway handles CORS at port 8080
+# All requests should go through API Gateway:
+# - http://localhost:8080/ai-service/writing-eval
+# - http://localhost:8080/ai-service/query
+# - http://localhost:8080/ai-service/custom-eval
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=["*"],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
 
 # ====================================================
 # PYDANTIC MODELS

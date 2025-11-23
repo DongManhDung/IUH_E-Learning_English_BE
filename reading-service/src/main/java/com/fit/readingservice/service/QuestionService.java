@@ -1,9 +1,16 @@
 package com.fit.readingservice.service;
 
+import com.fit.readingservice.constant.QuestionLevel;
+import com.fit.readingservice.constant.SectionTitle;
 import com.fit.readingservice.entity.Item;
 import com.fit.readingservice.entity.Question;
+import com.fit.readingservice.repository.ItemRepository;
 import com.fit.readingservice.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -13,6 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QuestionService {
     private final QuestionRepository questionRepository;
+    private final ItemRepository itemRepository;
 
     // Gợi ý các từ vựng quan trọng theo questionId
     public List<String> getImportantWordsForQuestion(Long questionId) {
@@ -90,5 +98,121 @@ public class QuestionService {
     public Question getQuestionById(Long id) {
         return questionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Question not found with id: " + id));
+    }
+
+    // Lấy Page theo sectionTitle nhưng áp dụng logic phân loại
+    public Object getBySectionSmart(SectionTitle sectionTitle, int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        // PART 5 → trả Page<Question>
+        if (sectionTitle == SectionTitle.INCOMPLETE_SENTENCES) {
+            return questionRepository.findBySectionTitle(sectionTitle.getValue(), pageable);
+        }
+
+        // PART 6 + PART 7 → trả Page<Item>
+        return itemRepository.findBySection_SectionTitle(sectionTitle, pageable);
+    }
+
+    // Lọc question theo sectionTitle và level với phân trang
+    public Object getBySectionAndLevel(
+            SectionTitle sectionTitle,
+            QuestionLevel level,
+            int page,
+            int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        // ---- CASE 1: PART 5 → phân trang theo Question ----
+        if (sectionTitle == SectionTitle.INCOMPLETE_SENTENCES) {
+
+            if (level == null) {
+                return questionRepository.findBySectionTitle(
+                        sectionTitle.getValue(),
+                        pageable
+                );
+            }
+
+            return questionRepository.findBySectionTitleAndLevel(
+                    sectionTitle.getValue(),
+                    level,
+                    pageable
+            );
+        }
+
+        // ---- CASE 2: PART 6 & 7 → phân trang theo Item ----
+        Page<Item> itemPage =
+                itemRepository.findBySection_SectionTitle(sectionTitle, pageable);
+
+        // Lọc câu hỏi bên trong dựa theo level
+        if (level != null) {
+            itemPage.forEach(item -> {
+                List<Question> filtered = item.getQuestions()
+                        .stream()
+                        .filter(q -> q.getLevel() == level)
+                        .toList();
+                item.setQuestions(filtered);
+            });
+        }
+
+        return itemPage;
+    }
+
+    // Tìm kiếm thông minh
+    public Object searchQuestionsSmart(
+            SectionTitle sectionTitle,
+            String keyword,
+            int page,
+            int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        // Part 5 → tìm trực tiếp trong Question
+        if (sectionTitle == SectionTitle.INCOMPLETE_SENTENCES) {
+
+            if (keyword == null || keyword.isEmpty()) {
+                return questionRepository.findBySectionTitle(
+                        sectionTitle.getValue(),
+                        pageable
+                );
+            }
+
+            return questionRepository.findBySectionTitleAndQuestionTextContainingIgnoreCase(
+                    sectionTitle.getValue(),
+                    keyword,
+                    pageable
+            );
+        }
+
+        // Part 6 & 7 → tìm trong Item rồi lọc question bên trong
+        Page<Item> itemPage =
+                itemRepository.findBySection_SectionTitle(sectionTitle, pageable);
+
+        if (keyword == null || keyword.isEmpty()) {
+            return itemPage;
+        }
+
+        // Lọc question theo keyword
+        List<Item> filteredItems = itemPage.getContent()
+                .stream()
+                .map(item -> {
+                    List<Question> matched = item.getQuestions()
+                            .stream()
+                            .filter(q ->
+                                    q.getQuestionText() != null &&
+                                            q.getQuestionText().toLowerCase().contains(keyword.toLowerCase())
+                            )
+                            .toList();
+
+                    if (matched.isEmpty()) return null;
+
+                    item.setQuestions(matched);
+                    return item;
+                })
+                .filter(Objects::nonNull)
+                .toList();
+
+        // Tạo Page mới sau khi lọc
+        return new PageImpl<>(filteredItems, pageable, filteredItems.size());
     }
 }

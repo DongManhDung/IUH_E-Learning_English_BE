@@ -20,6 +20,12 @@ public class TestController {
         return testService.getAllTestss();
     }
 
+    // Thêm test mới
+    @PostMapping("/create")
+    public Test createTest(@RequestBody Test test, @RequestParam("partId") Long partId) {
+        return testService.createTest(test, partId);
+    }
+
     // Hiển thị test theo id
     @GetMapping("/{id}")
     public Test getTestById(@PathVariable("id") Long id) {
