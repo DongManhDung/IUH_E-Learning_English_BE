@@ -215,4 +215,17 @@ public class QuestionService {
         // Tạo Page mới sau khi lọc
         return new PageImpl<>(filteredItems, pageable, filteredItems.size());
     }
+
+    // Update question theo ID
+    public Question updateQuestion(Long id, Question updatedQuestion) {
+        Question existingQuestion = questionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Question not found with id: " + id));
+
+        existingQuestion.setQuestionText(updatedQuestion.getQuestionText());
+        existingQuestion.setOptions(updatedQuestion.getOptions());
+        existingQuestion.setCorrectAnswer(updatedQuestion.getCorrectAnswer());
+        existingQuestion.setLevel(updatedQuestion.getLevel());
+
+        return questionRepository.save(existingQuestion);
+    }
 }
