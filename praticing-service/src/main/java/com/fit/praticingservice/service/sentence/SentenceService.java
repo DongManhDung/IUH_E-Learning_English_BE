@@ -9,6 +9,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,6 +28,15 @@ public class SentenceService {
     // Lấy tất cả các câu
     public List<Sentence> getAllSentences() {
         return sentenceRepository.findAll();
+    }
+
+    // Lấy tất cả các câu với phân trang
+    public Page<Sentence> getAllSentencesWithPagination(int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return sentenceRepository.findAll(pageable);
     }
 
     // Lấy câu theo ID
@@ -66,6 +79,47 @@ public class SentenceService {
     // Tìm kiếm từ và lọc theo level
     public List<Sentence> searchSentences(Level level, String keyword) {
         return sentenceRepository.searchByLevelAndKeyword(level, keyword);
+    }
+
+    // Tìm kiếm câu theo keyword với phân trang
+    public Page<Sentence> searchSentencesByKeywordWithPagination(String keyword, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Sentence> allSentences = sentenceRepository.findAll();
+        List<Sentence> filteredSentences = allSentences.stream()
+            .filter(sentence -> 
+                sentence.getEnglishSentence().toLowerCase().contains(keyword.toLowerCase()) ||
+                sentence.getVietnameseTranslation().toLowerCase().contains(keyword.toLowerCase())
+            )
+            .toList();
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), filteredSentences.size());
+        
+        List<Sentence> pageContent = filteredSentences.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, filteredSentences.size());
+    }
+
+    // Lọc câu theo level với phân trang
+    public Page<Sentence> getSentencesByLevelWithPagination(Level level, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Sentence> allSentences = sentenceRepository.findAll();
+        List<Sentence> filteredSentences = allSentences.stream()
+            .filter(sentence -> sentence.getLevel() == level)
+            .toList();
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), filteredSentences.size());
+        
+        List<Sentence> pageContent = filteredSentences.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, filteredSentences.size());
     }
 
     // Tạo 20 topic + từ khóa tương ứng
@@ -126,6 +180,42 @@ public class SentenceService {
         return result;
     }
 
+    // Lấy câu theo topic người dùng chọn với phân trang
+    public Page<Sentence> getSentencesByTopicWithPagination(String userTopic, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Sentence> sentences = sentenceRepository.findAll();
+        List<Sentence> result = new ArrayList<>();
+
+        for (Sentence s : sentences) {
+            String text = (s.getEnglishSentence() + " " + s.getVietnameseTranslation()).toLowerCase();
+            String detectedTopic = "General";
+
+            for (Map.Entry<String, List<String>> entry : topicKeywords.entrySet()) {
+                for (String keyword : entry.getValue()) {
+                    if (text.contains(keyword.toLowerCase())) {
+                        detectedTopic = entry.getKey();
+                        break;
+                    }
+                }
+                if (!detectedTopic.equals("General")) break;
+            }
+
+            if (detectedTopic.equalsIgnoreCase(userTopic)) {
+                result.add(s);
+            }
+        }
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), result.size());
+        
+        List<Sentence> pageContent = result.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, result.size());
+    }
+
 
     // Lấy ngẫu nhiên 1 câu theo topic người dùng chọn
     public Sentence getRandomSentenceByTopic(String userTopic) {
@@ -171,7 +261,7 @@ public class SentenceService {
         Row guideRow = sheet.createRow(1);
         guideRow.createCell(0).setCellValue("Nhập câu tiếng Anh đầy đủ, tránh viết tắt");
         guideRow.createCell(1).setCellValue("Nhập nghĩa tiếng Việt chính xác, ngắn gọn");
-        guideRow.createCell(2).setCellValue("Nhập y nguyên một trong các giá trị: BEGINNER, INTERMEDIATE, ADVANCED");
+        guideRow.createCell(2).setCellValue("Chọn level từ dropdown");
         for (int i = 0; i < 3; i++) {
             guideRow.getCell(i).setCellStyle(highlightStyle);
         }
@@ -181,6 +271,20 @@ public class SentenceService {
         exampleRow.createCell(0).setCellValue("I am learning English.");
         exampleRow.createCell(1).setCellValue("Tôi đang học tiếng Anh.");
         exampleRow.createCell(2).setCellValue("BEGINNER");
+
+        // Tạo dropdown cho cột Level (cột thứ 3, index = 2)
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(
+                new String[]{"BEGINNER", "INTERMEDIATE", "ADVANCED"}
+        );
+        
+        // Áp dụng dropdown từ dòng 3 đến 1000
+        org.apache.poi.ss.util.CellRangeAddressList addressList = 
+                new org.apache.poi.ss.util.CellRangeAddressList(2, 1000, 2, 2);
+        DataValidation dataValidation = validationHelper.createValidation(constraint, addressList);
+        dataValidation.setSuppressDropDownArrow(true);
+        dataValidation.setShowErrorBox(true);
+        sheet.addValidationData(dataValidation);
 
         // Đóng băng
         sheet.createFreezePane(0, 2);
@@ -203,7 +307,7 @@ public class SentenceService {
             Sheet sheet = workbook.getSheetAt(0);
 
             // Bỏ qua 3 dòng đầu
-            for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+            for (int i = 2; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 

@@ -8,6 +8,10 @@ import com.fit.praticingservice.repository.WordRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +30,15 @@ public class WordService {
     // Hiển thị tất cả các từ
     public List<Word> getAllWords() {
         return wordRepository.findAll();
+    }
+
+    // Hiển thị tất cả các từ với phân trang
+    public Page<Word> getAllWordsWithPagination(int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return wordRepository.findAll(pageable);
     }
 
     // Lấy từ theo ID

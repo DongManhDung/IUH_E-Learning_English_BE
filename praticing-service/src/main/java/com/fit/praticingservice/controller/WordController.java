@@ -18,6 +18,7 @@ import com.fit.praticingservice.service.word.exercise.WordMultipleChoiceService;
 import com.fit.praticingservice.service.word.exercise.WordScrambleService;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -46,6 +47,16 @@ public class WordController {
     @GetMapping("/all")
     public List<Word> getAllWords() {
         return wordService.getAllWords();
+    }
+
+    // Hiển thị tất cả các từ với phân trang
+    @GetMapping("/all-with-pagination")
+    public Page<Word> getAllWordsWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return wordService.getAllWordsWithPagination(page, size, sortBy, sortDirection);
     }
 
     // Lấy từ theo ID

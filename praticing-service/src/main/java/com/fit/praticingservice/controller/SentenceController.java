@@ -14,6 +14,7 @@ import com.fit.praticingservice.service.sentence.SentenceService;
 import com.fit.praticingservice.service.sentence.exercise.*;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,6 +50,16 @@ public class SentenceController {
     @GetMapping("/all")
     private List<Sentence> getAllSentences() {
         return sentenceService.getAllSentences();
+    }
+
+    // Lấy tất cả các câu với phân trang
+    @GetMapping("/all-with-pagination")
+    public Page<Sentence> getAllSentencesWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return sentenceService.getAllSentencesWithPagination(page, size, sortBy, sortDirection);
     }
 
     // Lấy câu theo ID
@@ -100,10 +111,43 @@ public class SentenceController {
         return sentenceService.searchSentences(level, keyword);
     }
 
+    // Tìm kiếm câu theo keyword với phân trang
+    @GetMapping("/search-by-keyword-with-pagination")
+    public Page<Sentence> searchByKeywordWithPagination(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return sentenceService.searchSentencesByKeywordWithPagination(keyword, page, size, sortBy, sortDirection);
+    }
+
+    // Lọc câu theo level với phân trang
+    @GetMapping("/filter-by-level-with-pagination")
+    public Page<Sentence> filterByLevelWithPagination(
+            @RequestParam Level level,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return sentenceService.getSentencesByLevelWithPagination(level, page, size, sortBy, sortDirection);
+    }
+
     // Tự động gom sentence thành 1 bản đồ topic
     @GetMapping("/get-sentences-by-topic")
     public List<Sentence> getSentencesByTopic(@RequestParam String topic) {
         return sentenceService.getSentencesByTopic(topic);
+    }
+
+    // Lấy câu theo topic với phân trang
+    @GetMapping("/get-sentences-by-topic-with-pagination")
+    public Page<Sentence> getSentencesByTopicWithPagination(
+            @RequestParam String topic,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return sentenceService.getSentencesByTopicWithPagination(topic, page, size, sortBy, sortDirection);
     }
 
     // Lấy tất cả các topic

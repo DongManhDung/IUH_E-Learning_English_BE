@@ -6,6 +6,7 @@ import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.service.grammar.GrammarService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,16 @@ public class GrammarController {
     @GetMapping("/all")
     public List<Grammar> getAll() {
         return grammarService.getAllGrammar();
+    }
+
+    // Lấy tất cả ngữ pháp với phân trang
+    @GetMapping("/all-with-pagination")
+    public Page<Grammar> getAllWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.getAllGrammarWithPagination(page, size, sortBy, sortDirection);
     }
 
     // Lấy ngữ pháp theo ID
