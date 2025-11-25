@@ -7,6 +7,8 @@ import com.fit.speakingservice.entity.ToeicSpeaking;
 import com.fit.speakingservice.repository.ToeicSpeakingRepository;
 import com.fit.speakingservice.service.component.AssemblyAIClient;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +28,11 @@ public class ToeicSpeakingService {
     // Tạo các phương thức CRUD cơ bản
     public List<ToeicSpeaking> getAll() {
         return toeicSpeakingRepository.findAll();
+    }
+
+    // Phương thức lấy tất cả TOEIC speaking với phân trang
+    public Page<ToeicSpeaking> getAllWithPagination(Pageable pageable) {
+        return toeicSpeakingRepository.findAll(pageable);
     }
 
     public ToeicSpeaking getById(Long id) {
@@ -62,6 +69,31 @@ public class ToeicSpeakingService {
         }
         Random random = new Random();
         return list.get(random.nextInt(list.size()));
+    }
+
+    // Phương thức lọc TOEIC speaking theo QuestionType với phân trang
+    public Page<ToeicSpeaking> getByQuestionTypeWithPagination(QuestionType questionType, Pageable pageable) {
+        return toeicSpeakingRepository.findByQuestionType(questionType, pageable);
+    }
+
+    // Phương thức tìm kiếm theo keyword trong questionContent với phân trang
+    public Page<ToeicSpeaking> searchByKeyword(String keyword, Pageable pageable) {
+        return toeicSpeakingRepository.findByQuestionContentContainingIgnoreCase(keyword, pageable);
+    }
+
+    // Phương thức tìm kiếm theo keyword và QuestionType với phân trang
+    public Page<ToeicSpeaking> searchByKeywordAndType(String keyword, QuestionType questionType, Pageable pageable) {
+        return toeicSpeakingRepository.findByQuestionContentContainingIgnoreCaseAndQuestionType(keyword, questionType, pageable);
+    }
+
+    // Phương thức lọc TOEIC speaking theo Level với phân trang
+    public Page<ToeicSpeaking> getByLevelWithPagination(com.fit.speakingservice.constant.Level level, Pageable pageable) {
+        return toeicSpeakingRepository.findByQuestionLevel(level, pageable);
+    }
+
+    // Phương thức lọc TOEIC speaking theo Level và QuestionType với phân trang
+    public Page<ToeicSpeaking> getByLevelAndTypeWithPagination(com.fit.speakingservice.constant.Level level, QuestionType questionType, Pageable pageable) {
+        return toeicSpeakingRepository.findByQuestionLevelAndQuestionType(level, questionType, pageable);
     }
 
     // Phương thức chấm điểm phần thi nói của thí sinh gọi sang OpenAIService
