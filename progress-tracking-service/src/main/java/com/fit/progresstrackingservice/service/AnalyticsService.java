@@ -296,23 +296,26 @@ public class AnalyticsService {
     }
     
     /**
-     * Tính current streak đơn giản
+     * Tính current streak - chuỗi ngày học liên tục tính đến hôm nay
+     * Streak bắt đầu từ hôm nay và đếm ngược cho đến khi gặp ngày không học
      */
     private Integer calculateCurrentStreak(String userId) {
-        // Implementation đơn giản - có thể cải thiện
         int streak = 0;
         LocalDate currentDate = LocalDate.now();
         
+        // Kiểm tra từ hôm nay trở về trước
         for (int i = 0; i < 365; i++) {
-            LocalDateTime startOfDay = currentDate.minusDays(i).atStartOfDay();
-            LocalDateTime endOfDay = currentDate.minusDays(i).atTime(23, 59, 59);
+            LocalDate checkDate = currentDate.minusDays(i);
+            LocalDateTime startOfDay = checkDate.atStartOfDay();
+            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
             
-            // Kiểm tra có hoạt động học tập nào trong ngày không
             boolean hasActivity = hasStudyActivityOnDate(userId, startOfDay, endOfDay);
             
             if (hasActivity) {
                 streak++;
             } else {
+                // Nếu là ngày đầu tiên (hôm nay) mà không có activity, streak = 0
+                // Nếu không phải ngày đầu, dừng đếm
                 break;
             }
         }
@@ -321,11 +324,35 @@ public class AnalyticsService {
     }
     
     /**
-     * Tính longest streak
+     * Tính longest streak - chuỗi ngày học liên tục dài nhất trong lịch sử
+     * Quét toàn bộ lịch sử học tập để tìm streak dài nhất
      */
     private Integer calculateLongestStreak(String userId) {
-        // Placeholder - implementation đơn giản
-        return calculateCurrentStreak(userId);
+        int longestStreak = 0;
+        int currentStreakCount = 0;
+        LocalDate currentDate = LocalDate.now();
+        
+        // Quét ngược từ hôm nay về 365 ngày trước (hoặc có thể mở rộng)
+        for (int i = 0; i < 365; i++) {
+            LocalDate checkDate = currentDate.minusDays(i);
+            LocalDateTime startOfDay = checkDate.atStartOfDay();
+            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
+            
+            boolean hasActivity = hasStudyActivityOnDate(userId, startOfDay, endOfDay);
+            
+            if (hasActivity) {
+                currentStreakCount++;
+                // Cập nhật longest nếu current streak lớn hơn
+                if (currentStreakCount > longestStreak) {
+                    longestStreak = currentStreakCount;
+                }
+            } else {
+                // Reset streak khi gặp ngày không học
+                currentStreakCount = 0;
+            }
+        }
+        
+        return longestStreak;
     }
     
     /**

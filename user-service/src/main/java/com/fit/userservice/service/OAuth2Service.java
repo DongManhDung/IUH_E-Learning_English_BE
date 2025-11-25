@@ -1,6 +1,7 @@
 package com.fit.userservice.service;
 
 import com.fit.userservice.constant.PredefinedRole;
+import com.fit.userservice.constant.UserLevel;
 import com.fit.userservice.dto.response.GoogleUserInfo;
 import com.fit.userservice.dto.response.TokenResponse;
 import com.fit.userservice.entity.Role;
@@ -248,6 +249,7 @@ public class OAuth2Service {
                 .fullname(googleUserInfo.getName())
                 // .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Random password
                 .dob(LocalDate.of(2000, 1, 1)) // Default DOB
+                .userLevel(UserLevel.UNDETERMINED)
                 .roles(roles)
                 .build();
         
