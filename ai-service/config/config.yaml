@@ -1,0 +1,25 @@
+gemini:
+  api_key: ""  # Will be loaded from GEMINI_API_KEY environment variable
+  model: "gemini-2.5-flash"  # Model working với API v1beta
+
+embedding_model:
+  name: "text-embedding-004"  # Đổi về model embedding chính thức
+  vector_size: 768
+
+qdrant:
+  host: "http://qdrant:6333" # Sử dụng container name thay vì localhost
+  collection_name: "my_document_collection"
+  course_collection_name: "course_collection"  # Collection riêng cho course data
+  threshold: 0.5
+  max_results: 5
+  course_threshold: 0.6  # Threshold riêng cho course search
+  course_max_results: 10  # Max results cho course search
+
+data_input:
+  path: "/app/data"  # Đường dẫn đến file JSON chứa dữ liệu đầu vào
+  course_data_file: "data_course.json"  # File chứa dữ liệu khóa học
+  
+course_processing:
+  chunk_size: 300  # Kích thước chunk cho course content
+  enable_course_search: true  # Bật tìm kiếm trong course data
+  combine_results: true  # Kết hợp kết quả từ cả FAQ và course data

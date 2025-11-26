@@ -100,7 +100,9 @@ def load_data(file_path):
 
 def get_embedding(text):
     """Giữ nguyên model embedding theo yêu cầu"""
-    client = genai.Client(api_key=config["gemini"]["api_key"])
+    # Get API key from environment variable or config
+    api_key = os.getenv("GEMINI_API_KEY") or config["gemini"]["api_key"]
+    client = genai.Client(api_key=api_key)
     result = client.models.embed_content(
         model=embedding_model_name,
         contents=text

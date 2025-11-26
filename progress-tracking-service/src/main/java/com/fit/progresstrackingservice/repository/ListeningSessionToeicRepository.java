@@ -25,6 +25,11 @@ public class ListeningSessionToeicRepository {
         getTable().putItem(session);
         return session;
     }
+    public List<ListeningToeicSession> getAllListeningSessions() {
+        DynamoDbTable<ListeningToeicSession> table = enhancedClient.table(
+                "ListeningToeicSession", TableSchema.fromBean(ListeningToeicSession.class));
+        return table.scan().items().stream().collect(Collectors.toList());
+    }
     public Optional<ListeningToeicSession> findById(Long id) {
         ListeningToeicSession session = getTable().getItem(Key.builder()
                 .partitionValue(id)

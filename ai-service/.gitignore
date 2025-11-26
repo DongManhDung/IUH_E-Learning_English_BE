@@ -1,3 +1,38 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Config files with sensitive data
 config/*
+!config/config.yaml
+
+# Qdrant storage
 qdrant_storage/*
+
+# Python cache
 */__pycache__/
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

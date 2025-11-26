@@ -152,7 +152,8 @@ def main():
         return
     
     # Tạo embeddings
-    api_key = config["gemini"]["api_key"]
+    # Get API key from environment variable or config
+    api_key = os.getenv("GEMINI_API_KEY") or config["gemini"]["api_key"]
     model_name = config["embedding_model"]["name"]
     
     print(" Tạo embeddings cho course data...")
