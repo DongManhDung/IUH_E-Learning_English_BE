@@ -67,10 +67,32 @@ public class GrammarController {
         return grammarService.searchGrammarByKeyword(keyword);
     }
 
+    // Tìm kiếm ngữ pháp theo từ khóa với phân trang
+    @GetMapping("/search-with-pagination")
+    public Page<Grammar> searchWithPagination(
+            @RequestParam("keyword") String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.searchGrammarByKeywordWithPagination(keyword, page, size, sortBy, sortDirection);
+    }
+
     // Phân loại theo grammarCategory
     @GetMapping("/get-grammar-by-category")
     public List<Grammar> getByCategory(@RequestParam("category") String category) {
         return grammarService.getGrammarByCategory(category);
+    }
+
+    // Lọc ngữ pháp theo category với phân trang
+    @GetMapping("/get-grammar-by-category-with-pagination")
+    public Page<Grammar> getByCategoryWithPagination(
+            @RequestParam("category") String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.getGrammarByCategoryWithPagination(category, page, size, sortBy, sortDirection);
     }
 
     //Lấy các dữ liệu grammarCategory có trong enum GrammarCategory

@@ -93,11 +93,83 @@ public class GrammarService {
         return grammarRepository.searchByKeyword(keyword);
     }
 
+    // Tìm kiếm ngữ pháp theo từ khóa với phân trang
+    public Page<Grammar> searchGrammarByKeywordWithPagination(String keyword, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Grammar> searchResults = grammarRepository.searchByKeyword(keyword);
+        
+        // Áp dụng sorting
+        searchResults = searchResults.stream()
+            .sorted((g1, g2) -> {
+                int comparison = 0;
+                switch(sortBy) {
+                    case "id":
+                        comparison = g1.getId().compareTo(g2.getId());
+                        break;
+                    case "titleVietnamse":
+                        comparison = g1.getTitleVietnamse().compareTo(g2.getTitleVietnamse());
+                        break;
+                    case "titleEnglish":
+                        comparison = g1.getTitleEnglish().compareTo(g2.getTitleEnglish());
+                        break;
+                    default:
+                        comparison = g1.getId().compareTo(g2.getId());
+                }
+                return sortDirection.equalsIgnoreCase("desc") ? -comparison : comparison;
+            })
+            .toList();
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), searchResults.size());
+        
+        List<Grammar> pageContent = searchResults.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, searchResults.size());
+    }
+
     // Phân loại theo grammarCategory
     public List<Grammar> getGrammarByCategory(String category) {
         return grammarRepository.findAll().stream()
                 .filter(grammar -> grammar.getGrammarCategory().getDisplayName().equalsIgnoreCase(category))
                 .toList();
+    }
+
+    // Lọc ngữ pháp theo category với phân trang
+    public Page<Grammar> getGrammarByCategoryWithPagination(String category, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Grammar> categoryResults = grammarRepository.findAll().stream()
+                .filter(grammar -> grammar.getGrammarCategory().name().equalsIgnoreCase(category))
+                .sorted((g1, g2) -> {
+                    int comparison = 0;
+                    switch(sortBy) {
+                        case "id":
+                            comparison = g1.getId().compareTo(g2.getId());
+                            break;
+                        case "titleVietnamse":
+                            comparison = g1.getTitleVietnamse().compareTo(g2.getTitleVietnamse());
+                            break;
+                        case "titleEnglish":
+                            comparison = g1.getTitleEnglish().compareTo(g2.getTitleEnglish());
+                            break;
+                        default:
+                            comparison = g1.getId().compareTo(g2.getId());
+                    }
+                    return sortDirection.equalsIgnoreCase("desc") ? -comparison : comparison;
+                })
+                .toList();
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), categoryResults.size());
+        
+        List<Grammar> pageContent = categoryResults.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, categoryResults.size());
     }
 
     // Lấy các dữ liệu grammarCategory có trong enum GrammarCategory
@@ -128,7 +200,7 @@ public class GrammarService {
 
         // Hướng dẫn chi tiết
         Row guideRow = sheet.createRow(1);
-        guideRow.createCell(0).setCellValue("Chỉ được viết y nguyên 1 trong: STATEMENT hoặc TENSE");
+        guideRow.createCell(0).setCellValue("Loại ngữ pháp: Chọn STATEMENT hoặc TENSE");
         guideRow.createCell(1).setCellValue("Tiêu đề ngữ pháp bằng tiếng Việt");
         guideRow.createCell(2).setCellValue("Tiêu đề ngữ pháp bằng tiếng Anh");
         guideRow.createCell(3).setCellValue("Mô tả chi tiết ngữ pháp");
@@ -166,6 +238,21 @@ public class GrammarService {
             sheet.autoSizeColumn(i);
         }
 
+        // Tạo dropdown cho cột Grammar Category
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(
+                new String[]{"STATEMENT", "TENSE"}
+        );
+        
+        // Áp dụng dropdown cho toàn bộ cột A (từ hàng 2 trở đi - sau example row)
+        org.apache.poi.ss.util.CellRangeAddressList addressList = 
+                new org.apache.poi.ss.util.CellRangeAddressList(2, 1000, 0, 0);
+        DataValidation dataValidation = validationHelper.createValidation(constraint, addressList);
+        dataValidation.setShowErrorBox(true);
+        dataValidation.setErrorStyle(DataValidation.ErrorStyle.STOP);
+        dataValidation.createErrorBox("Invalid Input", "Please select STATEMENT or TENSE from the dropdown list.");
+        sheet.addValidationData(dataValidation);
+
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=grammar_template.xlsx");
         ServletOutputStream outputStream = response.getOutputStream();
@@ -181,7 +268,7 @@ public class GrammarService {
         Sheet sheet = workbook.getSheetAt(0);
 
         // Bỏ header và dòng hướng dẫn (2 dòng đầu)
-        for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+        for (int i = 2; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
 
