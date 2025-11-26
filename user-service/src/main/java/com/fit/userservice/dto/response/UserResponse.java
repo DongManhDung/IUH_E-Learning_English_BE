@@ -26,6 +26,7 @@ public class UserResponse {
 
     String fullname;
     LocalDate dob;
+    String avatarurl;
 
     String phoneNumber;
     int points;

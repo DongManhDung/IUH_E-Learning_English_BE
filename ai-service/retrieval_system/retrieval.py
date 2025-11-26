@@ -28,10 +28,19 @@ course_collection_name = config["qdrant"]["course_collection_name"]
 
 embedding_model_name = config["embedding_model"]["name"]
 
+# Get Gemini API key from environment variable (priority) or fallback to config
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    GEMINI_API_KEY = config["gemini"]["api_key"]
+    if not GEMINI_API_KEY or GEMINI_API_KEY == "":
+        raise ValueError("GEMINI_API_KEY not found in environment variables or config file!")
+
+print(f"🔑 Using Gemini API Key: {GEMINI_API_KEY[:20]}...{GEMINI_API_KEY[-10:] if len(GEMINI_API_KEY) > 30 else ''}")
+
 def get_embedding(text):
     """Tạo embedding cho text"""
     try:
-        genai_client = genai.Client(api_key=config["gemini"]["api_key"])
+        genai_client = genai.Client(api_key=GEMINI_API_KEY)
         result = genai_client.models.embed_content(
             model=embedding_model_name,
             contents=text

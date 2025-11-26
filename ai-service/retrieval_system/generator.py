@@ -7,12 +7,21 @@ CONFIG_PATH = os.path.join(os.path.dirname(__file__), "../config/config.yaml")
 # Load config
 with open(CONFIG_PATH, "r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
-# Tải cấu hình từ tệp config.yaml
-with open(CONFIG_PATH, "r", encoding="utf-8") as file:
-    config = yaml.safe_load(file)
+
+# Đọc API key từ environment variable (ưu tiên) hoặc config file
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+if not GEMINI_API_KEY:
+    print("⚠️ GEMINI_API_KEY not found in environment, trying config file...")
+    GEMINI_API_KEY = config.get("gemini", {}).get("api_key")
+
+if not GEMINI_API_KEY:
+    raise ValueError("❌ GEMINI_API_KEY not found in environment or config file!")
+
+print(f"🔑 Using Gemini API Key: {GEMINI_API_KEY[:20]}...{GEMINI_API_KEY[-10:]}")
 
 # Thiết lập API key cho Google Gemini
-genai.configure(api_key=config["gemini"]["api_key"])
+genai.configure(api_key=GEMINI_API_KEY)
 
 # Khởi tạo model Gemini
 model = genai.GenerativeModel(config["gemini"]["model"])

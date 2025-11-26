@@ -30,6 +30,11 @@ public class ReadingSessionToeicRepository {
         getTable().putItem(session);
         return session;
     }
+    public List<ReadingToeicSession> getAllReadingSessions() {
+        DynamoDbTable<ReadingToeicSession> table = enhancedClient.table(
+                "ReadingToeicSession", TableSchema.fromBean(ReadingToeicSession.class));
+        return table.scan().items().stream().collect(Collectors.toList());
+    }
 
     /**
      * Tìm session theo ID
