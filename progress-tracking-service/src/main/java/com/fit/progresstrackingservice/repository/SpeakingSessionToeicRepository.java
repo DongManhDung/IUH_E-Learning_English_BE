@@ -27,6 +27,12 @@ public class SpeakingSessionToeicRepository {
         getTable().putItem(session);
         return session;
     }
+    public List<SpeakingToeicSession> getAllSpeakingSessions() {
+        DynamoDbTable<SpeakingToeicSession> table = enhancedClient.table(
+                "SpeakingToeicSession", TableSchema.fromBean(SpeakingToeicSession.class));
+        return table.scan().items().stream().collect(Collectors.toList());
+    }
+
 
     /**
      * Tìm session theo ID

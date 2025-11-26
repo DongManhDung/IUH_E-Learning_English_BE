@@ -21,7 +21,7 @@ public interface UserMapper {
 
 
     @Mapping(target = "roles", ignore = true)
-
+    @Mapping(source = "avatarurl", target = "avatarurl", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
 }

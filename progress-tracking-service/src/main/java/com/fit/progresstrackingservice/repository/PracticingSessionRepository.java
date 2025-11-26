@@ -28,7 +28,11 @@ public class PracticingSessionRepository {
     private DynamoDbTable<PracticingSession> getTable() {
         return enhancedClient.table(TABLE_NAME, TableSchema.fromBean(PracticingSession.class));
     }
-    
+    public List<PracticingSession> getAllPracticingSessions() {
+        DynamoDbTable<PracticingSession> table = enhancedClient.table(
+                "PracticingSession", TableSchema.fromBean(PracticingSession.class));
+        return table.scan().items().stream().collect(Collectors.toList());
+    }
     /**
      * Lưu hoặc cập nhật practicing session
      */

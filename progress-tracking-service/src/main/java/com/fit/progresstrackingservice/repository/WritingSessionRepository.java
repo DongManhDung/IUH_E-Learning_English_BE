@@ -42,6 +42,11 @@ public class WritingSessionRepository {
         getTable().putItem(session);
         return session;
     }
+    public List<WritingSession> getAllWritingSessions() {
+        DynamoDbTable<WritingSession> table = enhancedClient.table(
+                "WritingSession", TableSchema.fromBean(WritingSession.class));
+        return table.scan().items().stream().collect(Collectors.toList());
+    }
     
     /**
      * Tìm session theo ID
