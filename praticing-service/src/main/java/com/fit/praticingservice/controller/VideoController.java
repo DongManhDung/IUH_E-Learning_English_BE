@@ -65,6 +65,17 @@ public class VideoController {
         return videoService.getVideosByLevel(levelName);
     }
 
+    // Lấy video theo level với phân trang
+    @GetMapping("/get-video-by-level-with-pagination")
+    public Page<Video> getVideosByLevelWithPagination(
+            @RequestParam("levelName") String levelName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.getVideosByLevelWithPagination(levelName, page, size, sortBy, sortDirection);
+    }
+
     // Lấy tất cả các category không trùng lặp
     @GetMapping("/get-all-categories")
     public List<String> getCategories() {
@@ -77,13 +88,44 @@ public class VideoController {
         return videoService.findVideosByCategory(category);
     }
 
+    // Lấy video theo category với phân trang
+    @GetMapping("/get-video-by-category-with-pagination")
+    public Page<Video> getVideosByCategoryWithPagination(
+            @RequestParam("category") String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.getVideosByCategoryWithPagination(category, page, size, sortBy, sortDirection);
+    }
+
     // Lấy video theo thời lượng
     @GetMapping("/get-video-by-duration")
-    public List<Video> filterVideosByMaxDuration(
-            @RequestParam int max
-    ) {
+    public List<Video> filterVideosByMaxDuration(@RequestParam int max) {
         // min mặc định = 0
         return videoService.filterByMaxDuration(max);
+    }
+
+    // Lấy video theo thời lượng với phân trang
+    @GetMapping("/get-video-by-duration-with-pagination")
+    public Page<Video> filterVideosByMaxDurationWithPagination(
+            @RequestParam int max,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.filterByMaxDurationWithPagination(max, page, size, sortBy, sortDirection);
+    }
+
+    // Tìm kiếm video theo keyword với phân trang
+    @GetMapping("/search-videos-by-keyword-with-pagination")
+    public Page<Video> searchVideosByKeyword(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.searchVideosByKeyword(keyword, page, size, sortBy, sortDirection);
     }
 
     // Tải excel mẫu

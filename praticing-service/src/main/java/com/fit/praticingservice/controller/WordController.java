@@ -89,10 +89,38 @@ public class WordController {
         return wordService.searchWords(keyword);
     }
 
+    // Tìm kiếm từ theo keyword với phân trang
+    @GetMapping("/search-with-pagination")
+    public Page<Word> searchWordsWithPagination(
+            @RequestParam("keyword") String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return wordService.searchWordsWithPagination(keyword, page, size, sortBy, sortDirection);
+    }
+
+    // Lấy tất cả các part of speech
+    @GetMapping("/part-of-speech/all")
+    public List<Map<String, String>> getAllPartOfSpeech() {
+        return wordService.getAllPartOfSpeech();
+    }
+
     // Lọc từ theo từ loại bao gồm cả tiếng Anh và tiếng Việt
     @GetMapping("/get-words-by-part-of-speech-or-vn")
     public List<Word> filterByPartOfSpeech(@RequestParam("keyword") String keyword) {
         return wordService.getWordsByPartOfSpeech(keyword);
+    }
+
+    // Lọc từ theo từ loại với phân trang
+    @GetMapping("/filter-by-part-of-speech-with-pagination")
+    public Page<Word> filterByPartOfSpeechWithPagination(
+            @RequestParam("partOfSpeech") String partOfSpeech,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return wordService.getWordsByPartOfSpeechWithPagination(partOfSpeech, page, size, sortBy, sortDirection);
     }
 
     // Tìm kiếm từ đúng 100%
