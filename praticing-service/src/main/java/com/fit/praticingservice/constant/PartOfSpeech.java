@@ -1,23 +1,29 @@
 package com.fit.praticingservice.constant;
 
 public enum PartOfSpeech {
-    NOUN("Noun"),
-    VERB("Verb"),
-    ADJECTIVE("Adjective"),
-    ADVERB("Adverb"),
-    PREPOSITION("Preposition"),
-    DETERMINER("Determiner"),
-    PRONOUN("Pronoun"),
-    CONJUNCTION("Conjunction"),
-    INTERJECTION("Interjection");
+    NOUN("Noun", "Danh từ"),
+    VERB("Verb", "Động từ"),
+    ADJECTIVE("Adjective", "Tính từ"),
+    ADVERB("Adverb", "Trạng từ"),
+    PREPOSITION("Preposition", "Giới từ"),
+    DETERMINER("Determiner", "Hạn định từ"),
+    PRONOUN("Pronoun", "Đại từ"),
+    CONJUNCTION("Conjunction", "Liên từ"),
+    INTERJECTION("Interjection", "Thán từ");
 
     private final String displayName;
+    private final String vietnameseTranslation;
 
-     PartOfSpeech() {
-        this.displayName = this.name().charAt(0) + this.name().substring(1).toLowerCase();
+    PartOfSpeech(String displayName, String vietnameseTranslation) {
+        this.displayName = displayName;
+        this.vietnameseTranslation = vietnameseTranslation;
     }
 
-    PartOfSpeech(String displayName) {
-        this.displayName = displayName;
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public String getVietnameseTranslation() {
+        return vietnameseTranslation;
     }
 }

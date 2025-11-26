@@ -6,6 +6,7 @@ import com.fit.praticingservice.entity.Grammar;
 import com.fit.praticingservice.service.grammar.GrammarService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,16 @@ public class GrammarController {
     @GetMapping("/all")
     public List<Grammar> getAll() {
         return grammarService.getAllGrammar();
+    }
+
+    // Lấy tất cả ngữ pháp với phân trang
+    @GetMapping("/all-with-pagination")
+    public Page<Grammar> getAllWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.getAllGrammarWithPagination(page, size, sortBy, sortDirection);
     }
 
     // Lấy ngữ pháp theo ID
@@ -56,10 +67,32 @@ public class GrammarController {
         return grammarService.searchGrammarByKeyword(keyword);
     }
 
+    // Tìm kiếm ngữ pháp theo từ khóa với phân trang
+    @GetMapping("/search-with-pagination")
+    public Page<Grammar> searchWithPagination(
+            @RequestParam("keyword") String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.searchGrammarByKeywordWithPagination(keyword, page, size, sortBy, sortDirection);
+    }
+
     // Phân loại theo grammarCategory
     @GetMapping("/get-grammar-by-category")
     public List<Grammar> getByCategory(@RequestParam("category") String category) {
         return grammarService.getGrammarByCategory(category);
+    }
+
+    // Lọc ngữ pháp theo category với phân trang
+    @GetMapping("/get-grammar-by-category-with-pagination")
+    public Page<Grammar> getByCategoryWithPagination(
+            @RequestParam("category") String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return grammarService.getGrammarByCategoryWithPagination(category, page, size, sortBy, sortDirection);
     }
 
     //Lấy các dữ liệu grammarCategory có trong enum GrammarCategory

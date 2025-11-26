@@ -5,6 +5,7 @@ import com.fit.praticingservice.entity.Video;
 import com.fit.praticingservice.service.video.VideoService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,6 +23,16 @@ public class VideoController {
     @GetMapping("/all")
     public Object getAllVideos() {
         return videoService.getAllVideos();
+    }
+
+    // Lấy tất cả video với phân trang
+    @GetMapping("/all-with-pagination")
+    public Page<Video> getAllVideosWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.getAllVideosWithPagination(page, size, sortBy, sortDirection);
     }
 
     // Lấy video theo ID
@@ -54,6 +65,17 @@ public class VideoController {
         return videoService.getVideosByLevel(levelName);
     }
 
+    // Lấy video theo level với phân trang
+    @GetMapping("/get-video-by-level-with-pagination")
+    public Page<Video> getVideosByLevelWithPagination(
+            @RequestParam("levelName") String levelName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.getVideosByLevelWithPagination(levelName, page, size, sortBy, sortDirection);
+    }
+
     // Lấy tất cả các category không trùng lặp
     @GetMapping("/get-all-categories")
     public List<String> getCategories() {
@@ -66,13 +88,44 @@ public class VideoController {
         return videoService.findVideosByCategory(category);
     }
 
+    // Lấy video theo category với phân trang
+    @GetMapping("/get-video-by-category-with-pagination")
+    public Page<Video> getVideosByCategoryWithPagination(
+            @RequestParam("category") String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.getVideosByCategoryWithPagination(category, page, size, sortBy, sortDirection);
+    }
+
     // Lấy video theo thời lượng
     @GetMapping("/get-video-by-duration")
-    public List<Video> filterVideosByMaxDuration(
-            @RequestParam int max
-    ) {
+    public List<Video> filterVideosByMaxDuration(@RequestParam int max) {
         // min mặc định = 0
         return videoService.filterByMaxDuration(max);
+    }
+
+    // Lấy video theo thời lượng với phân trang
+    @GetMapping("/get-video-by-duration-with-pagination")
+    public Page<Video> filterVideosByMaxDurationWithPagination(
+            @RequestParam int max,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.filterByMaxDurationWithPagination(max, page, size, sortBy, sortDirection);
+    }
+
+    // Tìm kiếm video theo keyword với phân trang
+    @GetMapping("/search-videos-by-keyword-with-pagination")
+    public Page<Video> searchVideosByKeyword(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        return videoService.searchVideosByKeyword(keyword, page, size, sortBy, sortDirection);
     }
 
     // Tải excel mẫu

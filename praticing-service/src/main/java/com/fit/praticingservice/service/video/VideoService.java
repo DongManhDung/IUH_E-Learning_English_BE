@@ -9,6 +9,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,6 +33,15 @@ public class VideoService {
     // Lấy tất cả video
     public Object getAllVideos() {
         return videoRepository.findAll();
+    }
+
+    // Lấy tất cả video với phân trang
+    public Page<Video> getAllVideosWithPagination(int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.findAll(pageable);
     }
 
     // Lấy video theo ID
@@ -96,6 +109,31 @@ public class VideoService {
         return videoRepository.findByLevel(level);
     }
 
+    // Lấy video theo level với phân trang
+    public Page<Video> getVideosByLevelWithPagination(String levelName, int page, int size, String sortBy, String sortDirection) {
+        Level level;
+
+        switch(levelName.toUpperCase()) {
+            case "BEGINNER":
+                level = Level.BEGINNER;
+                break;
+            case "INTERMEDIATE":
+                level = Level.INTERMEDIATE;
+                break;
+            case "ADVANCED":
+                level = Level.ADVANCED;
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown level: " + levelName);
+        }
+
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.findByLevel(level, pageable);
+    }
+
     // Lấy tất cả các category không trùng lặp
     public List<String> getAllCategories() {
         List<String> rawCategories = videoRepository.findAllCategoriesRaw();
@@ -118,6 +156,24 @@ public class VideoService {
     // Tìm video theo category
     public List<Video> findVideosByCategory(String category) {
         return videoRepository.findByCategoryContaining(category);
+    }
+
+    // Lấy video theo category với phân trang
+    public Page<Video> getVideosByCategoryWithPagination(String category, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.findByCategoryContaining(category, pageable);
+    }
+
+    // Tìm kiếm video theo keyword với phân trang
+    public Page<Video> searchVideosByKeyword(String keyword, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.searchByKeyword(keyword, pageable);
     }
 
     // Tìm video theo thời lượng
@@ -152,6 +208,29 @@ public class VideoService {
                 .collect(Collectors.toList());
     }
 
+    // Lọc video theo thời lượng với phân trang
+    public Page<Video> filterByMaxDurationWithPagination(int maxSeconds, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Video> filteredVideos = videoRepository.findAll().stream()
+                .filter(v -> durationToSeconds(v.getDuration()) <= maxSeconds)
+                .sorted((v1, v2) -> {
+                    int diff1 = maxSeconds - durationToSeconds(v1.getDuration());
+                    int diff2 = maxSeconds - durationToSeconds(v2.getDuration());
+                    return Integer.compare(diff1, diff2);
+                })
+                .collect(Collectors.toList());
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), filteredVideos.size());
+        
+        List<Video> pageContent = filteredVideos.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, filteredVideos.size());
+    }
+
     // Tải excel template về
     public void generateVideoTemplate(HttpServletResponse response) throws IOException {
         Workbook workbook = new XSSFWorkbook();
@@ -181,9 +260,9 @@ public class VideoService {
                 "Nhập tên video (bắt buộc)",
                 "Mô tả chi tiết về video",
                 "Link gốc nếu có",
-                "Nhập y nguyên 1 trong các giá trị trong đây [BEGINNER, INTERMEDIATE, ADVANCED]",
-                "Chủ đề video",
-                "Thời lượng video, ví dụ 5:30",
+                "Chọn từ dropdown: BEGINNER, INTERMEDIATE hoặc ADVANCED",
+                "Chủ đề video (nhiều chủ đề cách nhau bằng dấu chấm phẩy, ví dụ: Business; Career)",
+                "Thời lượng video (nhập số giây hoặc mm:ss, ví dụ: 20 hoặc 5:30)",
                 "URL video thực tế",
                 "URL ảnh đại diện video"
         };
@@ -200,10 +279,25 @@ public class VideoService {
         exampleRow.createCell(1).setCellValue("Tell people at work that you are happy to see them.");
         exampleRow.createCell(2).setCellValue("https://www.englishcentral.com/video/39730");
         exampleRow.createCell(3).setCellValue("BEGINNER");
-        exampleRow.createCell(4).setCellValue("Business | Career");
-        exampleRow.createCell(5).setCellValue("00:20");
+        exampleRow.createCell(4).setCellValue("Business; Career");
+        exampleRow.createCell(5).setCellValue("20");
         exampleRow.createCell(6).setCellValue("https://cdna.englishcentral.com/dialogs/39730/videoh264_39730_20220304042744.mp4");
         exampleRow.createCell(7).setCellValue("https://cdna.englishcentral.com/dialogs/39730/demopicture_39730_20220304115002.jpg");
+
+        // Tạo dropdown cho cột Level (cột D, index 3)
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(
+                new String[]{"BEGINNER", "INTERMEDIATE", "ADVANCED"}
+        );
+        
+        // Áp dụng dropdown từ dòng 3 đến dòng 1000
+        org.apache.poi.ss.util.CellRangeAddressList addressList = 
+                new org.apache.poi.ss.util.CellRangeAddressList(2, 1000, 3, 3);
+        DataValidation dataValidation = validationHelper.createValidation(constraint, addressList);
+        dataValidation.setShowErrorBox(true);
+        dataValidation.setErrorStyle(DataValidation.ErrorStyle.STOP);
+        dataValidation.createErrorBox("Lỗi", "Vui lòng chọn một trong các giá trị: BEGINNER, INTERMEDIATE, ADVANCED");
+        sheet.addValidationData(dataValidation);
 
         for (int i = 0; i < headers.length; i++) {
             sheet.autoSizeColumn(i);
@@ -227,7 +321,7 @@ public class VideoService {
         Sheet sheet = workbook.getSheetAt(0);
 
         // Bắt đầu đọc từ dòng ví dụ (dòng 3)
-        for (int rowIndex = 3; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+        for (int rowIndex = 2; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             Row row = sheet.getRow(rowIndex);
             if (row == null) continue;
 
@@ -249,13 +343,42 @@ public class VideoService {
                     throw new IllegalArgumentException("Level phải là BEGINNER, INTERMEDIATE hoặc ADVANCED");
                 }
 
-                video.setCategory(getCellStringValue(row.getCell(4)));
-
-                String duration = getCellStringValue(row.getCell(5));
-                if (!duration.matches("\\d{1,2}:\\d{2}(:\\d{2})?")) {
-                    throw new IllegalArgumentException("Duration phải có định dạng mm:ss hoặc hh:mm:ss");
+                // Chuyển đổi dấu chấm phẩy thành dấu | cho category
+                String category = getCellStringValue(row.getCell(4));
+                if (!category.isEmpty()) {
+                    // Tách theo dấu chấm phẩy, trim từng phần, rồi nối lại với " | "
+                    String[] parts = category.split(";");
+                    StringBuilder formattedCategory = new StringBuilder();
+                    for (int i = 0; i < parts.length; i++) {
+                        String trimmed = parts[i].trim();
+                        if (!trimmed.isEmpty()) {
+                            if (formattedCategory.length() > 0) {
+                                formattedCategory.append(" | ");
+                            }
+                            formattedCategory.append(trimmed);
+                        }
+                    }
+                    category = formattedCategory.toString();
                 }
-                video.setDuration(duration);
+                video.setCategory(category);
+
+                // Xử lý duration: chấp nhận số giây hoặc định dạng mm:ss/hh:mm:ss
+                String durationInput = getCellStringValue(row.getCell(5));
+                String formattedDuration;
+                
+                if (durationInput.matches("\\d+")) {
+                    // Nếu chỉ là số (giây), format thành mm:ss
+                    int totalSeconds = Integer.parseInt(durationInput);
+                    int minutes = totalSeconds / 60;
+                    int seconds = totalSeconds % 60;
+                    formattedDuration = String.format("%02d:%02d", minutes, seconds);
+                } else if (durationInput.matches("\\d{1,2}:\\d{2}(:\\d{2})?")) {
+                    // Nếu đã đúng định dạng mm:ss hoặc hh:mm:ss
+                    formattedDuration = durationInput;
+                } else {
+                    throw new IllegalArgumentException("Duration phải là số giây (ví dụ: 20) hoặc định dạng mm:ss/hh:mm:ss");
+                }
+                video.setDuration(formattedDuration);
 
                 String videoUrl = getCellStringValue(row.getCell(6));
                 if (!videoUrl.isEmpty()) validateURL(videoUrl);

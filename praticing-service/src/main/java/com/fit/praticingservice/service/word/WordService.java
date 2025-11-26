@@ -7,15 +7,18 @@ import com.fit.praticingservice.entity.Word;
 import com.fit.praticingservice.repository.WordRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,6 +29,15 @@ public class WordService {
     // Hiển thị tất cả các từ
     public List<Word> getAllWords() {
         return wordRepository.findAll();
+    }
+
+    // Hiển thị tất cả các từ với phân trang
+    public Page<Word> getAllWordsWithPagination(int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return wordRepository.findAll(pageable);
     }
 
     // Lấy từ theo ID
@@ -68,9 +80,49 @@ public class WordService {
         return wordRepository.findByNameContainingIgnoreCase(keyword);
     }
 
+    // Tìm kiếm từ theo keyword với phân trang
+    public Page<Word> searchWordsWithPagination(String keyword, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return wordRepository.findByNameContainingIgnoreCase(keyword, pageable);
+    }
+
+    // Lấy tất cả các part of speech (enum và giá trị tiếng Việt)
+    public List<Map<String, String>> getAllPartOfSpeech() {
+        List<Map<String, String>> partOfSpeechList = new ArrayList<>();
+        for (PartOfSpeech pos : PartOfSpeech.values()) {
+            Map<String, String> posMap = new HashMap<>();
+            posMap.put("enum", pos.name());
+            posMap.put("displayName", pos.getDisplayName());
+            posMap.put("vietnameseTranslation", pos.getVietnameseTranslation());
+            partOfSpeechList.add(posMap);
+        }
+        return partOfSpeechList;
+    }
+
     // Lọc theo từ loại, bao gồm cả tìm kiếm theo bản dịch tiếng Việt
     public List<Word> getWordsByPartOfSpeech(String partOfSpeech) {
         return wordRepository.searchByPartOfSpeechOrVn(partOfSpeech);
+    }
+
+    // Lọc theo từ loại với phân trang
+    public Page<Word> getWordsByPartOfSpeechWithPagination(String partOfSpeech, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        // Chuyển đổi string sang enum nếu cần
+        PartOfSpeech pos;
+        try {
+            pos = PartOfSpeech.valueOf(partOfSpeech.toUpperCase());
+            return wordRepository.findByPartOfSpeech(pos, pageable);
+        } catch (IllegalArgumentException e) {
+            // Nếu không phải enum hợp lệ, tìm theo bản dịch tiếng Việt
+            return wordRepository.searchByPartOfSpeechOrVnWithPagination(partOfSpeech, pageable);
+        }
     }
 
     // Tìm kiếm từ đúng 100%
@@ -129,8 +181,8 @@ public class WordService {
 
             String[] guides = {
                     "Nhập từ vựng tiếng Anh, ví dụ: apple, run",
-                    "Nhập y chang loại từ 1 - trong 9: NOUN, VERB, ADJECTIVE, ADVERB, PRONOUN, PREPOSITION, CONJUNCTION, INTERJECTION, DETERMINER",
-                    "Dịch loại từ sang tiếng Việt, ví dụ: Danh từ, Động từ",
+                    "Chọn loại từ từ dropdown list",
+                    "Cột này tự động điền, KHÔNG ĐƯỢC chỉnh sửa",
                     "Nghĩa tiếng Việt của từ",
                     "Ví dụ câu tiếng Anh minh họa từ",
                     "Dịch ví dụ tiếng Anh sang tiếng Việt"
@@ -146,10 +198,82 @@ public class WordService {
             Row exampleRow = sheet.createRow(2);
             exampleRow.createCell(0).setCellValue("apple");
             exampleRow.createCell(1).setCellValue("NOUN");
-            exampleRow.createCell(2).setCellValue("Danh từ");
+            // Cột 2 sẽ có formula, tạo sau
             exampleRow.createCell(3).setCellValue("quả táo");
             exampleRow.createCell(4).setCellValue("I eat an apple every day.");
             exampleRow.createCell(5).setCellValue("Tôi ăn một quả táo mỗi ngày.");
+
+            // Tạo dropdown list cho cột loại từ (cột B, index 1)
+            DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+            DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(
+                new String[]{"NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN", "PREPOSITION", "CONJUNCTION", "INTERJECTION", "DETERMINER"}
+            );
+            // Áp dụng cho 1000 dòng (từ dòng 2 trở đi - bao gồm cả example row, vì 0,1 là header, guide)
+            CellRangeAddressList addressList = new CellRangeAddressList(2, 1000, 1, 1);
+            DataValidation dataValidation = validationHelper.createValidation(constraint, addressList);
+            dataValidation.setShowErrorBox(true);
+            dataValidation.setErrorStyle(DataValidation.ErrorStyle.STOP);
+            dataValidation.createErrorBox("Lỗi nhập liệu", "Vui lòng chọn một loại từ hợp lệ từ dropdown list.");
+            sheet.addValidationData(dataValidation);
+
+            // Tạo formula tự động điền cột dịch loại từ (cột C, index 2) - BẮT ĐẦU TỪ DÒNG 2
+            // POI: rowIdx=2 tương ứng với Excel row 3 (vì Excel bắt đầu từ 1)
+            // Formula cần tham chiếu đúng dòng Excel: rowIdx+1
+            for (int rowIdx = 2; rowIdx <= 1000; rowIdx++) {
+                Row row = sheet.getRow(rowIdx);
+                if (row == null) {
+                    row = sheet.createRow(rowIdx);
+                }
+                Cell cell = row.createCell(2);
+                int excelRowNum = rowIdx + 1; // Chuyển POI index sang Excel row number
+                String formula = String.format(
+                    "IF(B%d=\"NOUN\",\"Danh từ\",IF(B%d=\"VERB\",\"Động từ\",IF(B%d=\"ADJECTIVE\",\"Tính từ\",IF(B%d=\"ADVERB\",\"Trạng từ\",IF(B%d=\"PRONOUN\",\"Đại từ\",IF(B%d=\"PREPOSITION\",\"Giới từ\",IF(B%d=\"CONJUNCTION\",\"Liên từ\",IF(B%d=\"INTERJECTION\",\"Thán từ\",IF(B%d=\"DETERMINER\",\"Hạn định từ\",\"\")))))))))",
+                    excelRowNum, excelRowNum, excelRowNum, excelRowNum, excelRowNum, excelRowNum, excelRowNum, excelRowNum, excelRowNum
+                );
+                cell.setCellFormula(formula);
+            }
+
+            // Bảo vệ cột dịch loại từ (cột C) không cho chỉnh sửa
+            CellStyle lockedStyle = workbook.createCellStyle();
+            lockedStyle.setLocked(true);
+            lockedStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            lockedStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            
+            // Áp dụng style cho cột C (từ dòng 1 để bao gồm guide row và example row)
+            for (int rowIdx = 1; rowIdx <= 1000; rowIdx++) {
+                Row row = sheet.getRow(rowIdx);
+                if (row == null) {
+                    row = sheet.createRow(rowIdx);
+                }
+                Cell cell = row.getCell(2);
+                if (cell == null) {
+                    cell = row.createCell(2);
+                }
+                cell.setCellStyle(lockedStyle);
+            }
+
+            // Unlock các cột khác
+            CellStyle unlockedStyle = workbook.createCellStyle();
+            unlockedStyle.setLocked(false);
+            
+            for (int rowIdx = 2; rowIdx <= 1000; rowIdx++) {
+                Row row = sheet.getRow(rowIdx);
+                if (row == null) {
+                    row = sheet.createRow(rowIdx);
+                }
+                for (int colIdx = 0; colIdx < headers.length; colIdx++) {
+                    if (colIdx != 2) { // Bỏ qua cột C
+                        Cell cell = row.getCell(colIdx);
+                        if (cell == null) {
+                            cell = row.createCell(colIdx);
+                        }
+                        cell.setCellStyle(unlockedStyle);
+                    }
+                }
+            }
+
+            // Bảo vệ sheet nhưng cho phép chọn ô và format
+            sheet.protectSheet("password");
 
             // Tự động chỉnh độ rộng cột
             for (int i = 0; i < headers.length; i++) {
@@ -175,8 +299,8 @@ public class WordService {
 
             Sheet sheet = workbook.getSheetAt(0);
 
-            // Bỏ 3 dòng đầu
-            for (int i = 3; i <= sheet.getLastRowNum(); i++) {
+            // Bỏ 2 dòng đầu (header và guide), bắt đầu từ dòng 2 (example row)
+            for (int i = 2; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 
