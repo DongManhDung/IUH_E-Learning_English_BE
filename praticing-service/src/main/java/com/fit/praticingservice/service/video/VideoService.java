@@ -109,6 +109,31 @@ public class VideoService {
         return videoRepository.findByLevel(level);
     }
 
+    // Lấy video theo level với phân trang
+    public Page<Video> getVideosByLevelWithPagination(String levelName, int page, int size, String sortBy, String sortDirection) {
+        Level level;
+
+        switch(levelName.toUpperCase()) {
+            case "BEGINNER":
+                level = Level.BEGINNER;
+                break;
+            case "INTERMEDIATE":
+                level = Level.INTERMEDIATE;
+                break;
+            case "ADVANCED":
+                level = Level.ADVANCED;
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown level: " + levelName);
+        }
+
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.findByLevel(level, pageable);
+    }
+
     // Lấy tất cả các category không trùng lặp
     public List<String> getAllCategories() {
         List<String> rawCategories = videoRepository.findAllCategoriesRaw();
@@ -131,6 +156,24 @@ public class VideoService {
     // Tìm video theo category
     public List<Video> findVideosByCategory(String category) {
         return videoRepository.findByCategoryContaining(category);
+    }
+
+    // Lấy video theo category với phân trang
+    public Page<Video> getVideosByCategoryWithPagination(String category, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.findByCategoryContaining(category, pageable);
+    }
+
+    // Tìm kiếm video theo keyword với phân trang
+    public Page<Video> searchVideosByKeyword(String keyword, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return videoRepository.searchByKeyword(keyword, pageable);
     }
 
     // Tìm video theo thời lượng
@@ -163,6 +206,29 @@ public class VideoService {
                     return Integer.compare(diff1, diff2);
                 })
                 .collect(Collectors.toList());
+    }
+
+    // Lọc video theo thời lượng với phân trang
+    public Page<Video> filterByMaxDurationWithPagination(int maxSeconds, int page, int size, String sortBy, String sortDirection) {
+        Sort sort = sortDirection.equalsIgnoreCase("desc") 
+            ? Sort.by(sortBy).descending() 
+            : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        List<Video> filteredVideos = videoRepository.findAll().stream()
+                .filter(v -> durationToSeconds(v.getDuration()) <= maxSeconds)
+                .sorted((v1, v2) -> {
+                    int diff1 = maxSeconds - durationToSeconds(v1.getDuration());
+                    int diff2 = maxSeconds - durationToSeconds(v2.getDuration());
+                    return Integer.compare(diff1, diff2);
+                })
+                .collect(Collectors.toList());
+        
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), filteredVideos.size());
+        
+        List<Video> pageContent = filteredVideos.subList(start, end);
+        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable, filteredVideos.size());
     }
 
     // Tải excel template về
@@ -240,7 +306,7 @@ public class VideoService {
         Sheet sheet = workbook.getSheetAt(0);
 
         // Bắt đầu đọc từ dòng ví dụ (dòng 3)
-        for (int rowIndex = 3; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+        for (int rowIndex = 2; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             Row row = sheet.getRow(rowIndex);
             if (row == null) continue;
 
