@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: sapassword
-    command: ["postgres"]
+    command: ["postgres", "-c", "config_file=/var/lib/postgresql/data/postgresql.conf"]
     ports:
       - "5432:5432"
     networks:
