@@ -8,6 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FlashcardDTO {
+    private Long id;
     private String word;
     private String partOfSpeech;
     private String partOfSpeechVn;

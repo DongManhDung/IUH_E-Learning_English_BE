@@ -138,6 +138,7 @@ public class WordService {
 
         return randomWord.stream()
                 .map(word -> new FlashcardDTO(
+                        word.getId(),
                         word.getName(),
                         word.getPartOfSpeech().name(),
                         word.getPartOfSpeechVnTranslation(),
