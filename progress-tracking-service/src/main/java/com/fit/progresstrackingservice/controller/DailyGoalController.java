@@ -116,7 +116,7 @@ public class DailyGoalController {
     }
     
     /**
-     * Lấy streak học tập của user
+     * OPTIMIZED: Lấy streak học tập của user
      * GET /progress-tracking/api/daily-goal/user/{userId}/streak
      */
     @GetMapping("/user/{userId}/streak")
@@ -126,24 +126,50 @@ public class DailyGoalController {
         try {
             log.info("Bắt đầu tính streak cho user: {}", userId);
             
-            // Tính current streak và longest streak
-            int currentStreak = calculateCurrentStreak(userId);
-            int longestStreak = calculateLongestStreak(userId);
+            // OPTIMIZATION: Fetch tất cả sessions 1 lần duy nhất
+            LocalDateTime farPast = LocalDateTime.of(2020, 1, 1, 0, 0);
+            LocalDateTime now = LocalDateTime.now();
             
-            // Lấy chi tiết các ngày học trong streak hiện tại
-            List<LocalDate> streakDates = getStreakDates(userId, currentStreak);
+            var listeningSessions = listeningSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
+            var speakingSessions = speakingSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
+            var writingSessions = writingSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
+            var readingSessions = readingSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
+            var practicingSessions = practicingSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
             
-            // Tính tổng thời gian học trong streak
-            int totalStudyMinutes = calculateTotalStreakMinutes(userId, streakDates);
+            log.debug("Đã fetch sessions: listening={}, speaking={}, writing={}, reading={}, practicing={}", 
+                    listeningSessions.size(), speakingSessions.size(), writingSessions.size(),
+                    readingSessions.size(), practicingSessions.size());
             
-            // Tính thời gian bắt đầu và kết thúc streak
-            LocalDate streakStartDate = streakDates.isEmpty() ? null : streakDates.get(streakDates.size() - 1);
-            LocalDate streakEndDate = streakDates.isEmpty() ? null : streakDates.get(0);
+            // Tạo Set các ngày có activity từ sessions
+            java.util.Set<LocalDate> activityDates = new java.util.TreeSet<>();
+            listeningSessions.forEach(s -> { if (s.getStartTime() != null) activityDates.add(s.getStartTime().toLocalDate()); });
+            speakingSessions.forEach(s -> { if (s.getStartTime() != null) activityDates.add(s.getStartTime().toLocalDate()); });
+            writingSessions.forEach(s -> { if (s.getStartTime() != null) activityDates.add(s.getStartTime().toLocalDate()); });
+            readingSessions.forEach(s -> { if (s.getStartTime() != null) activityDates.add(s.getStartTime().toLocalDate()); });
+            practicingSessions.forEach(s -> { if (s.getStartTime() != null) activityDates.add(s.getStartTime().toLocalDate()); });
+            
+            log.debug("Tổng số ngày có activity: {}", activityDates.size());
+            
+            // Tính current streak và longest streak từ activityDates
+            int currentStreak = calculateCurrentStreakOptimized(activityDates);
+            int longestStreak = calculateLongestStreakOptimized(activityDates);
             
             // Đảm bảo longest streak không nhỏ hơn current streak
             if (longestStreak < currentStreak) {
                 longestStreak = currentStreak;
             }
+            
+            // Lấy chi tiết các ngày học trong streak hiện tại
+            List<LocalDate> streakDates = getStreakDatesOptimized(activityDates, currentStreak);
+            
+            // Tính tổng thời gian học trong streak từ sessions đã fetch
+            int totalStudyMinutes = calculateTotalStreakMinutesOptimized(
+                    streakDates, listeningSessions, speakingSessions, writingSessions, 
+                    readingSessions, practicingSessions);
+            
+            // Tính thời gian bắt đầu và kết thúc streak
+            LocalDate streakStartDate = streakDates.isEmpty() ? null : streakDates.get(streakDates.size() - 1);
+            LocalDate streakEndDate = streakDates.isEmpty() ? null : streakDates.get(0);
             
             log.info("Kết quả streak user {}: current={}, longest={}, dates={}, totalMinutes={}", 
                     userId, currentStreak, longestStreak, streakDates.size(), totalStudyMinutes);
@@ -348,69 +374,151 @@ public class DailyGoalController {
     }
     
     /**
-     * Tính current streak (ngày học liên tục)
+     * OPTIMIZED: Tính current streak từ activityDates
      */
-    private int calculateCurrentStreak(String userId) {
-        int streak = 0;
-        LocalDate currentDate = LocalDate.now();
-        
-        // Kiểm tra ngày hôm nay trước
-        LocalDateTime todayStart = currentDate.atStartOfDay();
-        LocalDateTime todayEnd = currentDate.atTime(23, 59, 59);
-        int todaySessions = calculateTotalSessions(userId, todayStart, todayEnd);
-        
-        // Nếu hôm nay chưa học, bắt đầu từ ngày hôm qua
-        int startDay = (todaySessions > 0) ? 0 : 1;
-        
-        for (int i = startDay; i < 365; i++) { // Kiểm tra tối đa 365 ngày
-            LocalDate checkDate = currentDate.minusDays(i);
-            LocalDateTime startOfDay = checkDate.atStartOfDay();
-            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
-            
-            int dailySessions = calculateTotalSessions(userId, startOfDay, endOfDay);
-            
-            if (dailySessions > 0) {
-                streak++;
-                log.debug("User {} học ngày {}: {} sessions", userId, checkDate, dailySessions);
-            } else {
-                log.debug("User {} không học ngày {}, kết thúc streak", userId, checkDate);
-                break; // Ngắt streak nếu có ngày không học
-            }
+    private int calculateCurrentStreakOptimized(java.util.Set<LocalDate> activityDates) {
+        if (activityDates.isEmpty()) {
+            return 0;
         }
         
-        log.info("Current streak của user {}: {} ngày", userId, streak);
+        LocalDate today = LocalDate.now();
+        int streak = 0;
+        LocalDate checkDate = today;
+        
+        // Kiểm tra liên tục đến khi gặp ngày không có activity
+        while (activityDates.contains(checkDate)) {
+            streak++;
+            checkDate = checkDate.minusDays(1);
+        }
+        
+        log.info("Current streak: {} ngày", streak);
         return streak;
     }
     
     /**
-     * Tính longest streak từ trước đến nay
+     * OPTIMIZED: Tính longest streak từ activityDates
      */
-    private int calculateLongestStreak(String userId) {
-        int longestStreak = 0;
-        int currentStreakCount = 0;
-        LocalDate currentDate = LocalDate.now();
-        
-        // Quét từ 365 ngày trước đến hôm nay để tìm streak dài nhất
-        for (int i = 365; i >= 0; i--) {
-            LocalDate checkDate = currentDate.minusDays(i);
-            LocalDateTime startOfDay = checkDate.atStartOfDay();
-            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
-            
-            int dailySessions = calculateTotalSessions(userId, startOfDay, endOfDay);
-            
-            if (dailySessions > 0) {
-                currentStreakCount++;
-                // Cập nhật longest streak nếu cần
-                if (currentStreakCount > longestStreak) {
-                    longestStreak = currentStreakCount;
-                }
-            } else {
-                currentStreakCount = 0; // Reset streak nếu không học
-            }
+    private int calculateLongestStreakOptimized(java.util.Set<LocalDate> activityDates) {
+        if (activityDates.isEmpty()) {
+            return 0;
         }
         
-        log.info("Longest streak của user {}: {} ngày", userId, longestStreak);
+        int longestStreak = 1;
+        int currentStreakCount = 1;
+        LocalDate prevDate = null;
+        
+        for (LocalDate date : activityDates) {
+            if (prevDate != null) {
+                if (date.equals(prevDate.plusDays(1))) {
+                    currentStreakCount++;
+                    longestStreak = Math.max(longestStreak, currentStreakCount);
+                } else {
+                    currentStreakCount = 1;
+                }
+            }
+            prevDate = date;
+        }
+        
+        log.info("Longest streak: {} ngày", longestStreak);
         return longestStreak;
+    }
+    
+    /**
+     * OPTIMIZED: Lấy streak dates từ activityDates
+     */
+    private List<LocalDate> getStreakDatesOptimized(java.util.Set<LocalDate> activityDates, int currentStreak) {
+        List<LocalDate> streakDates = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+        LocalDate checkDate = today;
+        
+        for (int i = 0; i < currentStreak; i++) {
+            if (activityDates.contains(checkDate)) {
+                streakDates.add(checkDate);
+            }
+            checkDate = checkDate.minusDays(1);
+        }
+        
+        // Sắp xếp theo thứ tự từ gần nhất đến xa nhất
+        streakDates.sort((date1, date2) -> date2.compareTo(date1));
+        
+        log.info("Streak dates: {}", streakDates);
+        return streakDates;
+    }
+    
+    /**
+     * OPTIMIZED: Tính tổng thời gian học trong streak từ sessions đã fetch
+     */
+    private int calculateTotalStreakMinutesOptimized(List<LocalDate> streakDates,
+                                                     List<?> listeningSessions, List<?> speakingSessions,
+                                                     List<?> writingSessions, List<?> readingSessions,
+                                                     List<?> practicingSessions) {
+        int totalMinutes = 0;
+        
+        for (LocalDate date : streakDates) {
+            // Listening time
+            long listeningSeconds = listeningSessions.stream()
+                    .filter(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.ListeningToeicSession)s;
+                        return session.getStartTime() != null && 
+                               session.getStartTime().toLocalDate().equals(date) &&
+                               session.getTimeSpent() != null;
+                    })
+                    .mapToLong(s -> ((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getTimeSpent())
+                    .sum();
+            
+            // Speaking time
+            long speakingSeconds = speakingSessions.stream()
+                    .filter(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+                        return session.getStartTime() != null && 
+                               session.getStartTime().toLocalDate().equals(date) &&
+                               session.getCompletedAt() != null;
+                    })
+                    .mapToLong(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+                        return java.time.Duration.between(session.getStartTime(), session.getCompletedAt()).getSeconds();
+                    })
+                    .sum();
+            
+            // Writing time
+            long writingSeconds = writingSessions.stream()
+                    .filter(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.WritingSession)s;
+                        return session.getStartTime() != null && 
+                               session.getStartTime().toLocalDate().equals(date) &&
+                               session.getTimeSpentSeconds() != null;
+                    })
+                    .mapToLong(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTimeSpentSeconds())
+                    .sum();
+            
+            // Reading time
+            long readingSeconds = readingSessions.stream()
+                    .filter(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.ReadingToeicSession)s;
+                        return session.getStartTime() != null && 
+                               session.getStartTime().toLocalDate().equals(date) &&
+                               session.getTimeSpentSeconds() != null;
+                    })
+                    .mapToLong(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getTimeSpentSeconds())
+                    .sum();
+            
+            // Practicing time
+            long practicingSeconds = practicingSessions.stream()
+                    .filter(s -> {
+                        var session = (com.fit.progresstrackingservice.entity.PracticingSession)s;
+                        return session.getStartTime() != null && 
+                               session.getStartTime().toLocalDate().equals(date) &&
+                               session.getTimeSpentSeconds() != null;
+                    })
+                    .mapToLong(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getTimeSpentSeconds())
+                    .sum();
+            
+            int dailyMinutes = (int)((listeningSeconds + speakingSeconds + writingSeconds + 
+                                     readingSeconds + practicingSeconds) / 60);
+            totalMinutes += dailyMinutes;
+        }
+        
+        return totalMinutes;
     }
     
     /**
@@ -429,62 +537,4 @@ public class DailyGoalController {
             return "Không thể tin được! " + currentStreak + " ngày liên tục! Bạn là champion! 🏆";
         }
     }
-    
-    /**
-     * Lấy danh sách các ngày học trong streak hiện tại
-     */
-    private List<LocalDate> getStreakDates(String userId, int currentStreak) {
-        List<LocalDate> streakDates = new ArrayList<>();
-        LocalDate currentDate = LocalDate.now();
-        
-        // Kiểm tra ngày hôm nay trước
-        LocalDateTime todayStart = currentDate.atStartOfDay();
-        LocalDateTime todayEnd = currentDate.atTime(23, 59, 59);
-        int todaySessions = calculateTotalSessions(userId, todayStart, todayEnd);
-        
-        // Nếu hôm nay chưa học, bắt đầu từ ngày hôm qua
-        int startDay = (todaySessions > 0) ? 0 : 1;
-        
-        for (int i = startDay; i < currentStreak + startDay; i++) {
-            LocalDate checkDate = currentDate.minusDays(i);
-            LocalDateTime startOfDay = checkDate.atStartOfDay();
-            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
-            
-            int dailySessions = calculateTotalSessions(userId, startOfDay, endOfDay);
-            
-            if (dailySessions > 0) {
-                streakDates.add(checkDate);
-                log.debug("Thêm ngày {} vào streak dates với {} sessions", checkDate, dailySessions);
-            }
-        }
-        
-        // Sắp xếp theo thứ tự từ gần nhất đến xa nhất
-        streakDates.sort((date1, date2) -> date2.compareTo(date1));
-        
-        log.info("Streak dates của user {}: {}", userId, streakDates);
-        return streakDates;
-    }
-    
-    /**
-     * Tính tổng thời gian học trong các ngày streak (phút)
-     */
-    private int calculateTotalStreakMinutes(String userId, List<LocalDate> streakDates) {
-        int totalMinutes = 0;
-        
-        for (LocalDate date : streakDates) {
-            LocalDateTime startOfDay = date.atStartOfDay();
-            LocalDateTime endOfDay = date.atTime(23, 59, 59);
-            
-            Map<String, Integer> dailySkillMinutes = calculateSkillMinutes(userId, startOfDay, endOfDay);
-            int dailyTotal = dailySkillMinutes.values().stream()
-                    .mapToInt(Integer::intValue)
-                    .sum();
-            
-            totalMinutes += dailyTotal;
-        }
-        
-        return totalMinutes;
-    }
-    
-
 }

@@ -28,33 +28,48 @@ public class AnalyticsService {
     /**
      * Tạo báo cáo thống kê tổng quan cho user
      * Tổng hợp tất cả skills để đưa ra cái nhìn toàn diện
+     * OPTIMIZED: Fetch data once và tính toán trong memory
      */
     public OverallStatsResponse generateOverallStats(String userId) {
         try {
             log.info("Đang tạo báo cáo thống kê tổng quan cho user: {}", userId);
             
-            // Tính tổng thời gian học tất cả skills
-            Long totalStudyTime = calculateTotalStudyTime(userId);
+            // OPTIMIZATION: Fetch tất cả sessions 1 lần duy nhất
+            var listeningSessions = listeningSessionService.getSessionsByUserId(userId);
+            var speakingSessions = speakingSessionService.getSessionsByUserId(userId);
+            var writingSessions = writingSessionService.getSessionsByUserId(userId);
+            // ReadingToeicSessionService doesn't have getSessionsByUserId, get all sessions using date range
+            LocalDateTime farPast = LocalDateTime.of(2020, 1, 1, 0, 0);
+            LocalDateTime now = LocalDateTime.now();
+            var readingSessions = readingSessionService.getSessionsByUserAndDateRange(userId, farPast, now);
+            var practicingSessions = practicingSessionService.getSessionsByUserId(userId);
             
-            // Tính tổng số sessions hoàn thành
-            Long totalSessions = calculateTotalSessions(userId);
+            // Tính toán metrics từ cached data
+            Long totalStudyTime = calculateTotalStudyTimeFromSessions(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
             
-            // Tính accuracy trung bình tổng thể
-            Double overallAccuracy = calculateOverallAccuracy(userId);
+            Long totalSessions = calculateTotalSessionsFromSessions(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
             
-            // Tính xu hướng cải thiện (30 ngày gần nhất)
-            Double improvementTrend = calculateOverallImprovementTrend(userId, 30);
+            Double overallAccuracy = calculateOverallAccuracyFromSessions(
+                listeningSessions, speakingSessions, practicingSessions);
             
-            // Tính streak
-            Integer currentStreak = calculateCurrentStreak(userId);
-            Integer longestStreak = calculateLongestStreak(userId);
+            // Tính xu hướng cải thiện (30 ngày gần nhất) - optimized
+            Double improvementTrend = calculateOverallImprovementTrendFromSessions(
+                speakingSessions, writingSessions, readingSessions, practicingSessions, 30);
             
-            // Tạo thống kê từng skill
-            SkillStats listeningStats = generateListeningStats(userId);
-            SkillStats speakingStats = generateSpeakingStats(userId);
-            SkillStats writingStats = generateWritingStats(userId);
-            SkillStats readingStats = generateReadingStats(userId);
-            SkillStats practicingStats = generatePracticingStats(userId);
+            // OPTIMIZATION: Tính streak từ sessions đã có, không loop 365 ngày
+            Integer currentStreak = calculateCurrentStreakOptimized(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
+            Integer longestStreak = calculateLongestStreakOptimized(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
+            
+            // Tạo thống kê từng skill từ data đã fetch
+            SkillStats listeningStats = generateListeningStatsFromSessions(listeningSessions);
+            SkillStats speakingStats = generateSpeakingStatsFromSessions(speakingSessions);
+            SkillStats writingStats = generateWritingStatsFromSessions(writingSessions);
+            SkillStats readingStats = generateReadingStatsFromSessions(readingSessions);
+            SkillStats practicingStats = generatePracticingStatsFromSessions(practicingSessions);
             
             return OverallStatsResponse.builder()
                     .totalStudyTimeSeconds(totalStudyTime)
@@ -77,18 +92,32 @@ public class AnalyticsService {
     }
     
     /**
-     * Tạo báo cáo tiến độ theo thời gian
+     * OPTIMIZED: Tạo báo cáo tiến độ theo thời gian
      */
     public ProgressReportResponse generateProgressReport(String userId, LocalDate startDate,
                                                         LocalDate endDate, String period) {
         try {
             log.info("Đang tạo báo cáo tiến độ cho user {} từ {} đến {}", userId, startDate, endDate);
             
-            // Tạo summary báo cáo
-            ReportSummary summary = generateReportSummary(userId, startDate, endDate);
+            LocalDateTime start = startDate.atStartOfDay();
+            LocalDateTime end = endDate.atTime(23, 59, 59);
             
-            // Tạo daily progress data
-            List<DailyProgress> dailyProgress = generateDailyProgress(userId, startDate, endDate);
+            // OPTIMIZATION: Fetch tất cả sessions trong khoảng thời gian 1 lần
+            var listeningSessions = listeningSessionService.getSessionsByUserAndDateRange(userId, start, end);
+            var speakingSessions = speakingSessionService.getSessionsByUserAndDateRange(userId, start, end);
+            var writingSessions = writingSessionService.getSessionsByUserAndDateRange(userId, start, end);
+            var readingSessions = readingSessionService.getSessionsByUserAndDateRange(userId, start, end);
+            var practicingSessions = practicingSessionService.getSessionsByUserAndDateRange(userId, start, end);
+            
+            // Tạo summary báo cáo từ sessions đã fetch
+            ReportSummary summary = generateReportSummaryFromSessions(
+                    startDate, endDate, listeningSessions, speakingSessions, writingSessions, 
+                    readingSessions, practicingSessions);
+            
+            // Tạo daily progress data từ sessions đã fetch
+            List<DailyProgress> dailyProgress = generateDailyProgressFromSessions(
+                    startDate, endDate, listeningSessions, speakingSessions, writingSessions,
+                    readingSessions, practicingSessions);
             
             // Tạo phân tích và đề xuất
             String analysisText = generateAnalysisText(userId, startDate, endDate, summary);
@@ -113,44 +142,99 @@ public class AnalyticsService {
     }
     
     /**
-     * Tính tổng thời gian học tất cả skills (giây)
+     * OPTIMIZED: Tính tổng thời gian học từ sessions đã fetch
      */
-    private Long calculateTotalStudyTime(String userId) {
-        Long listeningTime = listeningSessionService.calculateTotalStudyTime(userId);
-        Long speakingTime = speakingSessionService.calculateTotalSpeakingTime(userId);
-        Long writingTime = writingSessionService.calculateTotalWritingTime(userId);
-        Long readingTime = readingSessionService.calculateTotalReadingTime(userId);
-        Long practicingTime = practicingSessionService.calculateTotalPracticeTime(userId);
+    private Long calculateTotalStudyTimeFromSessions(List<?> listeningSessions, List<?> speakingSessions,
+                                                     List<?> writingSessions, List<?> readingSessions,
+                                                     List<?> practicingSessions) {
+        Long listeningTime = listeningSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getTimeSpent() != null)
+                .mapToLong(s -> ((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getTimeSpent())
+                .sum();
+        
+        Long speakingTime = speakingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getStartTime() != null 
+                          && ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getCompletedAt() != null)
+                .mapToLong(s -> {
+                    var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+                    return java.time.Duration.between(session.getStartTime(), session.getCompletedAt()).getSeconds();
+                })
+                .sum();
+        
+        Long writingTime = writingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTimeSpentSeconds() != null)
+                .mapToLong(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTimeSpentSeconds())
+                .sum();
+        
+        Long readingTime = readingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getTimeSpentSeconds() != null)
+                .mapToLong(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getTimeSpentSeconds())
+                .sum();
+        
+        Long practicingTime = practicingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getTimeSpentSeconds() != null)
+                .mapToLong(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getTimeSpentSeconds())
+                .sum();
         
         return listeningTime + speakingTime + writingTime + readingTime + practicingTime;
     }
     
     /**
-     * Tính tổng số sessions hoàn thành
+     * OPTIMIZED: Tính tổng số sessions từ sessions đã fetch
      */
-    private Long calculateTotalSessions(String userId) {
-        Long listeningSessions = listeningSessionService.countCompletedTests(userId);
-        Long speakingSessions = speakingSessionService.countCompletedDialogues(userId);
-        Long writingSessions = writingSessionService.countCompletedWritings(userId);
-        Long readingSessions = readingSessionService.countCompletedReadings(userId);
-        Long practicingSessions = practicingSessionService.countCompletedExercises(userId);
+    private Long calculateTotalSessionsFromSessions(List<?> listeningSessions, List<?> speakingSessions,
+                                                    List<?> writingSessions, List<?> readingSessions,
+                                                    List<?> practicingSessions) {
+        Long listening = listeningSessions.stream()
+                .filter(s -> "COMPLETED".equals(((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getStatus()))
+                .count();
         
-        return listeningSessions + speakingSessions + writingSessions + readingSessions + practicingSessions;
+        Long speaking = speakingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getCompletedAt() != null)
+                .count();
+        
+        Long writing = writingSessions.stream()
+                .filter(s -> Boolean.TRUE.equals(((com.fit.progresstrackingservice.entity.WritingSession)s).getIsCompleted()))
+                .count();
+        
+        Long reading = readingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getEndTime() != null)
+                .count();
+        
+        Long practicing = practicingSessions.stream()
+                .filter(s -> Boolean.TRUE.equals(((com.fit.progresstrackingservice.entity.PracticingSession)s).getIsCompleted()))
+                .count();
+        
+        return listening + speaking + writing + reading + practicing;
     }
     
     /**
-     * Tính accuracy trung bình tổng thể
+     * OPTIMIZED: Tính accuracy từ sessions đã fetch
      */
-    private Double calculateOverallAccuracy(String userId) {
+    private Double calculateOverallAccuracyFromSessions(List<?> listeningSessions, List<?> speakingSessions,
+                                                        List<?> practicingSessions) {
         List<Double> accuracies = new ArrayList<>();
         
-        Double listeningAcc = listeningSessionService.calculateAverageAccuracy(userId);
+        // Listening accuracy
+        double listeningAcc = listeningSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getCompletionPercentage() != null)
+                .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.ListeningToeicSession)s).getCompletionPercentage())
+                .average().orElse(0.0);
         if (listeningAcc > 0) accuracies.add(listeningAcc);
         
-        Double speakingAcc = speakingSessionService.calculateAverageAccuracy(userId);
+        // Speaking accuracy
+        double speakingAcc = speakingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues() != null
+                          && ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues().getPronunciationScore() != 0.0)
+                .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues().getPronunciationScore())
+                .average().orElse(0.0);
         if (speakingAcc > 0) accuracies.add(speakingAcc);
         
-        Double practicingAcc = practicingSessionService.calculateOverallAccuracy(userId);
+        // Practicing accuracy
+        double practicingAcc = practicingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy() != null)
+                .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy())
+                .average().orElse(0.0);
         if (practicingAcc > 0) accuracies.add(practicingAcc);
         
         return accuracies.isEmpty() ? 0.0 : 
@@ -158,122 +242,337 @@ public class AnalyticsService {
     }
     
     /**
-     * Tính xu hướng cải thiện tổng thể
+     * OPTIMIZED: Tính trend từ sessions đã fetch
      */
-    private Double calculateOverallImprovementTrend(String userId, int days) {
+    private Double calculateOverallImprovementTrendFromSessions(List<?> speakingSessions, List<?> writingSessions,
+                                                                List<?> readingSessions, List<?> practicingSessions,
+                                                                int days) {
         List<Double> trends = new ArrayList<>();
+        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(days);
         
-        Double speakingTrend = speakingSessionService.calculateImprovementTrend(userId, days);
-        if (speakingTrend != null) trends.add(speakingTrend);
+        // Speaking trend
+        var recentSpeaking = speakingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getCompletedAt() != null
+                          && ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getCompletedAt().isAfter(cutoffDate))
+                .collect(Collectors.toList());
+        if (recentSpeaking.size() >= 2) {
+            int mid = recentSpeaking.size() / 2;
+            double firstHalf = recentSpeaking.stream().limit(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues().getPronunciationScore())
+                    .average().orElse(0.0);
+            double secondHalf = recentSpeaking.stream().skip(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.SpeakingToeicSession)s).getResultDiagues().getPronunciationScore())
+                    .average().orElse(0.0);
+            trends.add(secondHalf - firstHalf);
+        }
         
-        Double writingTrend = writingSessionService.calculateWritingImprovementTrend(userId, days);
-        if (writingTrend != null) trends.add(writingTrend);
+        // Writing trend
+        var recentWriting = writingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getCompletedAt() != null
+                          && ((com.fit.progresstrackingservice.entity.WritingSession)s).getCompletedAt().isAfter(cutoffDate))
+                .collect(Collectors.toList());
+        if (recentWriting.size() >= 2) {
+            int mid = recentWriting.size() / 2;
+            double firstHalf = recentWriting.stream().limit(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTotalScore() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTotalScore())
+                    .average().orElse(0.0);
+            double secondHalf = recentWriting.stream().skip(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTotalScore() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.WritingSession)s).getTotalScore())
+                    .average().orElse(0.0);
+            trends.add(secondHalf - firstHalf);
+        }
         
-        Double readingTrend = readingSessionService.calculateReadingImprovementTrend(userId, days);
-        if (readingTrend != null) trends.add(readingTrend);
+        // Reading trend
+        var recentReading = readingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getEndTime() != null
+                          && ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getEndTime().isAfter(cutoffDate))
+                .collect(Collectors.toList());
+        if (recentReading.size() >= 2) {
+            int mid = recentReading.size() / 2;
+            double firstHalf = recentReading.stream().limit(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getCompletionPercentage() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getCompletionPercentage())
+                    .average().orElse(0.0);
+            double secondHalf = recentReading.stream().skip(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getCompletionPercentage() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.ReadingToeicSession)s).getCompletionPercentage())
+                    .average().orElse(0.0);
+            trends.add(secondHalf - firstHalf);
+        }
         
-        Double practicingTrend = practicingSessionService.calculateAccuracyTrend(userId, days);
-        if (practicingTrend != null) trends.add(practicingTrend);
+        // Practicing trend
+        var recentPracticing = practicingSessions.stream()
+                .filter(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getEndTime() != null
+                          && ((com.fit.progresstrackingservice.entity.PracticingSession)s).getEndTime().isAfter(cutoffDate))
+                .collect(Collectors.toList());
+        if (recentPracticing.size() >= 2) {
+            int mid = recentPracticing.size() / 2;
+            double firstHalf = recentPracticing.stream().limit(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy())
+                    .average().orElse(0.0);
+            double secondHalf = recentPracticing.stream().skip(mid)
+                    .filter(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy() != null)
+                    .mapToDouble(s -> ((com.fit.progresstrackingservice.entity.PracticingSession)s).getAccuracy())
+                    .average().orElse(0.0);
+            trends.add(secondHalf - firstHalf);
+        }
         
         return trends.isEmpty() ? 0.0 : 
                trends.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
     }
     
     /**
-     * Tạo thống kê cho Listening skill
+     * OPTIMIZED: Tạo thống kê cho Listening skill từ sessions đã fetch
      */
-    private SkillStats generateListeningStats(String userId) {
-        Long sessions = listeningSessionService.countCompletedTests(userId);
-        Long timeSeconds = listeningSessionService.calculateTotalStudyTime(userId);
-        Double avgScore = listeningSessionService.calculateAverageAccuracy(userId);
-        Double highestScore = listeningSessionService.getHighestScore(userId);
+    private SkillStats generateListeningStatsFromSessions(List<?> sessions) {
+        var listeningSessions = sessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.ListeningToeicSession)s)
+                .collect(Collectors.toList());
+        
+        Long sessionsCount = listeningSessions.stream()
+                .filter(s -> "COMPLETED".equals(s.getStatus()))
+                .count();
+        
+        Long timeSeconds = listeningSessions.stream()
+                .filter(s -> s.getTimeSpent() != null)
+                .mapToLong(s -> s.getTimeSpent())
+                .sum();
+        
+        Double avgScore = listeningSessions.stream()
+                .filter(s -> s.getCompletionPercentage() != null)
+                .mapToDouble(s -> s.getCompletionPercentage())
+                .average().orElse(0.0);
+        
+        Double highestScore = listeningSessions.stream()
+                .filter(s -> s.getScore() != null)
+                .mapToDouble(s -> s.getScore())
+                .max().orElse(0.0);
         
         return SkillStats.builder()
-                .sessionsCompleted(sessions)
+                .sessionsCompleted(sessionsCount)
                 .totalTimeSeconds(timeSeconds)
                 .averageScore(avgScore)
                 .highestScore(highestScore)
-                .improvementRate(0.0) // Tính sau nếu cần
+                .improvementRate(0.0)
                 .strongestArea("Nghe hiểu conversation")
                 .weakestArea("Nghe hiểu academic content")
                 .build();
     }
     
     /**
-     * Tạo thống kê cho Speaking skill
+     * OPTIMIZED: Tạo thống kê cho Speaking skill từ sessions đã fetch
      */
-    private SkillStats generateSpeakingStats(String userId) {
-        Long sessions = speakingSessionService.countCompletedDialogues(userId);
-        Long timeSeconds = speakingSessionService.calculateTotalSpeakingTime(userId);
-        Double avgScore = speakingSessionService.calculateAverageAccuracy(userId);
-        Double highestScore = speakingSessionService.getHighestAccuracy(userId);
-        Double improvementRate = speakingSessionService.calculateImprovementTrend(userId, 30);
+    private SkillStats generateSpeakingStatsFromSessions(List<?> sessions) {
+        var speakingSessions = sessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s)
+                .collect(Collectors.toList());
+        
+        Long sessionsCount = speakingSessions.stream()
+                .filter(s -> s.getCompletedAt() != null)
+                .count();
+        
+        Long timeSeconds = speakingSessions.stream()
+                .filter(s -> s.getStartTime() != null && s.getCompletedAt() != null)
+                .mapToLong(s -> java.time.Duration.between(s.getStartTime(), s.getCompletedAt()).getSeconds())
+                .sum();
+        
+        Double avgScore = speakingSessions.stream()
+                .filter(s -> s.getResultDiagues() != null && s.getResultDiagues().getPronunciationScore() != 0.0)
+                .mapToDouble(s -> s.getResultDiagues().getPronunciationScore())
+                .average().orElse(0.0);
+        
+        Double highestScore = speakingSessions.stream()
+                .filter(s -> s.getResultDiagues() != null && s.getResultDiagues().getPronunciationScore() != 0.0)
+                .mapToDouble(s -> s.getResultDiagues().getPronunciationScore())
+                .max().orElse(0.0);
+        
+        // Calculate improvement from sessions
+        Double improvementRate = 0.0;
+        if (speakingSessions.size() >= 2) {
+            int mid = speakingSessions.size() / 2;
+            double firstHalf = speakingSessions.stream().limit(mid)
+                    .filter(s -> s.getResultDiagues() != null)
+                    .mapToDouble(s -> s.getResultDiagues().getPronunciationScore())
+                    .average().orElse(0.0);
+            double secondHalf = speakingSessions.stream().skip(mid)
+                    .filter(s -> s.getResultDiagues() != null)
+                    .mapToDouble(s -> s.getResultDiagues().getPronunciationScore())
+                    .average().orElse(0.0);
+            improvementRate = secondHalf - firstHalf;
+        }
         
         return SkillStats.builder()
-                .sessionsCompleted(sessions)
+                .sessionsCompleted(sessionsCount)
                 .totalTimeSeconds(timeSeconds)
                 .averageScore(avgScore)
                 .highestScore(highestScore)
-                .improvementRate(improvementRate != null ? improvementRate : 0.0)
+                .improvementRate(improvementRate)
                 .strongestArea("Phát âm rõ ràng")
                 .weakestArea("Fluency trong dialogue dài")
                 .build();
     }
     
     /**
-     * Tạo thống kê cho Writing skill
+     * OPTIMIZED: Tạo thống kê cho Writing skill từ sessions đã fetch
      */
-    private SkillStats generateWritingStats(String userId) {
-        Long sessions = writingSessionService.countCompletedWritings(userId);
-        Long timeSeconds = writingSessionService.calculateTotalWritingTime(userId);
-        Double avgScore = writingSessionService.calculateAverageOverallScore(userId);
-        Double highestScore = writingSessionService.getHighestOverallScore(userId);
-        Double improvementRate = writingSessionService.calculateWritingImprovementTrend(userId, 30);
+    private SkillStats generateWritingStatsFromSessions(List<?> sessions) {
+        var writingSessions = sessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.WritingSession)s)
+                .collect(Collectors.toList());
+        
+        Long sessionsCount = writingSessions.stream()
+                .filter(s -> Boolean.TRUE.equals(s.getIsCompleted()))
+                .count();
+        
+        Long timeSeconds = writingSessions.stream()
+                .filter(s -> s.getTimeSpentSeconds() != null)
+                .mapToLong(s -> s.getTimeSpentSeconds())
+                .sum();
+        
+        Double avgScore = writingSessions.stream()
+                .filter(s -> s.getTotalScore() != null)
+                .mapToDouble(s -> s.getTotalScore())
+                .average().orElse(0.0);
+        
+        Double highestScore = writingSessions.stream()
+                .filter(s -> s.getTotalScore() != null)
+                .mapToDouble(s -> s.getTotalScore())
+                .max().orElse(0.0);
+        
+        // Calculate improvement
+        Double improvementRate = 0.0;
+        if (writingSessions.size() >= 2) {
+            int mid = writingSessions.size() / 2;
+            double firstHalf = writingSessions.stream().limit(mid)
+                    .filter(s -> s.getTotalScore() != null)
+                    .mapToDouble(s -> s.getTotalScore())
+                    .average().orElse(0.0);
+            double secondHalf = writingSessions.stream().skip(mid)
+                    .filter(s -> s.getTotalScore() != null)
+                    .mapToDouble(s -> s.getTotalScore())
+                    .average().orElse(0.0);
+            improvementRate = secondHalf - firstHalf;
+        }
         
         return SkillStats.builder()
-                .sessionsCompleted(sessions)
+                .sessionsCompleted(sessionsCount)
                 .totalTimeSeconds(timeSeconds)
                 .averageScore(avgScore)
                 .highestScore(highestScore)
-                .improvementRate(improvementRate != null ? improvementRate : 0.0)
+                .improvementRate(improvementRate)
                 .strongestArea("Grammar structure")
                 .weakestArea("Vocabulary diversity")
                 .build();
     }
     
     /**
-     * Tạo thống kê cho Reading skill
+     * OPTIMIZED: Tạo thống kê cho Reading skill từ sessions đã fetch
      */
-    private SkillStats generateReadingStats(String userId) {
-        Long sessions = readingSessionService.countCompletedReadings(userId);
-        Long timeSeconds = readingSessionService.calculateTotalReadingTime(userId);
-        Double avgScore = readingSessionService.calculateAverageComprehensionScore(userId);
-        Double highestScore = readingSessionService.getHighestComprehensionScore(userId);
-        Double improvementRate = readingSessionService.calculateReadingImprovementTrend(userId, 30);
+    private SkillStats generateReadingStatsFromSessions(List<?> sessions) {
+        var readingSessions = sessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.ReadingToeicSession)s)
+                .collect(Collectors.toList());
+        
+        Long sessionsCount = readingSessions.stream()
+                .filter(s -> s.getEndTime() != null)
+                .count();
+        
+        Long timeSeconds = readingSessions.stream()
+                .filter(s -> s.getTimeSpentSeconds() != null)
+                .mapToLong(s -> s.getTimeSpentSeconds())
+                .sum();
+        
+        Double avgScore = readingSessions.stream()
+                .filter(s -> s.getCompletionPercentage() != null)
+                .mapToDouble(s -> s.getCompletionPercentage())
+                .average().orElse(0.0);
+        
+        Double highestScore = readingSessions.stream()
+                .filter(s -> s.getTotalQuestions() != null)
+                .mapToDouble(s -> s.getTotalQuestions())
+                .max().orElse(0.0);
+        
+        // Calculate improvement
+        Double improvementRate = 0.0;
+        if (readingSessions.size() >= 2) {
+            int mid = readingSessions.size() / 2;
+            double firstHalf = readingSessions.stream().limit(mid)
+                    .filter(s -> s.getCompletionPercentage() != null)
+                    .mapToDouble(s -> s.getCompletionPercentage())
+                    .average().orElse(0.0);
+            double secondHalf = readingSessions.stream().skip(mid)
+                    .filter(s -> s.getCompletionPercentage() != null)
+                    .mapToDouble(s -> s.getCompletionPercentage())
+                    .average().orElse(0.0);
+            improvementRate = secondHalf - firstHalf;
+        }
         
         return SkillStats.builder()
-                .sessionsCompleted(sessions)
+                .sessionsCompleted(sessionsCount)
                 .totalTimeSeconds(timeSeconds)
                 .averageScore(avgScore)
                 .highestScore(highestScore)
-                .improvementRate(improvementRate != null ? improvementRate : 0.0)
+                .improvementRate(improvementRate)
                 .strongestArea("Reading comprehension")
                 .weakestArea("Reading speed")
                 .build();
     }
     
     /**
-     * Tạo thống kê cho Practicing skill
+     * OPTIMIZED: Tạo thống kê cho Practicing skill từ sessions đã fetch
      */
-    private SkillStats generatePracticingStats(String userId) {
-        Long sessions = practicingSessionService.countCompletedExercises(userId);
-        Long timeSeconds = practicingSessionService.calculateTotalPracticeTime(userId);
-        Double avgScore = practicingSessionService.calculateOverallAccuracy(userId);
-        Double highestScore = practicingSessionService.getHighestAccuracy(userId);
-        Double improvementRate = practicingSessionService.calculateAccuracyTrend(userId, 30);
+    private SkillStats generatePracticingStatsFromSessions(List<?> sessions) {
+        var practicingSessions = sessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.PracticingSession)s)
+                .collect(Collectors.toList());
+        
+        Long sessionsCount = practicingSessions.stream()
+                .filter(s -> Boolean.TRUE.equals(s.getIsCompleted()))
+                .count();
+        
+        Long timeSeconds = practicingSessions.stream()
+                .filter(s -> s.getTimeSpentSeconds() != null)
+                .mapToLong(s -> s.getTimeSpentSeconds())
+                .sum();
+        
+        Double avgScore = practicingSessions.stream()
+                .filter(s -> s.getAccuracy() != null)
+                .mapToDouble(s -> s.getAccuracy())
+                .average().orElse(0.0);
+        
+        Double highestScore = practicingSessions.stream()
+                .filter(s -> s.getAccuracy() != null)
+                .mapToDouble(s -> s.getAccuracy())
+                .max().orElse(0.0);
+        
+        // Calculate improvement
+        Double improvementRate = 0.0;
+        if (practicingSessions.size() >= 2) {
+            int mid = practicingSessions.size() / 2;
+            double firstHalf = practicingSessions.stream().limit(mid)
+                    .filter(s -> s.getAccuracy() != null)
+                    .mapToDouble(s -> s.getAccuracy())
+                    .average().orElse(0.0);
+            double secondHalf = practicingSessions.stream().skip(mid)
+                    .filter(s -> s.getAccuracy() != null)
+                    .mapToDouble(s -> s.getAccuracy())
+                    .average().orElse(0.0);
+            improvementRate = secondHalf - firstHalf;
+        }
         
         // Phân tích điểm mạnh/yếu từ activity types
-        Map<String, Double> accuracyByType = practicingSessionService.calculateAccuracyByActivityType(userId);
+        Map<String, Double> accuracyByType = practicingSessions.stream()
+                .filter(s -> s.getAccuracy() != null && s.getActivityType() != null)
+                .collect(Collectors.groupingBy(
+                        s -> s.getActivityType(),
+                        Collectors.averagingDouble(s -> s.getAccuracy())
+                ));
+        
         String strongestArea = accuracyByType.entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(entry -> "Luyện tập " + entry.getKey())
@@ -285,111 +584,215 @@ public class AnalyticsService {
                 .orElse("Chưa xác định");
         
         return SkillStats.builder()
-                .sessionsCompleted(sessions)
+                .sessionsCompleted(sessionsCount)
                 .totalTimeSeconds(timeSeconds)
                 .averageScore(avgScore)
                 .highestScore(highestScore)
-                .improvementRate(improvementRate != null ? improvementRate : 0.0)
+                .improvementRate(improvementRate)
                 .strongestArea(strongestArea)
                 .weakestArea(weakestArea)
                 .build();
     }
     
     /**
-     * Tính current streak - chuỗi ngày học liên tục tính đến hôm nay
-     * Streak bắt đầu từ hôm nay và đếm ngược cho đến khi gặp ngày không học
+     * OPTIMIZED: Tính current streak từ sessions đã có
+     * Thay vì loop 365 ngày, chỉ cần xem sessions và check consecutive days
      */
-    private Integer calculateCurrentStreak(String userId) {
-        int streak = 0;
-        LocalDate currentDate = LocalDate.now();
-        
-        // Kiểm tra từ hôm nay trở về trước
-        for (int i = 0; i < 365; i++) {
-            LocalDate checkDate = currentDate.minusDays(i);
-            LocalDateTime startOfDay = checkDate.atStartOfDay();
-            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
+    private Integer calculateCurrentStreakOptimized(List<?> listeningSessions, List<?> speakingSessions,
+                                                   List<?> writingSessions, List<?> readingSessions,
+                                                   List<?> practicingSessions) {
+        try {
+            // Tập hợp tất cả ngày có activity
+            Set<LocalDate> activityDates = new java.util.TreeSet<>();
             
-            boolean hasActivity = hasStudyActivityOnDate(userId, startOfDay, endOfDay);
-            
-            if (hasActivity) {
-                streak++;
-            } else {
-                // Nếu là ngày đầu tiên (hôm nay) mà không có activity, streak = 0
-                // Nếu không phải ngày đầu, dừng đếm
-                break;
-            }
-        }
-        
-        return streak;
-    }
-    
-    /**
-     * Tính longest streak - chuỗi ngày học liên tục dài nhất trong lịch sử
-     * Quét toàn bộ lịch sử học tập để tìm streak dài nhất
-     */
-    private Integer calculateLongestStreak(String userId) {
-        int longestStreak = 0;
-        int currentStreakCount = 0;
-        LocalDate currentDate = LocalDate.now();
-        
-        // Quét ngược từ hôm nay về 365 ngày trước (hoặc có thể mở rộng)
-        for (int i = 0; i < 365; i++) {
-            LocalDate checkDate = currentDate.minusDays(i);
-            LocalDateTime startOfDay = checkDate.atStartOfDay();
-            LocalDateTime endOfDay = checkDate.atTime(23, 59, 59);
-            
-            boolean hasActivity = hasStudyActivityOnDate(userId, startOfDay, endOfDay);
-            
-            if (hasActivity) {
-                currentStreakCount++;
-                // Cập nhật longest nếu current streak lớn hơn
-                if (currentStreakCount > longestStreak) {
-                    longestStreak = currentStreakCount;
+            listeningSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.ListeningToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
                 }
-            } else {
-                // Reset streak khi gặp ngày không học
-                currentStreakCount = 0;
-            }
-        }
-        
-        return longestStreak;
-    }
-    
-    /**
-     * Kiểm tra user có hoạt động học tập trong ngày không
-     */
-    private boolean hasStudyActivityOnDate(String userId, LocalDateTime startOfDay, LocalDateTime endOfDay) {
-        boolean hasListening = !listeningSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
-        boolean hasSpeaking = !speakingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
-        boolean hasWriting = !writingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
-        boolean hasReading = !readingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
-        boolean hasPracticing = !practicingSessionService.getSessionsByUserAndDateRange(userId, startOfDay, endOfDay).isEmpty();
-        
-        return hasListening || hasSpeaking || hasWriting || hasReading || hasPracticing;
-    }
-    
-    /**
-     * Tạo summary báo cáo
-     */
-    private ReportSummary generateReportSummary(String userId, LocalDate startDate, LocalDate endDate) {
-        LocalDateTime start = startDate.atStartOfDay();
-        LocalDateTime end = endDate.atTime(23, 59, 59);
-        
-        // Tính số ngày học trong kỳ báo cáo
-        int totalStudyDays = 0;
-        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            LocalDateTime dayStart = date.atStartOfDay();
-            LocalDateTime dayEnd = date.atTime(23, 59, 59);
+            });
             
-            if (hasStudyActivityOnDate(userId, dayStart, dayEnd)) {
-                totalStudyDays++;
+            speakingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            writingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.WritingSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            readingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.ReadingToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            practicingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.PracticingSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            if (activityDates.isEmpty()) {
+                return 0;
             }
+            
+            // Đếm streak từ hôm nay về trước
+            LocalDate today = LocalDate.now();
+            int streak = 0;
+            LocalDate checkDate = today;
+            
+            // Kiểm tra liên tục đến khi gặp ngày không có activity
+            while (activityDates.contains(checkDate)) {
+                streak++;
+                checkDate = checkDate.minusDays(1);
+            }
+            
+            return streak;
+        } catch (Exception e) {
+            log.error("Lỗi khi tính current streak: {}", e.getMessage());
+            return 0;
         }
+    }
+    
+    /**
+     * OPTIMIZED: Tính longest streak từ sessions đã có
+     */
+    private Integer calculateLongestStreakOptimized(List<?> listeningSessions, List<?> speakingSessions,
+                                                   List<?> writingSessions, List<?> readingSessions,
+                                                   List<?> practicingSessions) {
+        try {
+            // Tập hợp tất cả ngày có activity và sắp xếp
+            Set<LocalDate> activityDates = new java.util.TreeSet<>();
+            
+            listeningSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.ListeningToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            speakingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            writingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.WritingSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            readingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.ReadingToeicSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            practicingSessions.forEach(s -> {
+                var session = (com.fit.progresstrackingservice.entity.PracticingSession)s;
+                if (session.getStartTime() != null) {
+                    activityDates.add(session.getStartTime().toLocalDate());
+                }
+            });
+            
+            if (activityDates.isEmpty()) {
+                return 0;
+            }
+            
+            // Tìm longest streak
+            int longestStreak = 1;
+            int currentStreak = 1;
+            LocalDate prevDate = null;
+            
+            for (LocalDate date : activityDates) {
+                if (prevDate != null) {
+                    // Kiểm tra nếu ngày liên tiếp
+                    if (date.equals(prevDate.plusDays(1))) {
+                        currentStreak++;
+                        longestStreak = Math.max(longestStreak, currentStreak);
+                    } else {
+                        currentStreak = 1;
+                    }
+                }
+                prevDate = date;
+            }
+            
+            return longestStreak;
+        } catch (Exception e) {
+            log.error("Lỗi khi tính longest streak: {}", e.getMessage());
+            return 0;
+        }
+    }
+    
+    /**
+     * OPTIMIZED: Tạo summary báo cáo từ sessions đã fetch
+     */
+    private ReportSummary generateReportSummaryFromSessions(LocalDate startDate, LocalDate endDate,
+                                                           List<?> listeningSessions, List<?> speakingSessions,
+                                                           List<?> writingSessions, List<?> readingSessions,
+                                                           List<?> practicingSessions) {
+        // Tạo set các ngày có activity
+        Set<LocalDate> activityDates = new HashSet<>();
         
-        // Tính các thống kê khác cho kỳ báo cáo
-        Long totalTimeMinutes = calculateTotalStudyTimeInPeriod(userId, start, end) / 60;
-        Long totalSessions = calculateTotalSessionsInPeriod(userId, start, end);
-        Double avgAccuracy = calculateAverageAccuracyInPeriod(userId, start, end);
+        listeningSessions.forEach(s -> {
+            var session = (com.fit.progresstrackingservice.entity.ListeningToeicSession)s;
+            if (session.getStartTime() != null) {
+                activityDates.add(session.getStartTime().toLocalDate());
+            }
+        });
+        
+        speakingSessions.forEach(s -> {
+            var session = (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s;
+            if (session.getStartTime() != null) {
+                activityDates.add(session.getStartTime().toLocalDate());
+            }
+        });
+        
+        writingSessions.forEach(s -> {
+            var session = (com.fit.progresstrackingservice.entity.WritingSession)s;
+            if (session.getStartTime() != null) {
+                activityDates.add(session.getStartTime().toLocalDate());
+            }
+        });
+        
+        readingSessions.forEach(s -> {
+            var session = (com.fit.progresstrackingservice.entity.ReadingToeicSession)s;
+            if (session.getStartTime() != null) {
+                activityDates.add(session.getStartTime().toLocalDate());
+            }
+        });
+        
+        practicingSessions.forEach(s -> {
+            var session = (com.fit.progresstrackingservice.entity.PracticingSession)s;
+            if (session.getStartTime() != null) {
+                activityDates.add(session.getStartTime().toLocalDate());
+            }
+        });
+        
+        int totalStudyDays = activityDates.size();
+        
+        // Tính các thống kê khác từ sessions
+        Long totalTimeSeconds = calculateTotalStudyTimeFromSessions(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
+        Long totalTimeMinutes = totalTimeSeconds / 60;
+        
+        Long totalSessions = calculateTotalSessionsFromSessions(
+                listeningSessions, speakingSessions, writingSessions, readingSessions, practicingSessions);
+        
+        Double avgAccuracy = calculateOverallAccuracyFromSessions(
+                listeningSessions, speakingSessions, practicingSessions);
         
         return ReportSummary.builder()
                 .totalStudyDays(totalStudyDays)
@@ -403,29 +806,108 @@ public class AnalyticsService {
     }
     
     /**
-     * Tạo daily progress data
+     * OPTIMIZED: Tạo daily progress data từ sessions đã fetch
      */
-    private List<DailyProgress> generateDailyProgress(String userId, LocalDate startDate, LocalDate endDate) {
+    private List<DailyProgress> generateDailyProgressFromSessions(LocalDate startDate, LocalDate endDate,
+                                                                  List<?> listeningSessions, List<?> speakingSessions,
+                                                                  List<?> writingSessions, List<?> readingSessions,
+                                                                  List<?> practicingSessions) {
         List<DailyProgress> dailyProgress = new ArrayList<>();
         
+        // Convert to typed lists for easier handling
+        var listeningList = listeningSessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.ListeningToeicSession)s)
+                .collect(Collectors.toList());
+        var speakingList = speakingSessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.SpeakingToeicSession)s)
+                .collect(Collectors.toList());
+        var writingList = writingSessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.WritingSession)s)
+                .collect(Collectors.toList());
+        var readingList = readingSessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.ReadingToeicSession)s)
+                .collect(Collectors.toList());
+        var practicingList = practicingSessions.stream()
+                .map(s -> (com.fit.progresstrackingservice.entity.PracticingSession)s)
+                .collect(Collectors.toList());
+        
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            LocalDateTime dayStart = date.atStartOfDay();
-            LocalDateTime dayEnd = date.atTime(23, 59, 59);
+            final LocalDate currentDate = date;
             
-            // Tính thời gian học từng skill trong ngày
-            Map<String, Integer> skillMinutes = calculateSkillMinutesInDay(userId, dayStart, dayEnd);
+            // Filter sessions cho ngày hiện tại
+            var dayListening = listeningList.stream()
+                    .filter(s -> s.getStartTime() != null && s.getStartTime().toLocalDate().equals(currentDate))
+                    .collect(Collectors.toList());
+            
+            var daySpeaking = speakingList.stream()
+                    .filter(s -> s.getStartTime() != null && s.getStartTime().toLocalDate().equals(currentDate))
+                    .collect(Collectors.toList());
+            
+            var dayWriting = writingList.stream()
+                    .filter(s -> s.getStartTime() != null && s.getStartTime().toLocalDate().equals(currentDate))
+                    .collect(Collectors.toList());
+            
+            var dayReading = readingList.stream()
+                    .filter(s -> s.getStartTime() != null && s.getStartTime().toLocalDate().equals(currentDate))
+                    .collect(Collectors.toList());
+            
+            var dayPracticing = practicingList.stream()
+                    .filter(s -> s.getStartTime() != null && s.getStartTime().toLocalDate().equals(currentDate))
+                    .collect(Collectors.toList());
+            
+            // Tính minutes cho mỗi skill
+            int listeningMinutes = (int)(dayListening.stream()
+                    .filter(s -> s.getTimeSpent() != null)
+                    .mapToLong(s -> s.getTimeSpent()).sum() / 60);
+            
+            int speakingMinutes = (int)(daySpeaking.stream()
+                    .filter(s -> s.getStartTime() != null && s.getCompletedAt() != null)
+                    .mapToLong(s -> java.time.Duration.between(s.getStartTime(), s.getCompletedAt()).getSeconds())
+                    .sum() / 60);
+            
+            int writingMinutes = (int)(dayWriting.stream()
+                    .filter(s -> s.getTimeSpentSeconds() != null)
+                    .mapToLong(s -> s.getTimeSpentSeconds()).sum() / 60);
+            
+            int readingMinutes = (int)(dayReading.stream()
+                    .filter(s -> s.getTimeSpentSeconds() != null)
+                    .mapToLong(s -> s.getTimeSpentSeconds()).sum() / 60);
+            
+            int practicingMinutes = (int)(dayPracticing.stream()
+                    .filter(s -> s.getTimeSpentSeconds() != null)
+                    .mapToLong(s -> s.getTimeSpentSeconds()).sum() / 60);
+            
+            int totalMinutes = listeningMinutes + speakingMinutes + writingMinutes + readingMinutes + practicingMinutes;
+            
+            // Tính sessions và accuracy cho ngày
+            long sessionsCompleted = dayListening.stream().filter(s -> "COMPLETED".equals(s.getStatus())).count()
+                    + daySpeaking.stream().filter(s -> s.getCompletedAt() != null).count()
+                    + dayWriting.stream().filter(s -> Boolean.TRUE.equals(s.getIsCompleted())).count()
+                    + dayReading.stream().filter(s -> s.getEndTime() != null).count()
+                    + dayPracticing.stream().filter(s -> Boolean.TRUE.equals(s.getIsCompleted())).count();
+            
+            List<Double> accuracies = new ArrayList<>();
+            dayListening.stream().filter(s -> s.getCompletionPercentage() != null)
+                    .forEach(s -> accuracies.add(s.getCompletionPercentage().doubleValue()));
+            daySpeaking.stream().filter(s -> s.getResultDiagues() != null && s.getResultDiagues().getPronunciationScore() != 0.0)
+                    .forEach(s -> accuracies.add(s.getResultDiagues().getPronunciationScore()));
+            dayPracticing.stream().filter(s -> s.getAccuracy() != null)
+                    .forEach(s -> accuracies.add(s.getAccuracy()));
+            
+            double avgAccuracy = accuracies.isEmpty() ? 0.0 : 
+                    accuracies.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
             
             DailyProgress progress = DailyProgress.builder()
                     .date(date)
-                    .studyTimeMinutes(skillMinutes.values().stream().mapToInt(Integer::intValue).sum())
-                    .sessionsCompleted(calculateTotalSessionsInPeriod(userId, dayStart, dayEnd).intValue())
-                    .averageAccuracy(calculateAverageAccuracyInPeriod(userId, dayStart, dayEnd))
-                    .listeningMinutes(skillMinutes.getOrDefault("listening", 0))
-                    .speakingMinutes(skillMinutes.getOrDefault("speaking", 0))
-                    .writingMinutes(skillMinutes.getOrDefault("writing", 0))
-                    .readingMinutes(skillMinutes.getOrDefault("reading", 0))
-                    .practicingMinutes(skillMinutes.getOrDefault("practicing", 0))
-                    .dailyGoalAchieved(skillMinutes.values().stream().mapToInt(Integer::intValue).sum() >= 60)
+                    .studyTimeMinutes(totalMinutes)
+                    .sessionsCompleted((int)sessionsCompleted)
+                    .averageAccuracy(avgAccuracy)
+                    .listeningMinutes(listeningMinutes)
+                    .speakingMinutes(speakingMinutes)
+                    .writingMinutes(writingMinutes)
+                    .readingMinutes(readingMinutes)
+                    .practicingMinutes(practicingMinutes)
+                    .dailyGoalAchieved(totalMinutes >= 60)
                     .build();
                     
             dailyProgress.add(progress);
@@ -512,80 +994,5 @@ public class AnalyticsService {
         }
         
         return achievements;
-    }
-    
-    // Helper methods cho calculations
-    private Long calculateTotalStudyTimeInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
-        Long listeningTime = listeningSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getTimeSpent() != null).mapToLong(s -> s.getTimeSpent()).sum();
-        
-        Long writingTime = writingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        
-        Long readingTime = readingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        
-        Long practicingTime = practicingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        
-        return listeningTime + writingTime + readingTime + practicingTime;
-    }
-    
-    private Long calculateTotalSessionsInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
-        return (long) (listeningSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
-                speakingSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
-                writingSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
-                readingSessionService.getSessionsByUserAndDateRange(userId, start, end).size() +
-                practicingSessionService.getSessionsByUserAndDateRange(userId, start, end).size());
-    }
-    
-    private Double calculateAverageAccuracyInPeriod(String userId, LocalDateTime start, LocalDateTime end) {
-        List<Double> accuracies = new ArrayList<>();
-        
-        listeningSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getCompletionPercentage() != null)
-                .forEach(s -> accuracies.add(Double.valueOf(s.getCompletionPercentage())));
-        
-        speakingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getResultDiagues().getPronunciationScore() != 0.0)
-                .forEach(s -> accuracies.add(s.getResultDiagues().getPronunciationScore()));
-        
-        practicingSessionService.getSessionsByUserAndDateRange(userId, start, end)
-                .stream().filter(s -> s.getAccuracy() != null)
-                .forEach(s -> accuracies.add(s.getAccuracy()));
-        
-        return accuracies.isEmpty() ? 0.0 : accuracies.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
-    }
-    
-    private Map<String, Integer> calculateSkillMinutesInDay(String userId, LocalDateTime dayStart, LocalDateTime dayEnd) {
-        Map<String, Integer> skillMinutes = new HashMap<>();
-        
-        long listeningSeconds = listeningSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().filter(s -> s.getTimeSpent() != null).mapToLong(s -> s.getTimeSpent()).sum();
-        skillMinutes.put("listening", (int) (listeningSeconds / 60));
-        
-        long writingSeconds = writingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        skillMinutes.put("writing", (int) (writingSeconds / 60));
-        
-        long readingSeconds = readingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        skillMinutes.put("reading", (int) (readingSeconds / 60));
-        
-        long practicingSeconds = practicingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().filter(s -> s.getTimeSpentSeconds() != null).mapToLong(s -> s.getTimeSpentSeconds()).sum();
-        skillMinutes.put("practicing", (int) (practicingSeconds / 60));
-        
-        // Speaking time calculation (based on duration)
-        long speakingSeconds = speakingSessionService.getSessionsByUserAndDateRange(userId, dayStart, dayEnd)
-                .stream().mapToLong(session -> {
-                    if (session.getStartTime() != null && session.getCompletedAt() != null) {
-                        return java.time.Duration.between(session.getStartTime(), session.getCompletedAt()).getSeconds();
-                    }
-                    return 0L;
-                }).sum();
-        skillMinutes.put("speaking", (int) (speakingSeconds / 60));
-        
-        return skillMinutes;
     }
 }
