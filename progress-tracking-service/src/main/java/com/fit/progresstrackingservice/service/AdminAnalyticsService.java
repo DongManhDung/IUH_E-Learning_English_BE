@@ -63,6 +63,11 @@ public class AdminAnalyticsService {
         
         // Process listening sessions
         for (ListeningToeicSession session : listeningSessions) {
+            // Skip sessions without completedAt
+            if (session.getCompletedAt() == null || session.getUserId() == null) {
+                continue;
+            }
+            
             allUsers.add(session.getUserId());
             totalSessions++;
             totalStudyTime += (session.getTimeSpent() != null ? session.getTimeSpent() : 0L);
@@ -218,7 +223,8 @@ public class AdminAnalyticsService {
                 stats[0]++; // total sessions
                 stats[4] += duration != null ? duration : 0L; // total study time
                 
-                LocalDate sessionDate = createdAt.toLocalDate();
+                try {
+                    LocalDate sessionDate = createdAt.toLocalDate();
                 
                 if (sessionDate.equals(today)) {
                     usersToday.add(userId);
@@ -234,6 +240,9 @@ public class AdminAnalyticsService {
                     usersMonth.add(userId);
                     stats[3]++;
                     stats[7] += duration != null ? duration : 0L;
+                }
+                } catch (Exception e) {
+                    log.warn("Skipping session due to date error: {}", e.getMessage());
                 }
             }
         }
@@ -262,7 +271,18 @@ public class AdminAnalyticsService {
                         .mapToDouble(ListeningToeicSession::getCompletionPercentage)
                         .average().orElse(0.0))
                 
-
+                .speakingSessionsCount((long) speaking.size())
+                .speakingTotalTimeSeconds(speaking.stream()
+                        .mapToLong(s -> {
+                            if (s.getStartTime() != null && s.getCompletedAt() != null) {
+                                return java.time.Duration.between(s.getStartTime(), s.getCompletedAt()).getSeconds();
+                            }
+                            return 0L;
+                        }).sum())
+                .speakingAverageAccuracy(speaking.stream()
+                        .filter(s -> s.getResultDiagues() != null)
+                        .mapToDouble(s -> s.getResultDiagues().getOverallScore())
+                        .average().orElse(0.0))
                 
                 .writingSessionsCount((long) writing.size())
                 .writingTotalTimeSeconds(writing.stream()
