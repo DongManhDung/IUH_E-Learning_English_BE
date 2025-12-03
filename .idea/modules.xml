@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/api-gateway.main.iml" filepath="$PROJECT_DIR$/.idea/modules/api-gateway.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/community-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/community-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/course-management-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/course-management-service.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/e_learning_english_BE.iml" filepath="$PROJECT_DIR$/.idea/e_learning_english_BE.iml" />

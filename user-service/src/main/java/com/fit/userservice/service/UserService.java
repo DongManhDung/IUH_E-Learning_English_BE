@@ -46,7 +46,6 @@ public class UserService {
     PasswordEncoder  passwordEncoder;
 
 
-    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public UserResponse createUser(UserCreationRequest request){
         if(userReponsitory.existsByUsername(request.getUsername())){
