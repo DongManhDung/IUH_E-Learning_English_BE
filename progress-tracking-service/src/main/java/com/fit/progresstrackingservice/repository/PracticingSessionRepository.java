@@ -109,4 +109,13 @@ public class PracticingSessionRepository {
             .partitionValue(id)
             .build());
     }
+    
+    /**
+     * Xóa session theo entity object
+     */
+    public void delete(PracticingSession session) {
+        if (session != null && session.getId() != null) {
+            deleteById(session.getId());
+        }
+    }
 }

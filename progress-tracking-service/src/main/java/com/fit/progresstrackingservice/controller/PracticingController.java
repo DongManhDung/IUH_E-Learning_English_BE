@@ -172,6 +172,39 @@ public class PracticingController {
         }
     }
     
+    /**
+     * Xóa sessions theo userId, activityType, activityId, exerciseType
+     */
+    @DeleteMapping("/users/{userId}/sessions")
+    public ResponseEntity<ApiResponse<Object>> deleteSessionsByFilters(
+            @PathVariable String userId,
+            @RequestParam String activityType,
+            @RequestParam Long activityId,
+            @RequestParam String exerciseType) {
+        try {
+            log.info("Xóa sessions cho user: {}, activityType: {}, activityId: {}, exerciseType: {}", 
+                userId, activityType, activityId, exerciseType);
+            
+            int deletedCount = practicingSessionService.deleteSessionsByFilters(userId, activityType, activityId, exerciseType);
+            
+            return ResponseEntity.ok(
+                ApiResponse.builder()
+                    .success(true)
+                    .message("Xóa " + deletedCount + " sessions thành công")
+                    .data(deletedCount)
+                    .timestamp(LocalDateTime.now())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Lỗi khi xóa sessions cho user {}: {}", userId, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.builder()
+                    .success(false)
+                    .message("Lỗi hệ thống: " + e.getMessage())
+                    .timestamp(LocalDateTime.now())
+                    .build());
+        }
+    }
 
 
 
