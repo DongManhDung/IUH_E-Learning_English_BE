@@ -335,7 +335,7 @@ public class PaymentService {
 
 
     // Thanh toán callback từ Momo gateway (Tự động thông báo thành công/thất bại khi thanh toán xong)
-    public ResponseEntity<String> handleMoMoReturn(Map<String, String> params) {
+    public ResponseEntity<Void> handleMoMoReturn(Map<String, String> params) {
         try {
             String orderId = params.get("orderId");
             String requestId = params.get("requestId");
@@ -347,18 +347,56 @@ public class PaymentService {
 
             if ("0".equals(resultCode)) {
                 payment.setStatus(PaymentStatus.SUCCESS);
+
+                // Gọi enrollment-service
+                try {
+                    CourseInfoResponse course = courseClient.getCourseById(payment.getCourseId());
+                    enrollmentClient.createEnrollment(
+                            payment.getUserId(),
+                            payment.getCourseId(),
+                            course.getTitle(),
+                            course.getDescription(),
+                            course.getThumbnailUrl(),
+                            course.getPrice(),
+                            payment.getId(),
+                            payment.getAmount(),
+                            payment.getCurrency(),
+                            payment.getPaymentMethod()
+                    );
+
+                    // Redirect to success page with payment info
+                    return ResponseEntity.status(302)
+                            .header("Location", frontendUrl + "/payment/success?orderId=" + orderId + "&courseId=" + payment.getCourseId())
+                            .build();
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    payment.setStatus(PaymentStatus.SUCCESS); // Payment still successful, but enrollment failed
+                    payment.setUpdatedAt(LocalDateTime.now());
+                    paymentRepository.save(payment);
+                    
+                    // Redirect to success page with warning
+                    return ResponseEntity.status(302)
+                            .header("Location", frontendUrl + "/payment/success?orderId=" + orderId + "&warning=enrollment_failed")
+                            .build();
+                }
             } else {
                 payment.setStatus(PaymentStatus.FAILED);
+                payment.setUpdatedAt(LocalDateTime.now());
+                paymentRepository.save(payment);
+                
+                // Redirect to failed page
+                return ResponseEntity.status(302)
+                        .header("Location", frontendUrl + "/payment/failed?orderId=" + orderId + "&code=" + resultCode)
+                        .build();
             }
-            payment.setUpdatedAt(LocalDateTime.now());
-            paymentRepository.save(payment);
-
-            // Thường return ra cho FE hiển thị, có thể redirect URL
-            return ResponseEntity.ok("MoMo Return processed: " + payment.getStatus());
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body("Internal server error in MoMo Return");
+            // Redirect to error page
+            return ResponseEntity.status(302)
+                    .header("Location", frontendUrl + "/payment/error?reason=server_error")
+                    .build();
         }
     }
 

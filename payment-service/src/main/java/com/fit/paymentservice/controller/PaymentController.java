@@ -78,7 +78,7 @@ public class PaymentController {
 
     // Thanh toán callback từ Momo gateway (Tự động thông báo thành công/thất bại khi thanh toán xong)
     @GetMapping("/momo/callback")
-    public ResponseEntity<String> momoReturn(@RequestParam Map<String, String> params) {
+    public ResponseEntity<Void> momoReturn(@RequestParam Map<String, String> params) {
         return paymentService.handleMoMoReturn(params);
     }
 
