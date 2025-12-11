@@ -395,4 +395,44 @@ public class PracticingSessionService {
             throw new RuntimeException("Not found stats with writing",e);
         }
     }
+    
+    /**
+     * Xóa sessions theo userId, activityType, activityId, exerciseType
+     * @return số lượng sessions đã xóa
+     */
+    public int deleteSessionsByFilters(String userId, String activityType, Long activityId, String exerciseType) {
+        try {
+            log.info("Xóa sessions cho user: {}, activityType: {}, activityId: {}, exerciseType: {}", 
+                userId, activityType, activityId, exerciseType);
+            
+            // Lấy tất cả sessions của user
+            List<PracticingSession> allSessions = practicingSessionRepository.findByUserId(userId);
+            
+            // Filter sessions theo các điều kiện
+            List<PracticingSession> sessionsToDelete = allSessions.stream()
+                .filter(session -> session.getActivityType().equals(activityType))
+                .filter(session -> session.getActivityId().equals(activityId))
+                .filter(session -> session.getExerciseType().equals(exerciseType))
+                .collect(Collectors.toList());
+            
+            // Xóa từng session
+            int deletedCount = 0;
+            for (PracticingSession session : sessionsToDelete) {
+                try {
+                    practicingSessionRepository.delete(session);
+                    deletedCount++;
+                    log.debug("Đã xóa session ID: {}", session.getId());
+                } catch (Exception e) {
+                    log.error("Lỗi khi xóa session ID {}: {}", session.getId(), e.getMessage());
+                }
+            }
+            
+            log.info("Đã xóa {} sessions cho user {}", deletedCount, userId);
+            return deletedCount;
+            
+        } catch (Exception e) {
+            log.error("Lỗi khi xóa practicing sessions: {}", e.getMessage(), e);
+            throw new RuntimeException("Không thể xóa practicing sessions", e);
+        }
+    }
 }
